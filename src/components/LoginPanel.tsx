@@ -5,11 +5,23 @@ import { LOGIN_URL, logout, useMe } from '@/lib/auth';
 import { DISCORD_INVITE_URL } from '@/lib/site';
 
 export default function LoginPanel() {
-  const state = useMe();
+  const { state, refresh } = useMe();
   const [failed] = useState(
     () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('error')
   );
   const [loggingOut, setLoggingOut] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [rechecked, setRechecked] = useState(false);
+
+  async function handleRecheck() {
+    setChecking(true);
+    try {
+      await refresh();
+      setRechecked(true);
+    } finally {
+      setChecking(false);
+    }
+  }
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -39,18 +51,31 @@ export default function LoginPanel() {
           <img src={me.avatarUrl} alt='' width={56} height={56} />
           <h1>{me.name}님, 반가워요</h1>
         </div>
-        {me.guildMember === false ? (
+        {me.guildMember === true && <p>의뢰는 GT&nbsp;Studio Discord 서버의 티켓으로 받고 있어요.</p>}
+        {me.guildMember === false && (
           <>
-            <p className='login-note'>아직 GT&nbsp;Studio Discord 서버에 참여하지 않았어요.</p>
+            <p className='login-note' role='status'>
+              {rechecked
+                ? '아직 서버 참여가 확인되지 않았어요. 방금 참여했다면 잠시 뒤 다시 확인해 주세요.'
+                : '아직 GT\u00a0Studio Discord 서버에 참여하지 않았어요.'}
+            </p>
             <p>의뢰는 서버의 티켓으로 받고 있어요. 서버에 참여한 뒤 티켓을 열어 주세요.</p>
           </>
-        ) : (
-          <p>의뢰는 GT&nbsp;Studio Discord 서버의 티켓으로 받고 있어요.</p>
+        )}
+        {me.guildMember === null && (
+          <p className='login-note' role='status'>
+            Discord 서버 참여 여부를 확인하지 못했어요. 잠시 뒤 다시 확인해 주세요.
+          </p>
         )}
         <div className='login-actions'>
           <a className='btn btn-discord' href={DISCORD_INVITE_URL}>
             {me.guildMember === false ? 'GT Studio 서버 참여하기' : 'Discord 서버로 가기'}
           </a>
+          {me.guildMember !== true && (
+            <button className='btn btn-line' type='button' onClick={handleRecheck} disabled={checking}>
+              {checking ? '확인 중' : me.guildMember === false ? '참여했어요, 다시 확인' : '다시 확인'}
+            </button>
+          )}
           <button className='btn btn-line' type='button' onClick={handleLogout} disabled={loggingOut}>
             로그아웃
           </button>

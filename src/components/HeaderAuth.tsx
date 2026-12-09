@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMe } from '@/lib/auth';
 
 export default function HeaderAuth() {
-  const state = useMe();
+  const { state } = useMe();
 
   return (
     <Link className='btn btn-line' href='/login'>

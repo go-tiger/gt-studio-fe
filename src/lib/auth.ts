@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://studio.api.gotiger.dev';
 export const LOGIN_URL = `${API_URL}/auth/discord`;
@@ -25,18 +25,31 @@ export async function logout(): Promise<void> {
   await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
 }
 
-export function useMe(): MeState {
+async function loadState(): Promise<MeState> {
+  try {
+    const me = await fetchMe();
+    return me ? { status: 'user', me } : { status: 'guest' };
+  } catch {
+    return { status: 'error' };
+  }
+}
+
+export function useMe(): { state: MeState; refresh: () => Promise<MeState> } {
   const [state, setState] = useState<MeState>({ status: 'loading' });
 
   useEffect(() => {
     let alive = true;
-    fetchMe()
-      .then(me => alive && setState(me ? { status: 'user', me } : { status: 'guest' }))
-      .catch(() => alive && setState({ status: 'error' }));
+    loadState().then(next => alive && setState(next));
     return () => {
       alive = false;
     };
   }, []);
 
-  return state;
+  const refresh = useCallback(async () => {
+    const next = await loadState();
+    setState(prev => (next.status === 'error' && prev.status === 'user' ? prev : next));
+    return next;
+  }, []);
+
+  return { state, refresh };
 }
