@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import HeaderAuth from '@/components/HeaderAuth';
 
 export default function SiteHeader() {
   return (
@@ -14,9 +15,7 @@ export default function SiteHeader() {
           <Link href='/#process'>진행 과정</Link>
           <Link href='/#works'>작업물</Link>
         </nav>
-        <Link className='btn btn-line' href='/login'>
-          Discord로 로그인
-        </Link>
+        <HeaderAuth />
       </div>
     </header>
   );

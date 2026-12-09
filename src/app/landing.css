@@ -44,6 +44,12 @@ body {
   line-height: 1.7;
   word-break: keep-all;
   overflow-wrap: break-word;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+body > main {
+  flex: 1 0 auto;
 }
 body::before {
   content: '';
@@ -817,6 +823,15 @@ section {
   margin-top: 0;
   padding-top: 0;
   color: var(--on-dk);
+}
+.login-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.login-user img {
+  flex: none;
+  border: 2px solid var(--line-dk);
 }
 .login-actions {
   display: flex;
