@@ -13,7 +13,7 @@ export default function Contact() {
           <Link className='btn btn-main' href='/commissions/new'>
             의뢰 접수하기
           </Link>
-          <Link className='btn btn-line' href='/login'>
+          <Link className='btn btn-line' href='/commissions'>
             내 의뢰 보기
           </Link>
           <span className='mail'>이메일 · {CONTACT_EMAIL}</span>

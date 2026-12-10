@@ -197,6 +197,21 @@ section {
   padding: 0 18px;
   font-size: 14px;
 }
+.header-auth {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.header-link {
+  color: var(--on-dk2);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-link:hover {
+  color: #fff;
+}
 
 /* 첫 화면 */
 .hero .wrap {
@@ -1338,8 +1353,12 @@ section {
   .site-nav {
     display: none;
   }
-  .site-header .btn {
+  .site-header .btn,
+  .header-auth {
     margin-left: auto;
+  }
+  .header-auth .btn {
+    margin-left: 0;
   }
   .split {
     grid-template-columns: minmax(0, 1fr);

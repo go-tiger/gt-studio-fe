@@ -383,15 +383,18 @@ export default function CommissionForm() {
             <div className='actions-row'>
               {data.ticket ? (
                 <a className='btn btn-discord' href={data.ticket.url} target='_blank' rel='noreferrer'>
-                  Discord 티켓 열기
+                  상담 티켓 열기
                 </a>
               ) : (
                 <a className='btn btn-discord' href={DISCORD_INVITE_URL} target='_blank' rel='noreferrer'>
                   GT Studio 서버로 가기
                 </a>
               )}
-              <Link className='btn btn-ghost' href='/'>
-                처음으로
+              <Link className='btn btn-ghost' href={`/commissions/view?id=${data.id}`}>
+                의뢰 보기
+              </Link>
+              <Link className='btn btn-ghost' href='/commissions'>
+                내 의뢰 목록
               </Link>
             </div>
           </section>

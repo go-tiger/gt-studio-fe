@@ -16,9 +16,22 @@ export default function HeaderAuth() {
     if (path && path !== window.location.pathname) router.replace(path);
   }, [state.status, router]);
 
+  if (state.status !== 'user') {
+    return (
+      <Link className='btn btn-line' href='/login'>
+        Discord로 로그인
+      </Link>
+    );
+  }
+
   return (
-    <Link className='btn btn-line' href='/login'>
-      {state.status === 'user' ? state.me.name : 'Discord로 로그인'}
-    </Link>
+    <div className='header-auth'>
+      <Link className='header-link' href='/commissions'>
+        내 의뢰
+      </Link>
+      <Link className='btn btn-line' href='/login'>
+        {state.me.name}
+      </Link>
+    </div>
   );
 }
