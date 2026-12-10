@@ -858,6 +858,88 @@ section {
   color: var(--accent-hi);
 }
 
+/* 내 의뢰 */
+.pill.accept {
+  background: #e3edf8;
+  color: #244f85;
+  border-color: #c5d8ee;
+}
+.pill.review {
+  background: #ebe6f7;
+  color: #4d3f94;
+  border-color: #d6cdef;
+}
+.pill.kind {
+  background: var(--paper);
+  color: var(--fg2);
+  border-color: var(--line);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.req-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.req {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  text-decoration: none;
+  color: var(--fg);
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+  min-width: 0;
+}
+.req:hover {
+  border-color: var(--grass);
+  transform: translateY(-4px);
+}
+.req .k {
+  font-family: var(--pixel);
+  color: var(--accent-tx);
+  font-size: 11px;
+}
+.req h3 {
+  font-size: 20px;
+  font-weight: 900;
+}
+.req .next {
+  color: var(--fg2);
+  font-size: 15px;
+}
+.req .meta {
+  color: var(--fg3);
+  font-size: 13px;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+}
+.mini i {
+  height: 6px;
+  background: var(--line);
+}
+.mini i.on {
+  background: var(--accent);
+}
+.mini i.now {
+  background: var(--accent-hi);
+}
+@media (max-width: 900px) {
+  .req-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 의뢰 접수 */
 .appview {
   background: var(--stone);
