@@ -1,0 +1,399 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { type FormEvent, useEffect, useState } from 'react';
+import {
+  COMMISSION_STATUS_INFO,
+  COMMISSION_STATUSES,
+  type CommissionDetail,
+  type CommissionErrorCode,
+  type CommissionEvent,
+  type CommissionStatus,
+  type CoRequesterRequest,
+  getCommission,
+  requestCoRequester,
+} from '@/lib/commissions';
+import { LAUNCHER_TYPES } from '@/lib/launcher-types';
+import { modLoaderLabel } from '@/lib/minecraft';
+import { StatusPill } from './CommissionStatus';
+import MemberGate from './MemberGate';
+
+const CALLOUT: Record<CommissionStatus, { title: string; body: string }> = {
+  pending: {
+    title: '관리자가 확인하고 있습니다',
+    body: '수락되면 알려 드립니다. 그동안 상담은 Discord 티켓에서 이어집니다.',
+  },
+  accepted: { title: '의뢰가 수락되었습니다', body: '다음 단계는 상담 티켓에서 안내드립니다.' },
+  in_progress: {
+    title: '작업이 진행 중입니다',
+    body: '진행 상황은 이 화면의 진행 기록에 쌓이고, 상담은 Discord 티켓에서 이어집니다.',
+  },
+  payment_pending: { title: '결제를 진행해 주세요', body: '이 의뢰의 Discord 티켓에서 결제 방법을 안내드립니다.' },
+  review: { title: '완성본을 확인해 주세요', body: '상담 티켓에서 완성본을 확인하고 의견을 남겨 주세요.' },
+  completed: { title: '런처가 완성되었습니다', body: '설치 파일과 사용 방법은 상담 티켓에서 안내드립니다.' },
+};
+
+const STATUS_EVENT: Record<CommissionStatus, string> = {
+  pending: '상태가 대기 중으로 바뀌었습니다.',
+  accepted: '의뢰가 수락되었습니다.',
+  in_progress: '작업이 시작되었습니다.',
+  payment_pending: '결제 안내가 전달되었습니다.',
+  review: '완성본 검토를 요청했습니다.',
+  completed: '의뢰가 완료되었습니다.',
+};
+
+const REQUEST_ERRORS: Partial<Record<CommissionErrorCode, string>> = {
+  ALREADY_REQUESTED: '이미 요청했거나 의뢰자로 등록된 사용자입니다.',
+  TOO_MANY_REQUESTS: '확인을 기다리는 요청이 너무 많습니다. 관리자가 확인한 뒤 다시 요청해 주세요.',
+  INVALID: 'Discord 사용자 이름을 확인해 주세요.',
+  OWNER_ONLY: '부 의뢰자는 의뢰자 추가를 요청할 수 없습니다.',
+};
+
+const won = new Intl.NumberFormat('ko-KR');
+
+function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .formatToParts(new Date(iso))
+    .filter(part => part.type !== 'literal')
+    .map(part => part.value)
+    .join('/');
+}
+
+function eventText(event: CommissionEvent): string {
+  switch (event.type) {
+    case 'created':
+      return '의뢰가 접수되었습니다.';
+    case 'status_changed':
+      return event.status ? STATUS_EVENT[event.status] : '상태가 바뀌었습니다.';
+    case 'price_set':
+      return event.price === null ? '금액이 바뀌었습니다.' : `금액이 ${won.format(event.price)}원으로 정해졌습니다.`;
+    case 'co_requester_requested':
+      return '부 의뢰자 추가를 요청했습니다.';
+    case 'co_requester_added':
+      return `${event.targetName ?? '알 수 없는 사용자'} 님이 부 의뢰자로 추가되었습니다.`;
+    case 'co_requester_removed':
+      return `${event.targetName ?? '알 수 없는 사용자'} 님이 부 의뢰자에서 빠졌습니다.`;
+  }
+}
+
+function stepClass(index: number, current: number): string {
+  if (current === COMMISSION_STATUSES.length - 1 || index < current) return 'done';
+  return index === current ? 'now' : '';
+}
+
+function TicketButton({ url }: { url: string }) {
+  return (
+    <a className='btn btn-discord' href={url} target='_blank' rel='noreferrer'>
+      상담 티켓 열기
+    </a>
+  );
+}
+
+function BackHead({ title }: { title?: string }) {
+  return (
+    <div className='page-head'>
+      <div>
+        <Link className='back-light' href='/commissions'>
+          ← 내 의뢰
+        </Link>
+        <h1>{title ?? '의뢰 상세'}</h1>
+      </div>
+    </div>
+  );
+}
+
+function CoRequesterPanel({ detail }: { detail: CommissionDetail }) {
+  const [username, setUsername] = useState('');
+  const [requests, setRequests] = useState<CoRequesterRequest[]>(detail.coRequesterRequests);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const pending = requests.filter(request => request.status === 'pending');
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!username.trim()) {
+      setError('Discord 사용자 이름을 입력해 주세요.');
+      return;
+    }
+    setSending(true);
+    setError(null);
+    const result = await requestCoRequester(detail.id, username);
+    setSending(false);
+    if (result.ok) {
+      setRequests(result.data);
+      setUsername('');
+      return;
+    }
+    setError(REQUEST_ERRORS[result.code] ?? '요청을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+
+  return (
+    <section className='panel'>
+      <h2>의뢰자</h2>
+      <dl className='kv'>
+        <dt>정 의뢰자</dt>
+        <dd>{detail.requester.name}</dd>
+        <dt>부 의뢰자</dt>
+        <dd>
+          {detail.coRequesters.length === 0 ? (
+            '없음'
+          ) : (
+            <ul className='member-list'>
+              {detail.coRequesters.map(member => (
+                <li key={member.id}>{member.name}</li>
+              ))}
+            </ul>
+          )}
+        </dd>
+      </dl>
+      <p className='muted'>
+        정 의뢰자가 요청하면 관리자가 부 의뢰자를 추가합니다. 부 의뢰자는 결제 확인, 의뢰자 추가, 취소를 할 수
+        없습니다. 모든 의뢰자는 GT Studio Discord 서버에 참여해야 합니다.
+      </p>
+      {detail.role === 'owner' ? (
+        <form className='request-form' onSubmit={handleSubmit} noValidate>
+          <div className='field'>
+            <label htmlFor='co-username'>Discord 사용자 이름</label>
+            <input
+              className='input'
+              id='co-username'
+              value={username}
+              onChange={event => setUsername(event.target.value)}
+              autoComplete='off'
+              spellCheck={false}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? 'co-username-err' : undefined}
+            />
+            {error && (
+              <span className='err' id='co-username-err' role='alert'>
+                {error}
+              </span>
+            )}
+          </div>
+          <button className='btn btn-ghost' type='submit' disabled={sending}>
+            {sending ? '요청 보내는 중' : '의뢰자 추가 요청'}
+          </button>
+          {pending.length > 0 && (
+            <ul className='member-list muted'>
+              {pending.map(request => (
+                <li key={request.discordUsername}>{request.discordUsername}, 관리자 확인 중</li>
+              ))}
+            </ul>
+          )}
+        </form>
+      ) : (
+        <p className='muted'>부 의뢰자는 의뢰자 추가를 요청할 수 없습니다.</p>
+      )}
+    </section>
+  );
+}
+
+function Detail({ detail }: { detail: CommissionDetail }) {
+  const current = COMMISSION_STATUSES.indexOf(detail.status);
+  const callout = CALLOUT[detail.status];
+  const launcher = detail.launcher;
+  const title = launcher?.launcherName || '이름 없는 의뢰';
+  const launcherType = LAUNCHER_TYPES.find(type => type.value === launcher?.launcherType)?.name ?? '미정';
+  const events = [...detail.events].reverse();
+
+  return (
+    <>
+      <div className='page-head'>
+        <div>
+          <Link className='back-light' href='/commissions'>
+            ← 내 의뢰
+          </Link>
+          <h1>{title}</h1>
+        </div>
+        <div className='pills'>
+          <span className='pill kind'>커스텀 런처</span>
+          <StatusPill status={detail.status} />
+        </div>
+      </div>
+      <ol className='stepper' aria-label='의뢰 진행 상태'>
+        {COMMISSION_STATUSES.map((status, index) => (
+          <li
+            key={status}
+            className={stepClass(index, current)}
+            data-n={index + 1}
+            aria-current={index === current ? 'step' : undefined}
+          >
+            {COMMISSION_STATUS_INFO[status].label}
+          </li>
+        ))}
+      </ol>
+      <div className='detail'>
+        <div className='col'>
+          <section className={`panel callout${detail.status === 'payment_pending' ? ' warn' : ''}`}>
+            <h2>{callout.title}</h2>
+            <p className='muted'>{callout.body}</p>
+            {detail.ticketUrl && (
+              <div className='actions-row'>
+                <TicketButton url={detail.ticketUrl} />
+              </div>
+            )}
+          </section>
+          <section className='panel'>
+            <h2>접수 내용</h2>
+            {launcher ? (
+              <dl className='kv'>
+                <dt>런처 이름</dt>
+                <dd>{launcher.launcherName}</dd>
+                <dt>폴더명</dt>
+                <dd>{launcher.folderName}</dd>
+                <dt>마인크래프트</dt>
+                <dd>{launcher.minecraftVersion}</dd>
+                <dt>모드로더</dt>
+                <dd>
+                  {modLoaderLabel(launcher.modLoader)} {launcher.loaderVersion}
+                </dd>
+                <dt>런처 타입</dt>
+                <dd>{launcherType}</dd>
+                <dt>희망 기한</dt>
+                <dd>{launcher.deadline.replaceAll('-', '/')}</dd>
+                {detail.note && (
+                  <>
+                    <dt>추가 요청사항</dt>
+                    <dd className='pre'>{detail.note}</dd>
+                  </>
+                )}
+              </dl>
+            ) : (
+              <p className='muted'>접수 내용이 없습니다.</p>
+            )}
+          </section>
+          <section className='panel'>
+            <h2>진행 기록</h2>
+            <ol className='timeline'>
+              {events.map((event, index) => (
+                <li key={`${event.createdAt}-${index}`}>
+                  <time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time>
+                  <span>{eventText(event)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+        <aside className='col'>
+          <section className='panel'>
+            <h2>1대1 상담</h2>
+            <p className='muted'>이 의뢰 전용 Discord 티켓에서 상담합니다. 의뢰자와 관리자만 볼 수 있습니다.</p>
+            {detail.ticketUrl ? (
+              <TicketButton url={detail.ticketUrl} />
+            ) : (
+              <p className='muted'>상담 티켓을 준비하고 있습니다. 잠시 뒤 다시 확인해 주세요.</p>
+            )}
+          </section>
+          <CoRequesterPanel detail={detail} />
+          <section className='panel'>
+            <h2>의뢰 정보</h2>
+            <dl className='kv'>
+              <dt>의뢰 종류</dt>
+              <dd>커스텀 런처</dd>
+              <dt>접수일</dt>
+              <dd>{formatDate(detail.createdAt)}</dd>
+              <dt>의뢰 번호</dt>
+              <dd>#{detail.id.padStart(3, '0')}</dd>
+              <dt>금액</dt>
+              <dd>{detail.price === null ? '상담 후 정해집니다' : `${won.format(detail.price)}원`}</dd>
+            </dl>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+type ViewState =
+  | { status: 'loading' }
+  | { status: 'not_found' }
+  | { status: 'error' }
+  | { status: 'ready'; detail: CommissionDetail };
+
+function CommissionLoader({ id }: { id: string }) {
+  const [view, setView] = useState<ViewState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    getCommission(id).then(result => {
+      if (!alive) return;
+      if (result.ok) setView({ status: 'ready', detail: result.data });
+      else setView({ status: result.code === 'NOT_FOUND' || result.code === 'INVALID' ? 'not_found' : 'error' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [id, attempt]);
+
+  if (view.status === 'ready') return <Detail detail={view.detail} />;
+
+  return (
+    <>
+      <BackHead />
+      <section className='panel'>
+        {view.status === 'loading' && <h2>의뢰를 불러오는 중</h2>}
+        {view.status === 'not_found' && <NotFoundBody />}
+        {view.status === 'error' && (
+          <>
+            <p className='muted' role='alert'>
+              의뢰를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.
+            </p>
+            <div className='actions-row'>
+              <button
+                className='btn btn-ghost'
+                type='button'
+                onClick={() => {
+                  setView({ status: 'loading' });
+                  setAttempt(n => n + 1);
+                }}
+              >
+                다시 시도
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+function NotFoundBody() {
+  return (
+    <>
+      <h2>의뢰를 찾을 수 없습니다.</h2>
+      <div className='actions-row'>
+        <Link className='btn btn-main' href='/commissions'>
+          내 의뢰
+        </Link>
+      </div>
+    </>
+  );
+}
+
+export default function CommissionView() {
+  const id = useSearchParams().get('id') ?? '';
+
+  return (
+    <MemberGate head={<BackHead />}>
+      {() =>
+        /^[1-9]\d{0,17}$/.test(id) ? (
+          <CommissionLoader key={id} id={id} />
+        ) : (
+          <>
+            <BackHead />
+            <section className='panel'>
+              <NotFoundBody />
+            </section>
+          </>
+        )
+      }
+    </MemberGate>
+  );
+}
