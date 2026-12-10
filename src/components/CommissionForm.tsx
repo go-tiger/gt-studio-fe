@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { rememberAfterLogin } from '@/lib/after-login';
 import { LOGIN_URL, type Me, useMe } from '@/lib/auth';
 import {
   type CommissionCreated,
@@ -49,6 +50,39 @@ const EMPTY_DRAFT: Draft = {
   note: '',
   coRequesterUsername: '',
 };
+
+const DRAFT_KEY = 'gt-commission-draft';
+
+function readDraft(): Draft | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
+    if (!parsed || typeof parsed !== 'object') return null;
+    const draft = { ...EMPTY_DRAFT };
+    for (const key of Object.keys(EMPTY_DRAFT) as (keyof Draft)[]) {
+      const value = (parsed as Record<string, unknown>)[key];
+      if (typeof value === 'string') (draft as Record<string, string>)[key] = value;
+    }
+    if (!MOD_LOADERS.some(l => l.value === draft.modLoader)) draft.modLoader = '';
+    if (!LAUNCHER_TYPES.some(t => t.value === draft.launcherType)) draft.launcherType = '';
+    if (!draft.minecraftVersion || !draft.modLoader) draft.loaderVersion = '';
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function saveDraft(draft: Draft): void {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {}
+}
+
+function clearDraft(): void {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
 
 const REQUIRED_FIELDS: { key: FieldKey; id: string; message: string }[] = [
   { key: 'minecraftVersion', id: 'n-mc', message: '마인크래프트 버전을 골라 주세요.' },
@@ -171,7 +205,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 export default function CommissionForm() {
   const { state, refresh } = useMe();
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<Draft>(() => readDraft() ?? EMPTY_DRAFT);
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -181,18 +215,36 @@ export default function CommissionForm() {
   const [rechecked, setRechecked] = useState(false);
   const [created, setCreated] = useState<{ data: CommissionCreated; draft: Draft } | null>(null);
   const [mcVersions, setMcVersions] = useState<VersionList>({ status: 'loading' });
-  const [loaderVersions, setLoaderVersions] = useState<VersionList>({ status: 'idle' });
+  const [loaderVersions, setLoaderVersions] = useState<VersionList>(() =>
+    draft.minecraftVersion && draft.modLoader ? { status: 'loading' } : { status: 'idle' }
+  );
   const loaderRequest = useRef('');
+  const initialDraft = useRef(draft);
 
   useEffect(() => {
     let alive = true;
+    clearDraft();
     fetchMinecraftVersions().then(
       result => alive && setMcVersions(result.ok ? { status: 'ready', versions: result.versions } : { status: 'error' })
     );
+    const { modLoader, minecraftVersion } = initialDraft.current;
+    if (modLoader && minecraftVersion) {
+      const key = `${modLoader}:${minecraftVersion}`;
+      loaderRequest.current = key;
+      fetchLoaderVersions(modLoader, minecraftVersion).then(result => {
+        if (!alive || loaderRequest.current !== key) return;
+        setLoaderVersions(result.ok ? { status: 'ready', versions: result.versions } : { status: 'error' });
+      });
+    }
     return () => {
       alive = false;
     };
   }, []);
+
+  function handleLogin() {
+    saveDraft(draft);
+    rememberAfterLogin('/commissions/new');
+  }
 
   async function reloadMinecraftVersions() {
     setMcVersions({ status: 'loading' });
@@ -425,7 +477,7 @@ export default function CommissionForm() {
             <h2>Discord로 로그인해 주세요</h2>
             <p className='muted'>의뢰를 접수하려면 Discord로 로그인해 주세요.</p>
             <div className='actions-row'>
-              <a className='btn btn-discord' href={LOGIN_URL}>
+              <a className='btn btn-discord' href={LOGIN_URL} onClick={handleLogin}>
                 Discord로 로그인
               </a>
             </div>

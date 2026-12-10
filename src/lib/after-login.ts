@@ -1,0 +1,18 @@
+const AFTER_LOGIN_KEY = 'gt-after-login';
+
+export function rememberAfterLogin(path: string): void {
+  try {
+    sessionStorage.setItem(AFTER_LOGIN_KEY, path);
+  } catch {}
+}
+
+export function takeAfterLogin(): string | null {
+  try {
+    const path = sessionStorage.getItem(AFTER_LOGIN_KEY);
+    sessionStorage.removeItem(AFTER_LOGIN_KEY);
+    if (!path || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) return null;
+    return path;
+  } catch {
+    return null;
+  }
+}
