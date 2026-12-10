@@ -21,12 +21,108 @@ export type CommissionCreated = {
   ticket: { channelId: string; url: string } | null;
 };
 
+export type CommissionStatus = 'pending' | 'accepted' | 'in_progress' | 'payment_pending' | 'review' | 'completed';
+
+export type PillClass = 'wait' | 'accept' | 'work' | 'pay' | 'review' | 'done';
+
+export const COMMISSION_STATUSES: CommissionStatus[] = [
+  'pending',
+  'accepted',
+  'in_progress',
+  'payment_pending',
+  'review',
+  'completed',
+];
+
+export const COMMISSION_STATUS_INFO: Record<CommissionStatus, { label: string; pill: PillClass }> = {
+  pending: { label: '대기 중', pill: 'wait' },
+  accepted: { label: '수락됨', pill: 'accept' },
+  in_progress: { label: '작업 중', pill: 'work' },
+  payment_pending: { label: '결제 대기', pill: 'pay' },
+  review: { label: '검토 중', pill: 'review' },
+  completed: { label: '완료', pill: 'done' },
+};
+
+export type CommissionRole = 'owner' | 'co';
+
+export type CommissionListItem = {
+  id: string;
+  type: 'launcher';
+  title: string;
+  status: CommissionStatus;
+  role: CommissionRole;
+  updatedAt: string;
+  ticketUrl: string | null;
+};
+
+export type CoRequesterRequest = {
+  discordUsername: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+};
+
+export type CommissionEventType =
+  'created' | 'status_changed' | 'price_set' | 'co_requester_requested' | 'co_requester_added' | 'co_requester_removed';
+
+export type CommissionEvent = {
+  type: CommissionEventType;
+  status: CommissionStatus | null;
+  price: number | null;
+  targetName: string | null;
+  createdAt: string;
+};
+
+export type CommissionDetail = {
+  id: string;
+  type: 'launcher';
+  source: 'discord' | 'web';
+  status: CommissionStatus;
+  price: number | null;
+  createdAt: string;
+  updatedAt: string;
+  role: CommissionRole;
+  launcher: {
+    launcherName: string;
+    folderName: string;
+    launcherType: LauncherType | null;
+    minecraftVersion: string;
+    modLoader: ModLoader;
+    loaderVersion: string;
+    deadline: string;
+  } | null;
+  note: string | null;
+  requester: { name: string; avatarUrl: string };
+  coRequesters: { id: string; name: string; avatarUrl: string }[];
+  coRequesterRequests: CoRequesterRequest[];
+  ticketUrl: string | null;
+  events: CommissionEvent[];
+};
+
 export type CommissionErrorCode =
-  'GUILD_REQUIRED' | 'GUILD_CHECK_FAILED' | 'TOO_MANY_PENDING' | 'UNAUTHORIZED' | 'INVALID' | 'NETWORK' | 'UNKNOWN';
+  | 'GUILD_REQUIRED'
+  | 'GUILD_CHECK_FAILED'
+  | 'TOO_MANY_PENDING'
+  | 'OWNER_ONLY'
+  | 'ALREADY_REQUESTED'
+  | 'TOO_MANY_REQUESTS'
+  | 'UNAUTHORIZED'
+  | 'INVALID'
+  | 'NOT_FOUND'
+  | 'NETWORK'
+  | 'UNKNOWN';
 
-export type CreateCommissionResult = { ok: true; data: CommissionCreated } | { ok: false; code: CommissionErrorCode };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; code: CommissionErrorCode };
 
-const SERVER_CODES: CommissionErrorCode[] = ['GUILD_REQUIRED', 'GUILD_CHECK_FAILED', 'TOO_MANY_PENDING'];
+export type CreateCommissionResult = ApiResult<CommissionCreated>;
+
+const SERVER_CODES: CommissionErrorCode[] = [
+  'GUILD_REQUIRED',
+  'GUILD_CHECK_FAILED',
+  'TOO_MANY_PENDING',
+  'OWNER_ONLY',
+  'ALREADY_REQUESTED',
+  'TOO_MANY_REQUESTS',
+];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {
   return Object.fromEntries(
@@ -43,23 +139,46 @@ function codeFromResponse(status: number, body: unknown): CommissionErrorCode {
   }
   if (status === 401) return 'UNAUTHORIZED';
   if (status === 400) return 'INVALID';
+  if (status === 404) return 'NOT_FOUND';
   return 'UNKNOWN';
 }
 
-export async function createCommission(input: CommissionInput): Promise<CreateCommissionResult> {
+async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/commissions`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(withoutEmpty(input)),
-    });
+    res = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init });
   } catch {
     return { ok: false, code: 'NETWORK' };
   }
 
   const body: unknown = await res.json().catch(() => null);
-  if (res.ok) return { ok: true, data: body as CommissionCreated };
+  if (res.ok) return { ok: true, data: body as T };
   return { ok: false, code: codeFromResponse(res.status, body) };
+}
+
+function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+  return request<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export function createCommission(input: CommissionInput): Promise<CreateCommissionResult> {
+  return postJson<CommissionCreated>('/commissions', withoutEmpty(input));
+}
+
+export async function listCommissions(): Promise<ApiResult<CommissionListItem[]>> {
+  const result = await request<{ items: CommissionListItem[] }>('/commissions');
+  return result.ok ? { ok: true, data: result.data.items } : result;
+}
+
+export function getCommission(id: string): Promise<ApiResult<CommissionDetail>> {
+  return request<CommissionDetail>(`/commissions/${encodeURIComponent(id)}`);
+}
+
+export function requestCoRequester(id: string, username: string): Promise<ApiResult<CoRequesterRequest[]>> {
+  return postJson<CoRequesterRequest[]>(`/commissions/${encodeURIComponent(id)}/co-requester-requests`, {
+    discordUsername: username.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase(),
+  });
 }
