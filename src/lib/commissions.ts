@@ -1,22 +1,16 @@
 import { API_URL } from './auth';
-
-export type ExpectedPlayers = 'unknown' | 'up_to_20' | 'from_21_to_50' | 'from_51_to_100' | 'over_100';
-
-export const EXPECTED_PLAYERS_OPTIONS: { value: ExpectedPlayers; label: string }[] = [
-  { value: 'unknown', label: '아직 모르겠어요' },
-  { value: 'up_to_20', label: '20명 이하' },
-  { value: 'from_21_to_50', label: '21~50명' },
-  { value: 'from_51_to_100', label: '51~100명' },
-  { value: 'over_100', label: '100명 이상' },
-];
+import type { LauncherType } from './launcher-types';
+import type { ModLoader } from './minecraft';
 
 export type CommissionInput = {
-  type: 'launcher';
+  minecraftVersion: string;
+  modLoader: ModLoader;
+  loaderVersion: string;
   launcherName: string;
-  description?: string;
-  targetDate?: string;
-  expectedPlayers: ExpectedPlayers;
-  references?: string;
+  folderName: string;
+  launcherType: LauncherType;
+  deadline: string;
+  note?: string;
   coRequesterUsername?: string;
 };
 
