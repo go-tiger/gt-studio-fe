@@ -23,8 +23,8 @@ export default function Hero() {
             하고, 상담은 의뢰마다 만들어지는 Discord 티켓에서 1대1로 진행합니다.
           </p>
           <div className='ctas'>
-            <Link className='btn btn-main' href='/login'>
-              Discord로 의뢰하기
+            <Link className='btn btn-main' href='/commissions/new'>
+              의뢰 접수하기
             </Link>
             <Link className='btn btn-line' href='/login'>
               내 의뢰 보기

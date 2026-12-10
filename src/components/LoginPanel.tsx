@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { LOGIN_URL, logout, useMe } from '@/lib/auth';
 import { DISCORD_INVITE_URL } from '@/lib/site';
@@ -51,7 +52,7 @@ export default function LoginPanel() {
           <img src={me.avatarUrl} alt='' width={56} height={56} />
           <h1>{me.name}님, 반가워요</h1>
         </div>
-        {me.guildMember === true && <p>의뢰는 GT&nbsp;Studio Discord 서버의 티켓으로 받고 있어요.</p>}
+        {me.guildMember === true && <p>의뢰는 웹이나 Discord에서 접수하고, 상담은 Discord 티켓에서 진행해요.</p>}
         {me.guildMember === false && (
           <>
             <p className='login-note' role='status'>
@@ -59,7 +60,10 @@ export default function LoginPanel() {
                 ? '아직 서버 참여가 확인되지 않았어요. 방금 참여했다면 잠시 뒤 다시 확인해 주세요.'
                 : '아직 GT\u00a0Studio Discord 서버에 참여하지 않았어요.'}
             </p>
-            <p>의뢰는 서버의 티켓으로 받고 있어요. 서버에 참여한 뒤 티켓을 열어 주세요.</p>
+            <p>
+              의뢰는 웹이나 Discord에서 접수하고, 상담은 Discord 티켓에서 진행해요. 서버에 참여한 뒤 의뢰를 접수해
+              주세요.
+            </p>
           </>
         )}
         {me.guildMember === null && (
@@ -68,6 +72,11 @@ export default function LoginPanel() {
           </p>
         )}
         <div className='login-actions'>
+          {me.guildMember === true && (
+            <Link className='btn btn-main' href='/commissions/new'>
+              의뢰 접수하기
+            </Link>
+          )}
           <a className='btn btn-discord' href={DISCORD_INVITE_URL}>
             {me.guildMember === false ? 'GT Studio 서버 참여하기' : 'Discord 서버로 가기'}
           </a>

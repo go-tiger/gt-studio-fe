@@ -10,8 +10,8 @@ export default function Contact() {
           <p>모드 목록이 정리되지 않았어도 괜찮습니다.</p>
         </div>
         <div className='contact-actions'>
-          <Link className='btn btn-main' href='/login'>
-            Discord로 의뢰하기
+          <Link className='btn btn-main' href='/commissions/new'>
+            의뢰 접수하기
           </Link>
           <Link className='btn btn-line' href='/login'>
             내 의뢰 보기

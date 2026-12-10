@@ -849,6 +849,10 @@ export default function CommissionForm() {
               취소
             </Link>
           </div>
+          <p className='muted'>
+            Discord에서도 접수할 수 있어요. GT Studio 서버의 의뢰 채널에서 &ldquo;Discord에서 의뢰하기&rdquo;를 눌러
+            주세요.
+          </p>
         </Layout>
       </form>
     </>
