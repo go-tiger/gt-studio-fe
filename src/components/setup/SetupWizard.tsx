@@ -8,6 +8,7 @@ import { getSetup, type LauncherSetup } from '@/lib/setup';
 import { StatusPill } from '../CommissionStatus';
 import MemberGate from '../MemberGate';
 import StepBasic from './StepBasic';
+import StepFiles from './StepFiles';
 import StepItems from './StepItems';
 import type { SaveState, StepProps } from './types';
 
@@ -146,6 +147,9 @@ function Wizard({ id, step }: { id: string; step: number }) {
       break;
     case 2:
       body = <StepItems {...props} />;
+      break;
+    case 3:
+      body = <StepFiles {...props} />;
       break;
     default:
       body = (
