@@ -110,6 +110,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
   const [notice, setNotice] = useState<Notice>(null);
   const [form, setForm] = useState<'link' | 'dir' | null>(null);
   const [linkUrl, setLinkUrl] = useState('');
+  const [linkName, setLinkName] = useState('');
+  const linkNameInput = useRef<HTMLInputElement>(null);
   const [linkBusy, setLinkBusy] = useState(false);
   const [dirName, setDirName] = useState('');
   const [dragOver, setDragOver] = useState<string | null>(null);
@@ -120,6 +122,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
     FILE_TOO_LARGE: `파일이 너무 큽니다. 파일 하나는 최대 ${maxFileMb}MB까지 올릴 수 있습니다.`,
     STORAGE_LIMIT: `이 의뢰에 올릴 수 있는 용량(${maxTotalMb}MB)을 넘었습니다.`,
     PATH_EXISTS: '같은 경로에 파일이 이미 있습니다.',
+    FILE_NAME_REQUIRED: '링크에서 파일 이름을 알 수 없습니다. 파일 이름을 적어 주세요.',
     INVALID: `${FILE_NAME_RULE} 폴더는 ${MAX_DEPTH - 1}단계까지 만들 수 있습니다.`,
     SETUP_LOCKED: '설정이 잠겨서 고칠 수 없습니다.',
   };
@@ -210,22 +213,29 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
       setToolError('링크를 입력해 주세요.');
       return;
     }
+    const fileName = linkName.trim();
+    if (fileName && !validPart(fileName)) {
+      setToolError(FILE_NAME_RULE);
+      return;
+    }
     const before = new Set(setup.files.map(file => file.id));
     setLinkBusy(true);
     setToolError(null);
     setNotice(null);
     const result = await save(
-      () => addLink(id, { dir: selected, url }),
+      () => addLink(id, { dir: selected, url, ...(fileName && { fileName }) }),
       data => setSetup(() => data)
     );
     setLinkBusy(false);
     if (!result.ok) {
       setToolError(uploadErrors[result.code] ?? fallback);
+      if (result.code === 'FILE_NAME_REQUIRED') linkNameInput.current?.focus();
       return;
     }
     const added = result.data.files.find(file => !before.has(file.id));
     if (added?.linkStatus) setNotice(linkMessage(added.linkStatus, maxFileMb));
     setLinkUrl('');
+    setLinkName('');
     setForm(null);
   }
 
@@ -468,10 +478,27 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
                 spellCheck={false}
                 onChange={event => setLinkUrl(event.target.value)}
               />
+            </div>
+            <label htmlFor='files-link-name' className='lbl'>
+              파일 이름 (선택)
+            </label>
+            <div className='row-inline'>
+              <input
+                ref={linkNameInput}
+                className='input'
+                id='files-link-name'
+                value={linkName}
+                maxLength={255}
+                placeholder='예: mymod-1.0.jar'
+                autoComplete='off'
+                spellCheck={false}
+                onChange={event => setLinkName(event.target.value)}
+              />
               <button type='submit' className='btn btn-main' disabled={linkBusy}>
                 {linkBusy ? '확인 중' : '추가'}
               </button>
             </div>
+            <span className='hint'>비워 두면 링크 주소에서 가져옵니다.</span>
           </form>
         )}
 

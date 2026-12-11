@@ -129,6 +129,7 @@ export type CommissionErrorCode =
   | 'FILE_TOO_LARGE'
   | 'STORAGE_LIMIT'
   | 'PATH_EXISTS'
+  | 'FILE_NAME_REQUIRED'
   | 'UNAUTHORIZED'
   | 'INVALID'
   | 'NOT_FOUND'
@@ -155,6 +156,7 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'FILE_TOO_LARGE',
   'STORAGE_LIMIT',
   'PATH_EXISTS',
+  'FILE_NAME_REQUIRED',
 ];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {
