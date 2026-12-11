@@ -8,6 +8,7 @@ import { getSetup, type LauncherSetup } from '@/lib/setup';
 import { StatusPill } from '../CommissionStatus';
 import MemberGate from '../MemberGate';
 import StepBasic from './StepBasic';
+import StepItems from './StepItems';
 import type { SaveState, StepProps } from './types';
 
 const STEPS = ['기본 정보', '모드·쉐이더', '파일', '런처 꾸미기', '확인·제출'];
@@ -142,6 +143,9 @@ function Wizard({ id, step }: { id: string; step: number }) {
   switch (step) {
     case 1:
       body = <StepBasic {...props} />;
+      break;
+    case 2:
+      body = <StepItems {...props} />;
       break;
     default:
       body = (

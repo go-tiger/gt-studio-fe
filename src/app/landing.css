@@ -1122,6 +1122,85 @@ fieldset.plain {
   flex-wrap: wrap;
   gap: 8px;
 }
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mod {
+  border: 2px solid var(--line);
+  background: var(--paper);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.mod > div {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.mod h3 {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mod p {
+  color: var(--fg2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.mod-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--stone);
+  object-fit: cover;
+}
+.picked {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.pick:last-child {
+  border-bottom: 0;
+}
+.pick strong {
+  overflow-wrap: anywhere;
+}
+.pick-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pills .pill,
+.hint .pill {
+  white-space: normal;
+}
+@media (max-width: 700px) {
+  .mod-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 560px) {
   .stepper.five {
     grid-template-columns: repeat(3, minmax(0, 1fr));
