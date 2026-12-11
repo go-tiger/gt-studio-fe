@@ -105,6 +105,15 @@ export type CommissionErrorCode =
   | 'OWNER_ONLY'
   | 'ALREADY_REQUESTED'
   | 'TOO_MANY_REQUESTS'
+  | 'SETUP_LOCKED'
+  | 'SETUP_INCOMPLETE'
+  | 'ALREADY_ADDED'
+  | 'NO_COMPATIBLE_VERSION'
+  | 'REQUIRED_BY_OTHER'
+  | 'MODRINTH_UNAVAILABLE'
+  | 'FILE_TOO_LARGE'
+  | 'STORAGE_LIMIT'
+  | 'PATH_EXISTS'
   | 'UNAUTHORIZED'
   | 'INVALID'
   | 'NOT_FOUND'
@@ -122,6 +131,15 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'OWNER_ONLY',
   'ALREADY_REQUESTED',
   'TOO_MANY_REQUESTS',
+  'SETUP_LOCKED',
+  'SETUP_INCOMPLETE',
+  'ALREADY_ADDED',
+  'NO_COMPATIBLE_VERSION',
+  'REQUIRED_BY_OTHER',
+  'MODRINTH_UNAVAILABLE',
+  'FILE_TOO_LARGE',
+  'STORAGE_LIMIT',
+  'PATH_EXISTS',
 ];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {
@@ -132,7 +150,7 @@ function withoutEmpty(input: CommissionInput): Record<string, string> {
   );
 }
 
-function codeFromResponse(status: number, body: unknown): CommissionErrorCode {
+export function codeFromResponse(status: number, body: unknown): CommissionErrorCode {
   const code = (body as { code?: unknown } | null)?.code;
   if (typeof code === 'string' && SERVER_CODES.includes(code as CommissionErrorCode)) {
     return code as CommissionErrorCode;
@@ -143,7 +161,7 @@ function codeFromResponse(status: number, body: unknown): CommissionErrorCode {
   return 'UNKNOWN';
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+export async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init });
@@ -156,9 +174,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T
   return { ok: false, code: codeFromResponse(res.status, body) };
 }
 
-function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+export function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+  return sendJson<T>('POST', path, body);
+}
+
+export function sendJson<T>(method: 'POST' | 'PATCH', path: string, body: unknown): Promise<ApiResult<T>> {
   return request<T>(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
