@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import type { ApiResult } from '@/lib/commissions';
-import { getSetup, type LauncherSetup } from '@/lib/setup';
+import { getSetup, type LauncherSetup, submitSetup } from '@/lib/setup';
 import { StatusPill } from '../CommissionStatus';
 import MemberGate from '../MemberGate';
 import StepBasic from './StepBasic';
+import StepConfirm, { canSubmit } from './StepConfirm';
+import StepDecor from './StepDecor';
 import StepFiles from './StepFiles';
 import StepItems from './StepItems';
 import type { SaveState, StepProps } from './types';
@@ -67,6 +69,9 @@ function Wizard({ id, step }: { id: string; step: number }) {
   const [view, setView] = useState<ViewState>({ status: 'loading' });
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [attempt, setAttempt] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [justSubmitted, setJustSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -100,7 +105,31 @@ function Wizard({ id, step }: { id: string; step: number }) {
     []
   );
 
+  async function submit() {
+    setSubmitting(true);
+    setSubmitError(null);
+    const result = await submitSetup(id);
+    setSubmitting(false);
+    if (result.ok) {
+      setSetup(() => result.data);
+      setJustSubmitted(true);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (result.code === 'SETUP_INCOMPLETE') {
+      const fresh = await getSetup(id);
+      if (fresh.ok) setSetup(() => fresh.data);
+      setSubmitError('제출하기 전에 확인할 항목이 있습니다. 위 목록을 확인해 주세요.');
+    } else if (result.code === 'SETUP_LOCKED') {
+      setAttempt(n => n + 1);
+    } else {
+      setSubmitError('제출하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+  }
+
   function goTo(next: number) {
+    setJustSubmitted(false);
+    setSubmitError(null);
     router.replace(`/commissions/setup?id=${id}&step=${next}`, { scroll: false });
     window.scrollTo({ top: 0 });
   }
@@ -150,6 +179,12 @@ function Wizard({ id, step }: { id: string; step: number }) {
       break;
     case 3:
       body = <StepFiles {...props} />;
+      break;
+    case 4:
+      body = <StepDecor {...props} />;
+      break;
+    case 5:
+      body = <StepConfirm {...props} justSubmitted={justSubmitted} submitError={submitError} />;
       break;
     default:
       body = (
@@ -205,30 +240,32 @@ function Wizard({ id, step }: { id: string; step: number }) {
 
       {body}
 
-      <div className='wiz-foot'>
-        <div className='wiz-nav'>
-          <Link className='btn btn-ghost' href={viewHref(id)}>
-            의뢰로 돌아가기
-          </Link>
-          {step > 1 && (
-            <button className='btn btn-ghost' type='button' onClick={() => goTo(step - 1)}>
-              이전
+      {!(step === STEPS.length && justSubmitted) && (
+        <div className='wiz-foot'>
+          <div className='wiz-nav'>
+            <Link className='btn btn-ghost' href={viewHref(id)}>
+              의뢰로 돌아가기
+            </Link>
+            {step > 1 && (
+              <button className='btn btn-ghost' type='button' onClick={() => goTo(step - 1)}>
+                이전
+              </button>
+            )}
+          </div>
+          <span className={saveState === 'error' ? 'err' : 'muted'} role='status' aria-live='polite'>
+            {SAVE_TEXT[saveState]}
+          </span>
+          {step < STEPS.length ? (
+            <button className='btn btn-main' type='button' onClick={() => goTo(step + 1)}>
+              다음
+            </button>
+          ) : (
+            <button className='btn btn-main' type='button' disabled={!canSubmit(setup) || submitting} onClick={submit}>
+              {submitting ? '제출 중' : setup.submittedAt ? '다시 제출하기' : '제출하기'}
             </button>
           )}
         </div>
-        <span className={saveState === 'error' ? 'err' : 'muted'} role='status' aria-live='polite'>
-          {SAVE_TEXT[saveState]}
-        </span>
-        {step < STEPS.length ? (
-          <button className='btn btn-main' type='button' onClick={() => goTo(step + 1)}>
-            다음
-          </button>
-        ) : (
-          <button className='btn btn-main' type='button' disabled>
-            제출하기
-          </button>
-        )}
-      </div>
+      )}
     </>
   );
 }
