@@ -1080,6 +1080,25 @@ section {
   display: flex;
   gap: 8px;
 }
+.dist-row {
+  align-items: center;
+  margin-bottom: 12px;
+}
+.dist-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .dist-row {
+    flex-wrap: wrap;
+  }
+  .dist-url {
+    flex-basis: 100%;
+  }
+}
 .panel-head {
   display: flex;
   justify-content: space-between;

@@ -111,6 +111,8 @@ export type SetupSummary = {
   files: number;
   submittedAt: string | null;
   decorFilled: boolean;
+  distributionUrl: string | null;
+  distributionReady: boolean;
 };
 
 export type CommissionErrorCode =
