@@ -121,7 +121,7 @@ function CommissionList() {
       <Head showNew />
       <div className='req-grid'>
         {list.items.map(item => (
-          <Link key={item.id} className='req' href={`/commissions/view?id=${item.id}`}>
+          <Link key={item.id} className='req-card' href={`/commissions/view?id=${item.id}`}>
             <span className='k'>{item.type.toUpperCase()}</span>
             <h3>{item.title || '이름 없는 의뢰'}</h3>
             <div className='pills'>

@@ -899,7 +899,7 @@ section {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
-.req {
+.req-card {
   background: var(--paper);
   border: 2px solid var(--line);
   display: flex;
@@ -913,24 +913,24 @@ section {
     border-color 0.15s;
   min-width: 0;
 }
-.req:hover {
+.req-card:hover {
   border-color: var(--grass);
   transform: translateY(-4px);
 }
-.req .k {
+.req-card .k {
   font-family: var(--pixel);
   color: var(--accent-tx);
   font-size: 11px;
 }
-.req h3 {
+.req-card h3 {
   font-size: 20px;
   font-weight: 900;
 }
-.req .next {
+.req-card .next {
   color: var(--fg2);
   font-size: 15px;
 }
-.req .meta {
+.req-card .meta {
   color: var(--fg3);
   font-size: 13px;
 }
