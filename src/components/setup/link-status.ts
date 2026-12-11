@@ -27,4 +27,4 @@ export function linkMessage(status: LinkStatus, maxFileMb: number): { text: stri
   }
 }
 
-export const FILE_NAME_RULE = '파일 이름은 영문, 숫자, 점, 밑줄, 하이픈만 쓸 수 있습니다.';
+export const FILE_NAME_RULE = '파일 이름은 영문, 숫자, 점, 밑줄, 하이픈, 더하기(+)만 쓸 수 있습니다.';

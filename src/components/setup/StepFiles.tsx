@@ -13,7 +13,7 @@ const DIR_LABEL: Record<string, string> = {
   resourcepacks: '리소스팩',
 };
 
-const PART_PATTERN = /^[A-Za-z0-9._-]+$/;
+const PART_PATTERN = /^[A-Za-z0-9._+-]+$/;
 const MAX_DEPTH = 6;
 const CONFIG_EXTENSIONS = ['.toml', '.json', '.cfg', '.properties', '.txt'];
 
