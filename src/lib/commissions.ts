@@ -53,6 +53,7 @@ export type CommissionListItem = {
   role: CommissionRole;
   updatedAt: string;
   ticketUrl: string | null;
+  setupSubmitted: boolean;
 };
 
 export type CoRequesterRequest = {
@@ -62,7 +63,13 @@ export type CoRequesterRequest = {
 };
 
 export type CommissionEventType =
-  'created' | 'status_changed' | 'price_set' | 'co_requester_requested' | 'co_requester_added' | 'co_requester_removed';
+  | 'created'
+  | 'status_changed'
+  | 'price_set'
+  | 'co_requester_requested'
+  | 'co_requester_added'
+  | 'co_requester_removed'
+  | 'setup_submitted';
 
 export type CommissionEvent = {
   type: CommissionEventType;
@@ -96,6 +103,14 @@ export type CommissionDetail = {
   coRequesterRequests: CoRequesterRequest[];
   ticketUrl: string | null;
   events: CommissionEvent[];
+  setupSummary: SetupSummary | null;
+};
+
+export type SetupSummary = {
+  items: { mod: number; shader: number; resourcepack: number };
+  files: number;
+  submittedAt: string | null;
+  decorFilled: boolean;
 };
 
 export type CommissionErrorCode =

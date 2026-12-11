@@ -14,7 +14,6 @@ import {
   getCommission,
   requestCoRequester,
 } from '@/lib/commissions';
-import { LAUNCHER_TYPES } from '@/lib/launcher-types';
 import { modLoaderLabel } from '@/lib/minecraft';
 import { StatusPill } from './CommissionStatus';
 import MemberGate from './MemberGate';
@@ -24,7 +23,10 @@ const CALLOUT: Record<CommissionStatus, { title: string; body: string }> = {
     title: '관리자가 확인하고 있습니다',
     body: '수락되면 알려 드립니다. 그동안 상담은 Discord 티켓에서 이어집니다.',
   },
-  accepted: { title: '의뢰가 수락되었습니다', body: '다음 단계는 상담 티켓에서 안내드립니다.' },
+  accepted: {
+    title: '설정을 작성해 주세요',
+    body: '모드 목록과 꾸미기를 채워 주시면 작업을 시작합니다. 아직 정해지지 않은 항목은 비워 두고 상담에서 함께 정해도 됩니다.',
+  },
   in_progress: {
     title: '작업이 진행 중입니다',
     body: '진행 상황은 이 화면의 진행 기록에 쌓이고, 상담은 Discord 티켓에서 이어집니다.',
@@ -33,6 +35,14 @@ const CALLOUT: Record<CommissionStatus, { title: string; body: string }> = {
   review: { title: '완성본을 확인해 주세요', body: '상담 티켓에서 완성본을 확인하고 의견을 남겨 주세요.' },
   completed: { title: '런처가 완성되었습니다', body: '설치 파일과 사용 방법은 상담 티켓에서 안내드립니다.' },
 };
+
+const SUBMITTED_CALLOUT = {
+  title: '설정을 제출했습니다',
+  body: '관리자가 확인하면 작업이 시작됩니다. 그 전까지 고칠 수 있습니다.',
+};
+
+const LOCK_MESSAGE = '작업이 시작되어 설정을 바꿀 수 없습니다. 바꾸고 싶은 내용은 수정 요청으로 보내 주세요.';
+const DONE_LOCK_MESSAGE = '작업이 끝나 설정이 잠겨 있습니다. 변경이 필요하면 수정 요청으로 보내 주세요.';
 
 const STATUS_EVENT: Record<CommissionStatus, string> = {
   pending: '상태가 대기 중으로 바뀌었습니다.',
@@ -79,6 +89,8 @@ function eventText(event: CommissionEvent): string {
       return `${event.targetName ?? '알 수 없는 사용자'} 님이 부 의뢰자로 추가되었습니다.`;
     case 'co_requester_removed':
       return `${event.targetName ?? '알 수 없는 사용자'} 님이 부 의뢰자에서 빠졌습니다.`;
+    case 'setup_submitted':
+      return '설정을 제출했습니다.';
   }
 }
 
@@ -153,8 +165,8 @@ function CoRequesterPanel({ detail }: { detail: CommissionDetail }) {
         </dd>
       </dl>
       <p className='muted'>
-        정 의뢰자가 요청하면 관리자가 부 의뢰자를 추가합니다. 부 의뢰자는 결제 확인, 의뢰자 추가, 취소를 할 수
-        없습니다. 모든 의뢰자는 GT Studio Discord 서버에 참여해야 합니다.
+        정 의뢰자가 요청하면 관리자가 부 의뢰자를 추가합니다. 부 의뢰자는 결제 확인, 의뢰자 추가, 취소를 할 수 없습니다.
+        모든 의뢰자는 GT Studio Discord 서버에 참여해야 합니다.
       </p>
       {detail.role === 'owner' ? (
         <form className='request-form' onSubmit={handleSubmit} noValidate>
@@ -196,10 +208,17 @@ function CoRequesterPanel({ detail }: { detail: CommissionDetail }) {
 
 function Detail({ detail }: { detail: CommissionDetail }) {
   const current = COMMISSION_STATUSES.indexOf(detail.status);
-  const callout = CALLOUT[detail.status];
   const launcher = detail.launcher;
+  const summary = detail.setupSummary;
+  const submitted = Boolean(summary?.submittedAt);
+  const accepted = detail.status === 'accepted';
+  const callout = accepted && submitted ? SUBMITTED_CALLOUT : CALLOUT[detail.status];
   const title = launcher?.launcherName || '이름 없는 의뢰';
-  const launcherType = LAUNCHER_TYPES.find(type => type.value === launcher?.launcherType)?.name ?? '미정';
+  const locked = current > COMMISSION_STATUSES.indexOf('accepted');
+  const lockMessage = detail.status === 'completed' ? DONE_LOCK_MESSAGE : LOCK_MESSAGE;
+  const blank =
+    !summary || (!submitted && accepted && !summary.items.mod && !summary.items.shader && !summary.decorFilled);
+  const count = (n: number) => (blank ? '작성 전' : `${n}개`);
   const events = [...detail.events].reverse();
 
   return (
@@ -233,40 +252,36 @@ function Detail({ detail }: { detail: CommissionDetail }) {
           <section className={`panel callout${detail.status === 'payment_pending' ? ' warn' : ''}`}>
             <h2>{callout.title}</h2>
             <p className='muted'>{callout.body}</p>
-            {detail.ticketUrl && (
+            {(accepted || detail.ticketUrl) && (
               <div className='actions-row'>
-                <TicketButton url={detail.ticketUrl} />
+                {accepted && (
+                  <Link className='btn btn-main' href={`/commissions/setup?id=${encodeURIComponent(detail.id)}&step=1`}>
+                    {submitted ? '설정 고치기' : '설정 작성하기'}
+                  </Link>
+                )}
+                {detail.ticketUrl && <TicketButton url={detail.ticketUrl} />}
               </div>
             )}
           </section>
           <section className='panel'>
-            <h2>접수 내용</h2>
-            {launcher ? (
-              <dl className='kv'>
-                <dt>런처 이름</dt>
-                <dd>{launcher.launcherName}</dd>
-                <dt>폴더명</dt>
-                <dd>{launcher.folderName}</dd>
-                <dt>마인크래프트</dt>
-                <dd>{launcher.minecraftVersion}</dd>
-                <dt>모드로더</dt>
-                <dd>
-                  {modLoaderLabel(launcher.modLoader)} {launcher.loaderVersion}
-                </dd>
-                <dt>런처 타입</dt>
-                <dd>{launcherType}</dd>
-                <dt>희망 기한</dt>
-                <dd>{launcher.deadline.replaceAll('-', '/')}</dd>
-                {detail.note && (
-                  <>
-                    <dt>추가 요청사항</dt>
-                    <dd className='pre'>{detail.note}</dd>
-                  </>
-                )}
-              </dl>
-            ) : (
-              <p className='muted'>접수 내용이 없습니다.</p>
-            )}
+            <div className='panel-head'>
+              <h2>설정 요약</h2>
+              {locked && <span className='pill lock'>잠김</span>}
+            </div>
+            <dl className='kv'>
+              <dt>마인크래프트</dt>
+              <dd>{launcher?.minecraftVersion || '작성 전'}</dd>
+              <dt>로더</dt>
+              <dd>{launcher ? `${modLoaderLabel(launcher.modLoader)} ${launcher.loaderVersion}` : '작성 전'}</dd>
+              <dt>모드</dt>
+              <dd>{count(summary?.items.mod ?? 0)}</dd>
+              <dt>쉐이더</dt>
+              <dd>{count(summary?.items.shader ?? 0)}</dd>
+              <dt>꾸미기</dt>
+              <dd>{summary?.decorFilled ? '등록됨' : '작성 전'}</dd>
+            </dl>
+            {locked && <p className='muted'>{lockMessage}</p>}
+            {detail.status === 'pending' && <p className='muted'>의뢰가 수락된 뒤에 작성할 수 있습니다.</p>}
           </section>
           <section className='panel'>
             <h2>진행 기록</h2>
@@ -311,10 +326,7 @@ function Detail({ detail }: { detail: CommissionDetail }) {
 }
 
 type ViewState =
-  | { status: 'loading' }
-  | { status: 'not_found' }
-  | { status: 'error' }
-  | { status: 'ready'; detail: CommissionDetail };
+  { status: 'loading' } | { status: 'not_found' } | { status: 'error' } | { status: 'ready'; detail: CommissionDetail };
 
 function CommissionLoader({ id }: { id: string }) {
   const [view, setView] = useState<ViewState>({ status: 'loading' });

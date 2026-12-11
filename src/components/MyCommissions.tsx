@@ -8,7 +8,7 @@ import MemberGate from './MemberGate';
 
 const NEXT_ACTION: Record<CommissionStatus, string> = {
   pending: '관리자가 확인하고 있습니다.',
-  accepted: '상담 티켓에서 다음 단계를 안내드립니다.',
+  accepted: '모드 목록과 꾸미기를 작성해 주세요.',
   in_progress: '작업이 진행 중입니다.',
   payment_pending: '결제 안내를 확인해 주세요.',
   review: '완성본을 확인해 주세요.',
@@ -128,7 +128,11 @@ function CommissionList() {
               <StatusPill status={item.status} />
               {item.role === 'co' && <span className='pill kind'>부 의뢰자</span>}
             </div>
-            <p className='next'>{NEXT_ACTION[item.status]}</p>
+            <p className='next'>
+              {item.status === 'accepted' && item.setupSubmitted
+                ? '제출한 설정을 관리자가 확인하고 있습니다.'
+                : NEXT_ACTION[item.status]}
+            </p>
             <MiniProgress status={item.status} />
             <span className='meta'>마지막 업데이트 {relativeTime(item.updatedAt)}</span>
           </Link>
