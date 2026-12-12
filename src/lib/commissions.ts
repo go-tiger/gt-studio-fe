@@ -133,12 +133,13 @@ export type CommissionErrorCode =
   | 'PATH_EXISTS'
   | 'FILE_NAME_REQUIRED'
   | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
   | 'INVALID'
   | 'NOT_FOUND'
   | 'NETWORK'
   | 'UNKNOWN';
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; code: CommissionErrorCode };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; code: CommissionErrorCode; message?: string };
 
 export type CreateCommissionResult = ApiResult<CommissionCreated>;
 
@@ -175,6 +176,7 @@ export function codeFromResponse(status: number, body: unknown): CommissionError
     return code as CommissionErrorCode;
   }
   if (status === 401) return 'UNAUTHORIZED';
+  if (status === 403) return 'FORBIDDEN';
   if (status === 400) return 'INVALID';
   if (status === 404) return 'NOT_FOUND';
   return 'UNKNOWN';
@@ -190,14 +192,19 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
 
   const body: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: body as T };
-  return { ok: false, code: codeFromResponse(res.status, body) };
+  const message = (body as { message?: unknown } | null)?.message;
+  return {
+    ok: false,
+    code: codeFromResponse(res.status, body),
+    ...(typeof message === 'string' ? { message } : {}),
+  };
 }
 
 export function postJson<T>(path: string, body: unknown): Promise<ApiResult<T>> {
   return sendJson<T>('POST', path, body);
 }
 
-export function sendJson<T>(method: 'POST' | 'PATCH', path: string, body: unknown): Promise<ApiResult<T>> {
+export function sendJson<T>(method: 'POST' | 'PATCH' | 'PUT', path: string, body: unknown): Promise<ApiResult<T>> {
   return request<T>(path, {
     method,
     headers: { 'Content-Type': 'application/json' },

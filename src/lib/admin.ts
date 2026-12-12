@@ -1,0 +1,51 @@
+import { type ApiResult, type CommissionStatus, request, sendJson } from './commissions';
+import type { ModLoader } from './minecraft';
+
+export type LoaderModuleState = 'missing' | 'stale' | 'ready';
+
+export type LoaderModuleItem = {
+  commissionId: string;
+  launcherName: string;
+  status: CommissionStatus;
+  modLoader: ModLoader;
+  minecraftVersion: string;
+  loaderVersion: string;
+  submittedAt: string | null;
+  state: LoaderModuleState;
+  savedKey: string | null;
+};
+
+export type LoaderModuleDetail = LoaderModuleItem & {
+  expectedKey: string;
+  module: Record<string, unknown> | null;
+  moduleSummary: { id: string; type: string; subModuleCount: number } | null;
+  distributionUrl: string | null;
+  distributionReady: boolean;
+  warnings: string[];
+};
+
+export const LOADER_STATE_INFO: Record<LoaderModuleState, { label: string; pill: string }> = {
+  missing: { label: '등록 필요', pill: 'pay' },
+  stale: { label: '버전 바뀜', pill: 'wait' },
+  ready: { label: '등록됨', pill: 'done' },
+};
+
+function path(id: string): string {
+  return `/admin/commissions/${encodeURIComponent(id)}/loader-module`;
+}
+
+export function listLoaderModules(state?: LoaderModuleState): Promise<ApiResult<LoaderModuleItem[]>> {
+  return request<LoaderModuleItem[]>(`/admin/loader-modules${state ? `?state=${state}` : ''}`);
+}
+
+export function getLoaderModule(id: string): Promise<ApiResult<LoaderModuleDetail>> {
+  return request<LoaderModuleDetail>(path(id));
+}
+
+export function saveLoaderModule(id: string, module: unknown): Promise<ApiResult<LoaderModuleDetail>> {
+  return sendJson<LoaderModuleDetail>('PUT', path(id), module);
+}
+
+export function clearLoaderModule(id: string): Promise<ApiResult<null>> {
+  return request<null>(path(id), { method: 'DELETE' });
+}

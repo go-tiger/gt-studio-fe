@@ -29,6 +29,11 @@ export default function HeaderAuth() {
       <Link className='header-link' href='/commissions'>
         내 의뢰
       </Link>
+      {state.me.role === 'admin' && (
+        <Link className='header-link' href='/admin/loaders'>
+          관리
+        </Link>
+      )}
       <Link className='btn btn-line' href='/login'>
         {state.me.name}
       </Link>
