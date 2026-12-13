@@ -1910,3 +1910,45 @@ fieldset.plain {
     padding: 0 6px;
   }
 }
+.change-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.change-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+}
+.change-list li:first-child {
+  padding-top: 0;
+}
+.change-list li + li {
+  border-top: 1px solid var(--line);
+}
+.change-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.change-message {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.change-message.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.change-list .link-btn {
+  align-self: flex-start;
+  font-size: 14px;
+}

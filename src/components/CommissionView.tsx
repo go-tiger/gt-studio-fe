@@ -11,8 +11,13 @@ import {
   type CommissionEvent,
   type CommissionStatus,
   type CoRequesterRequest,
+  CHANGE_REQUEST_MESSAGE_MAX,
+  type ChangeRequest,
+  type ChangeRequestStatus,
+  cancelChangeRequest,
   getCommission,
   requestCoRequester,
+  sendChangeRequest,
 } from '@/lib/commissions';
 import { modLoaderLabel } from '@/lib/minecraft';
 import { StatusPill } from './CommissionStatus';
@@ -61,7 +66,38 @@ const REQUEST_ERRORS: Partial<Record<CommissionErrorCode, string>> = {
   OWNER_ONLY: '부 의뢰자는 의뢰자 추가를 요청할 수 없습니다.',
 };
 
+const UNLOCKED_CALLOUT = {
+  title: '수정 요청이 승인되었습니다',
+  body: '설정을 고친 뒤 다시 제출하면 런처에 반영됩니다.',
+};
+
+const CHANGE_STATUS: Record<ChangeRequestStatus, { label: string; pill: string }> = {
+  pending: { label: '대기 중', pill: 'wait' },
+  approved: { label: '승인됨', pill: 'accept' },
+  rejected: { label: '거절됨', pill: 'pay' },
+  done: { label: '반영됨', pill: 'done' },
+  canceled: { label: '취소됨', pill: 'kind' },
+};
+
+const CHANGE_ERRORS: Partial<Record<CommissionErrorCode, string>> = {
+  CHANGE_REQUEST_NOT_ALLOWED: '지금은 수정 요청을 보낼 수 없습니다.',
+  CHANGE_REQUEST_OPEN: '처리 중인 수정 요청이 있습니다.',
+  CHANGE_REQUEST_NOT_PENDING: '이미 처리된 요청입니다.',
+  INVALID: '바꿀 내용을 1000자 안으로 적어 주세요.',
+};
+
 const won = new Intl.NumberFormat('ko-KR');
+
+function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
+}
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('ko-KR', {
@@ -92,6 +128,14 @@ function eventText(event: CommissionEvent): string {
       return `${event.targetName ?? '알 수 없는 사용자'} 님이 부 의뢰자에서 빠졌습니다.`;
     case 'setup_submitted':
       return '설정을 제출했습니다.';
+    case 'change_requested':
+      return '수정 요청을 보냈습니다.';
+    case 'change_approved':
+      return '수정 요청이 승인되었습니다.';
+    case 'change_rejected':
+      return '수정 요청이 거절되었습니다.';
+    case 'change_canceled':
+      return '수정 요청을 취소했습니다.';
   }
 }
 
@@ -207,15 +251,162 @@ function CoRequesterPanel({ detail }: { detail: CommissionDetail }) {
   );
 }
 
-function Detail({ detail }: { detail: CommissionDetail }) {
+function ChangeRequestForm({
+  id,
+  onSent,
+  onClose,
+}: {
+  id: string;
+  onSent: (requests: ChangeRequest[]) => void;
+  onClose: () => void;
+}) {
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = message.trim();
+    if (!text) {
+      setError('바꿀 내용을 적어 주세요.');
+      return;
+    }
+    setSending(true);
+    setError('');
+    const result = await sendChangeRequest(id, text);
+    setSending(false);
+    if (result.ok) onSent(result.data);
+    else setError(CHANGE_ERRORS[result.code] ?? '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+
+  return (
+    <form className='request-form' onSubmit={handleSubmit} noValidate>
+      <div className='field'>
+        <label htmlFor='change-message'>바꿀 내용</label>
+        <textarea
+          className='textarea'
+          id='change-message'
+          rows={5}
+          maxLength={CHANGE_REQUEST_MESSAGE_MAX}
+          value={message}
+          onChange={event => setMessage(event.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby='change-message-count'
+        />
+        <span className='hint' id='change-message-count'>
+          {CHANGE_REQUEST_MESSAGE_MAX - message.length}자 남음
+        </span>
+      </div>
+      {error && (
+        <p className='form-alert' role='alert'>
+          {error}
+        </p>
+      )}
+      <div className='actions-row'>
+        <button className='btn btn-main' type='submit' disabled={sending}>
+          {sending ? '보내는 중' : '보내기'}
+        </button>
+        <button className='btn btn-ghost' type='button' onClick={onClose} disabled={sending}>
+          취소
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ChangeRequestItem({
+  id,
+  request,
+  onChange,
+}: {
+  id: string;
+  request: ChangeRequest;
+  onChange: (requests: ChangeRequest[]) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const info = CHANGE_STATUS[request.status];
+  const long = request.message.split('\n').length > 3 || request.message.length > 180;
+
+  async function handleCancel() {
+    setBusy(true);
+    setError('');
+    const result = await cancelChangeRequest(id, request.id);
+    setBusy(false);
+    setConfirming(false);
+    if (result.ok) onChange(result.data);
+    else setError(CHANGE_ERRORS[result.code] ?? '취소하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+
+  return (
+    <li>
+      <div className='change-meta'>
+        <span className={`pill ${info.pill}`}>{info.label}</span>
+        <span>{request.requesterName}</span>
+        <time className='muted' dateTime={request.createdAt}>
+          {formatDateTime(request.createdAt)}
+        </time>
+      </div>
+      <p className={`change-message${long && !expanded ? ' clamp' : ''}`}>{request.message}</p>
+      {long && (
+        <button className='link-btn' type='button' onClick={() => setExpanded(v => !v)} aria-expanded={expanded}>
+          {expanded ? '접기' : '더 보기'}
+        </button>
+      )}
+      {request.status === 'rejected' && request.rejectReason && (
+        <p className='muted'>거절 사유: {request.rejectReason}</p>
+      )}
+      {error && (
+        <p className='form-alert' role='alert'>
+          {error}
+        </p>
+      )}
+      {request.status === 'pending' && (
+        <div className='actions-row'>
+          {confirming ? (
+            <>
+              <span className='muted confirm-text'>취소할까요?</span>
+              <button className='btn btn-main sm' type='button' onClick={handleCancel} disabled={busy}>
+                확인
+              </button>
+              <button className='btn btn-ghost sm' type='button' onClick={() => setConfirming(false)} disabled={busy}>
+                아니오
+              </button>
+            </>
+          ) : (
+            <button className='btn btn-ghost sm' type='button' onClick={() => setConfirming(true)}>
+              요청 취소
+            </button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Detail({ detail: initial }: { detail: CommissionDetail }) {
+  const [detail, setDetail] = useState(initial);
+  const [requestOpen, setRequestOpen] = useState(false);
+
+  function updateRequests(changeRequests: ChangeRequest[]) {
+    const open = changeRequests.some(r => r.status === 'pending' || r.status === 'approved');
+    setDetail(prev => ({ ...prev, changeRequests, canRequestChange: !open }));
+    getCommission(detail.id).then(result => result.ok && setDetail(result.data));
+  }
+
   const current = COMMISSION_STATUSES.indexOf(detail.status);
   const launcher = detail.launcher;
   const summary = detail.setupSummary;
   const submitted = Boolean(summary?.submittedAt);
   const accepted = detail.status === 'accepted';
-  const callout = accepted && submitted ? SUBMITTED_CALLOUT : CALLOUT[detail.status];
+  const unlocked = detail.setupUnlocked && !accepted;
+  const callout = unlocked ? UNLOCKED_CALLOUT : accepted && submitted ? SUBMITTED_CALLOUT : CALLOUT[detail.status];
   const title = launcher?.launcherName || '이름 없는 의뢰';
-  const locked = current > COMMISSION_STATUSES.indexOf('accepted');
+  const locked = current > COMMISSION_STATUSES.indexOf('accepted') && !unlocked;
+  const canEdit = accepted || unlocked;
+  const showRequestButton = locked && detail.canRequestChange && !requestOpen;
   const lockMessage = detail.status === 'completed' ? DONE_LOCK_MESSAGE : LOCK_MESSAGE;
   const blank =
     !summary || (!submitted && accepted && !summary.items.mod && !summary.items.shader && !summary.decorFilled);
@@ -253,15 +444,30 @@ function Detail({ detail }: { detail: CommissionDetail }) {
           <section className={`panel callout${detail.status === 'payment_pending' ? ' warn' : ''}`}>
             <h2>{callout.title}</h2>
             <p className='muted'>{callout.body}</p>
-            {(accepted || detail.ticketUrl) && (
+            {(canEdit || detail.ticketUrl || showRequestButton) && (
               <div className='actions-row'>
-                {accepted && (
+                {canEdit && (
                   <Link className='btn btn-main' href={`/commissions/setup?id=${encodeURIComponent(detail.id)}&step=1`}>
-                    {submitted ? '설정 고치기' : '설정 작성하기'}
+                    {submitted || unlocked ? '설정 고치기' : '설정 작성하기'}
                   </Link>
                 )}
                 {detail.ticketUrl && <TicketButton url={detail.ticketUrl} />}
+                {showRequestButton && (
+                  <button className='btn btn-ghost' type='button' onClick={() => setRequestOpen(true)}>
+                    수정 요청 보내기
+                  </button>
+                )}
               </div>
+            )}
+            {requestOpen && (
+              <ChangeRequestForm
+                id={detail.id}
+                onSent={requests => {
+                  updateRequests(requests);
+                  setRequestOpen(false);
+                }}
+                onClose={() => setRequestOpen(false)}
+              />
             )}
           </section>
           <section className='panel'>
@@ -286,6 +492,16 @@ function Detail({ detail }: { detail: CommissionDetail }) {
           </section>
           {summary?.distributionUrl && (
             <DistributionPanel url={summary.distributionUrl} ready={summary.distributionReady} />
+          )}
+          {detail.changeRequests.length > 0 && (
+            <section className='panel'>
+              <h2>수정 요청</h2>
+              <ul className='change-list'>
+                {detail.changeRequests.map(request => (
+                  <ChangeRequestItem key={request.id} id={detail.id} request={request} onChange={updateRequests} />
+                ))}
+              </ul>
+            </section>
           )}
           <section className='panel'>
             <h2>진행 기록</h2>

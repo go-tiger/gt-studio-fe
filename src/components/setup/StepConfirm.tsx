@@ -30,9 +30,9 @@ function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
-type Props = StepProps & { justSubmitted: boolean; submitError: string | null };
+type Props = StepProps & { justSubmitted: boolean; resubmitted: boolean; submitError: string | null };
 
-export default function StepConfirm({ id, setup, setSetup, justSubmitted, submitError }: Props) {
+export default function StepConfirm({ id, setup, setSetup, justSubmitted, resubmitted, submitError }: Props) {
   useEffect(() => {
     let alive = true;
     getSetup(id).then(result => alive && result.ok && setSetup(() => result.data));
@@ -46,7 +46,9 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, submit
       <section className='panel callout'>
         <h2>제출되었습니다</h2>
         <p className='muted'>
-          관리자가 확인하면 작업이 시작됩니다. 작업이 시작되면 설정이 잠기고, 바꾸고 싶은 내용은 수정 요청으로 보냅니다.
+          {resubmitted
+            ? '수정한 설정이 제출되었습니다. 런처를 다시 켜면 반영됩니다.'
+            : '관리자가 확인하면 작업이 시작됩니다. 작업이 시작되면 설정이 잠기고, 바꾸고 싶은 내용은 수정 요청으로 보냅니다.'}
         </p>
         <div className='actions-row'>
           <Link className='btn btn-main' href={`/commissions/view?id=${id}`}>
@@ -77,7 +79,7 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, submit
 
   return (
     <>
-      {setup.submittedAt && (
+      {setup.submittedAt && !setup.unlockedByRequest && (
         <section className='panel callout lock-note' role='status'>
           <p>{formatDate(setup.submittedAt)}에 제출했습니다. 작업이 시작되기 전까지 고쳐서 다시 제출할 수 있습니다.</p>
         </section>
@@ -124,7 +126,11 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, submit
                 <li className='ok'>추가한 파일 {files.length}개에 문제가 없습니다.</li>
               )}
             </ul>
-            <p className='muted'>제출하면 관리자가 확인하고, 작업이 시작될 때 설정이 잠깁니다.</p>
+            <p className='muted'>
+              {setup.unlockedByRequest
+                ? '제출하면 설정이 다시 잠기고 런처에 바로 반영됩니다.'
+                : '제출하면 관리자가 확인하고, 작업이 시작될 때 설정이 잠깁니다.'}
+            </p>
             {submitError && (
               <p className='err' role='alert'>
                 {submitError}

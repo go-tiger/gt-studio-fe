@@ -69,7 +69,11 @@ export type CommissionEventType =
   | 'co_requester_requested'
   | 'co_requester_added'
   | 'co_requester_removed'
-  | 'setup_submitted';
+  | 'setup_submitted'
+  | 'change_requested'
+  | 'change_approved'
+  | 'change_rejected'
+  | 'change_canceled';
 
 export type CommissionEvent = {
   type: CommissionEventType;
@@ -104,7 +108,24 @@ export type CommissionDetail = {
   ticketUrl: string | null;
   events: CommissionEvent[];
   setupSummary: SetupSummary | null;
+  changeRequests: ChangeRequest[];
+  canRequestChange: boolean;
+  setupUnlocked: boolean;
 };
+
+export type ChangeRequestStatus = 'pending' | 'approved' | 'rejected' | 'done' | 'canceled';
+
+export type ChangeRequest = {
+  id: string;
+  message: string;
+  status: ChangeRequestStatus;
+  rejectReason: string | null;
+  requesterName: string;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+export const CHANGE_REQUEST_MESSAGE_MAX = 1000;
 
 export type SetupSummary = {
   items: { mod: number; shader: number; resourcepack: number };
@@ -132,6 +153,9 @@ export type CommissionErrorCode =
   | 'STORAGE_LIMIT'
   | 'PATH_EXISTS'
   | 'FILE_NAME_REQUIRED'
+  | 'CHANGE_REQUEST_NOT_ALLOWED'
+  | 'CHANGE_REQUEST_OPEN'
+  | 'CHANGE_REQUEST_NOT_PENDING'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'INVALID'
@@ -160,6 +184,9 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'STORAGE_LIMIT',
   'PATH_EXISTS',
   'FILE_NAME_REQUIRED',
+  'CHANGE_REQUEST_NOT_ALLOWED',
+  'CHANGE_REQUEST_OPEN',
+  'CHANGE_REQUEST_NOT_PENDING',
 ];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {
@@ -229,4 +256,15 @@ export function requestCoRequester(id: string, username: string): Promise<ApiRes
   return postJson<CoRequesterRequest[]>(`/commissions/${encodeURIComponent(id)}/co-requester-requests`, {
     discordUsername: username.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase(),
   });
+}
+
+export function sendChangeRequest(id: string, message: string): Promise<ApiResult<ChangeRequest[]>> {
+  return postJson<ChangeRequest[]>(`/commissions/${encodeURIComponent(id)}/change-requests`, { message });
+}
+
+export function cancelChangeRequest(id: string, requestId: string): Promise<ApiResult<ChangeRequest[]>> {
+  return request<ChangeRequest[]>(
+    `/commissions/${encodeURIComponent(id)}/change-requests/${encodeURIComponent(requestId)}/cancel`,
+    { method: 'POST' }
+  );
 }

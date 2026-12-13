@@ -61,6 +61,7 @@ export type SetupChecks = {
 
 export type LauncherSetup = {
   locked: boolean;
+  unlockedByRequest: boolean;
   status: CommissionStatus;
   submittedAt: string | null;
   basic: SetupBasic;

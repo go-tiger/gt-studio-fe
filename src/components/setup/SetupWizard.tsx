@@ -71,6 +71,7 @@ function Wizard({ id, step }: { id: string; step: number }) {
   const [attempt, setAttempt] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [justSubmitted, setJustSubmitted] = useState(false);
+  const [resubmitted, setResubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -108,10 +109,13 @@ function Wizard({ id, step }: { id: string; step: number }) {
   async function submit() {
     setSubmitting(true);
     setSubmitError(null);
+    const changing = view.status === 'ready' && view.setup.unlockedByRequest;
     const result = await submitSetup(id);
     setSubmitting(false);
     if (result.ok) {
-      setSetup(() => result.data);
+      const fresh = changing ? await getSetup(id) : null;
+      setSetup(() => (fresh?.ok ? fresh.data : result.data));
+      setResubmitted(changing);
       setJustSubmitted(true);
       window.scrollTo({ top: 0 });
       return;
@@ -184,7 +188,7 @@ function Wizard({ id, step }: { id: string; step: number }) {
       body = <StepDecor {...props} />;
       break;
     case 5:
-      body = <StepConfirm {...props} justSubmitted={justSubmitted} submitError={submitError} />;
+      body = <StepConfirm {...props} justSubmitted={justSubmitted} resubmitted={resubmitted} submitError={submitError} />;
       break;
     default:
       body = (
@@ -215,6 +219,12 @@ function Wizard({ id, step }: { id: string; step: number }) {
               ? '의뢰가 수락된 뒤에 설정을 작성할 수 있습니다.'
               : '작업이 시작되어 설정이 잠겼습니다.'}
           </p>
+        </section>
+      )}
+
+      {setup.unlockedByRequest && (
+        <section className='panel callout lock-note' role='status'>
+          <p>수정 요청이 승인되어 설정을 고칠 수 있습니다. 다 고친 뒤 확인 단계에서 다시 제출해 주세요.</p>
         </section>
       )}
 
@@ -261,7 +271,13 @@ function Wizard({ id, step }: { id: string; step: number }) {
             </button>
           ) : (
             <button className='btn btn-main' type='button' disabled={!canSubmit(setup) || submitting} onClick={submit}>
-              {submitting ? '제출 중' : setup.submittedAt ? '다시 제출하기' : '제출하기'}
+              {submitting
+                ? '제출 중'
+                : setup.unlockedByRequest
+                  ? '수정 내용 제출'
+                  : setup.submittedAt
+                    ? '다시 제출하기'
+                    : '제출하기'}
             </button>
           )}
         </div>
