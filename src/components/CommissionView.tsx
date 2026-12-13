@@ -13,7 +13,7 @@ import {
   type CoRequesterRequest,
   CHANGE_REQUEST_MESSAGE_MAX,
   type ChangeRequest,
-  type ChangeRequestStatus,
+  CHANGE_REQUEST_STATUS_INFO,
   cancelChangeRequest,
   getCommission,
   requestCoRequester,
@@ -69,14 +69,6 @@ const REQUEST_ERRORS: Partial<Record<CommissionErrorCode, string>> = {
 const UNLOCKED_CALLOUT = {
   title: '수정 요청이 승인되었습니다',
   body: '설정을 고친 뒤 다시 제출하면 런처에 반영됩니다.',
-};
-
-const CHANGE_STATUS: Record<ChangeRequestStatus, { label: string; pill: string }> = {
-  pending: { label: '대기 중', pill: 'wait' },
-  approved: { label: '승인됨', pill: 'accept' },
-  rejected: { label: '거절됨', pill: 'pay' },
-  done: { label: '반영됨', pill: 'done' },
-  canceled: { label: '취소됨', pill: 'kind' },
 };
 
 const CHANGE_ERRORS: Partial<Record<CommissionErrorCode, string>> = {
@@ -327,7 +319,7 @@ function ChangeRequestItem({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const info = CHANGE_STATUS[request.status];
+  const info = CHANGE_REQUEST_STATUS_INFO[request.status];
   const long = request.message.split('\n').length > 3 || request.message.length > 180;
 
   async function handleCancel() {

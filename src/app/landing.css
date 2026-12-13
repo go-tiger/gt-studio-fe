@@ -1952,3 +1952,53 @@ fieldset.plain {
   align-self: flex-start;
   font-size: 14px;
 }
+.admin-nav {
+  width: fit-content;
+  margin-bottom: 20px;
+}
+.admin-nav .tab {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.admin-nav .tab[aria-current='page'] {
+  background: var(--fg);
+  color: #fff;
+}
+.request-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.request-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+}
+.request-card:first-child {
+  padding-top: 0;
+}
+.request-card + .request-card {
+  border-top: 1px solid var(--line);
+}
+.request-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.request-head a {
+  color: inherit;
+}
+.request-reject {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.request-meta {
+  margin: 0;
+  font-size: 14px;
+}

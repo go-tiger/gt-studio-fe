@@ -1,4 +1,11 @@
-import { type ApiResult, type CommissionStatus, request, sendJson } from './commissions';
+import {
+  type ApiResult,
+  type ChangeRequest,
+  type ChangeRequestStatus,
+  type CommissionStatus,
+  request,
+  sendJson,
+} from './commissions';
 import type { ModLoader } from './minecraft';
 
 export type LoaderModuleState = 'missing' | 'stale' | 'ready';
@@ -48,4 +55,23 @@ export function saveLoaderModule(id: string, module: unknown): Promise<ApiResult
 
 export function clearLoaderModule(id: string): Promise<ApiResult<null>> {
   return request<null>(path(id), { method: 'DELETE' });
+}
+
+export type AdminChangeRequest = ChangeRequest & {
+  commissionId: string;
+  launcherName: string;
+  commissionStatus: CommissionStatus;
+  resolvedByName: string | null;
+};
+
+export function listChangeRequests(status: ChangeRequestStatus): Promise<ApiResult<AdminChangeRequest[]>> {
+  return request<AdminChangeRequest[]>(`/admin/change-requests?status=${status}`);
+}
+
+export function approveChangeRequest(id: string): Promise<ApiResult<AdminChangeRequest>> {
+  return request<AdminChangeRequest>(`/admin/change-requests/${encodeURIComponent(id)}/approve`, { method: 'POST' });
+}
+
+export function rejectChangeRequest(id: string, reason: string): Promise<ApiResult<AdminChangeRequest>> {
+  return sendJson<AdminChangeRequest>('POST', `/admin/change-requests/${encodeURIComponent(id)}/reject`, { reason });
 }

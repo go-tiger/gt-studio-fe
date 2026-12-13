@@ -127,6 +127,14 @@ export type ChangeRequest = {
 
 export const CHANGE_REQUEST_MESSAGE_MAX = 1000;
 
+export const CHANGE_REQUEST_STATUS_INFO: Record<ChangeRequestStatus, { label: string; pill: string }> = {
+  pending: { label: '대기 중', pill: 'wait' },
+  approved: { label: '승인됨', pill: 'accept' },
+  rejected: { label: '거절됨', pill: 'pay' },
+  done: { label: '반영됨', pill: 'done' },
+  canceled: { label: '취소됨', pill: 'kind' },
+};
+
 export type SetupSummary = {
   items: { mod: number; shader: number; resourcepack: number };
   files: number;

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { LOADER_STATE_INFO, type LoaderModuleItem, type LoaderModuleState, listLoaderModules } from '@/lib/admin';
 import { modLoaderLabel } from '@/lib/minecraft';
 import AdminGate, { AdminOnly } from './AdminGate';
+import AdminNav from './AdminNav';
 import { StatusPill } from './CommissionStatus';
 
 type Tab = LoaderModuleState | 'all';
@@ -36,12 +37,15 @@ export function formatDateTime(iso: string): string {
 
 function Head() {
   return (
-    <div className='page-head'>
-      <div>
-        <span className='eyebrow'>ADMIN</span>
-        <h1>로더 관리</h1>
+    <>
+      <AdminNav />
+      <div className='page-head'>
+        <div>
+          <span className='eyebrow'>ADMIN</span>
+          <h1>로더 관리</h1>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
