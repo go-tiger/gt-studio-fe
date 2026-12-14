@@ -11,7 +11,6 @@ const MISSING_TEXT: Record<BasicField, string> = {
   minecraftVersion: '마인크래프트 버전을',
   modLoader: '모드 로더를',
   loaderVersion: '로더 버전을',
-  serverAddress: '서버 주소를',
 };
 
 export function canSubmit(setup: LauncherSetup): boolean {
@@ -69,7 +68,7 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, resubm
     ['런처 이름', basic.launcherName || '입력 전'],
     ['마인크래프트', basic.minecraftVersion],
     ['모드 로더', `${modLoaderLabel(basic.modLoader)} ${basic.loaderVersion || '(버전 선택 전)'}`],
-    ['서버 주소', basic.serverAddress || '입력 전'],
+    ['서버 주소', basic.serverAddress || '없음'],
     ['모드', `${count('mod')}개${autoCount ? ` (자동 추가 ${autoCount}개 포함)` : ''}`],
     ['쉐이더', `${count('shader')}개`],
     ['리소스팩', `${count('resourcepack')}개`],

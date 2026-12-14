@@ -192,6 +192,7 @@ export type CommissionErrorCode =
   | 'CHANGE_REQUEST_NOT_PENDING'
   | 'NOT_PAYMENT_PENDING'
   | 'INSTALLER_NOT_READY'
+  | 'INVALID_MEMORY_RANGE'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'INVALID'
@@ -225,6 +226,7 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'CHANGE_REQUEST_NOT_PENDING',
   'NOT_PAYMENT_PENDING',
   'INSTALLER_NOT_READY',
+  'INVALID_MEMORY_RANGE',
 ];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {

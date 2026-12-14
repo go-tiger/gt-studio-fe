@@ -8,7 +8,7 @@ export type ItemRequirement = 'required' | 'optional_on' | 'optional_off';
 
 export type LinkStatus = 'ok' | 'expiring' | 'not_direct' | 'unreachable' | 'too_large' | 'invalid';
 
-export type BasicField = 'launcherName' | 'minecraftVersion' | 'modLoader' | 'loaderVersion' | 'serverAddress';
+export type BasicField = 'launcherName' | 'minecraftVersion' | 'modLoader' | 'loaderVersion';
 
 export const MEMORY_OPTIONS = [4096, 6144, 8192, 10240, 12288] as const;
 
@@ -21,7 +21,8 @@ export type SetupBasic = {
   loaderVersion: string;
   serverAddress: string;
   serverDescription: string;
-  memoryMb: number;
+  memoryMinMb: number;
+  memoryMaxMb: number;
 };
 
 export type SetupItem = {

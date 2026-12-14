@@ -271,7 +271,9 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
         <dt>서버 설명</dt>
         <dd>{basic.serverDescription || '없음'}</dd>
         <dt>메모리</dt>
-        <dd>{basic.memoryMb}MB</dd>
+        <dd>
+          {basic.memoryMinMb / 1024}GB ~ {basic.memoryMaxMb / 1024}GB
+        </dd>
       </dl>
 
       <h3 className='admin-sub'>담은 항목 {items.length}개</h3>

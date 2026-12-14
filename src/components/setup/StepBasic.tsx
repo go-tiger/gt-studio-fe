@@ -21,6 +21,8 @@ type VersionList = { status: 'loading' } | { status: 'error' } | { status: 'read
 
 type FieldErrors = Partial<Record<'launcherName' | 'serverAddress', string>>;
 
+const MEMORY_RANGE_ERROR = '최소 메모리는 최대 메모리보다 클 수 없습니다.';
+
 function validate(form: SetupBasic): FieldErrors {
   const errors: FieldErrors = {};
   if (!form.launcherName.trim()) errors.launcherName = '런처 이름을 입력해 주세요.';
@@ -37,6 +39,7 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
   const [mcVersions, setMcVersions] = useState<VersionList>({ status: 'loading' });
   const [loaderVersions, setLoaderVersions] = useState<VersionList>({ status: 'loading' });
   const [changedEnvironment, setChangedEnvironment] = useState(false);
+  const [memoryError, setMemoryError] = useState<string | null>(null);
   const pending = useRef<Partial<SetupBasic>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -70,7 +73,9 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
     void save(
       () => updateBasic(id, patch),
       data => setSetup(() => data)
-    );
+    ).then(result => {
+      if (!result.ok && result.code === 'INVALID_MEMORY_RANGE') setMemoryError(MEMORY_RANGE_ERROR);
+    });
   }, [id, save, setSetup]);
 
   useEffect(() => () => flush(), [flush]);
@@ -87,6 +92,12 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
     }
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(flush, AUTOSAVE_MS);
+  }
+
+  function changeMemory(which: 'min' | 'max', mb: number) {
+    setMemoryError(null);
+    if (which === 'min') change({ memoryMinMb: mb, memoryMaxMb: Math.max(mb, form.memoryMaxMb) });
+    else change({ memoryMaxMb: mb, memoryMinMb: Math.min(mb, form.memoryMinMb) });
   }
 
   function changeEnvironment(patch: Partial<Pick<SetupBasic, 'minecraftVersion' | 'modLoader'>>) {
@@ -239,23 +250,15 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
               onChange={event => change({ serverDescription: event.target.value })}
             />
           </div>
-        </div>
 
-        {changedEnvironment && setup.items.length > 0 && (
-          <p className='hint notice-line' role='status'>
-            담은 항목 중 새 버전과 맞지 않는 것은 2단계에서 표시됩니다.
-          </p>
-        )}
-
-        <details className='adv'>
-          <summary>고급 옵션</summary>
           <div className='field'>
-            <label htmlFor='s-mem'>권장 메모리</label>
+            <label htmlFor='s-mem-min'>최소 메모리</label>
             <select
               className='select'
-              id='s-mem'
-              value={form.memoryMb}
-              onChange={event => change({ memoryMb: Number(event.target.value) })}
+              id='s-mem-min'
+              value={form.memoryMinMb}
+              aria-describedby={memoryError ? 's-mem-err' : undefined}
+              onChange={event => changeMemory('min', Number(event.target.value))}
             >
               {MEMORY_OPTIONS.map(mb => (
                 <option key={mb} value={mb}>
@@ -264,7 +267,35 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
               ))}
             </select>
           </div>
-        </details>
+
+          <div className='field'>
+            <label htmlFor='s-mem-max'>최대 메모리</label>
+            <select
+              className='select'
+              id='s-mem-max'
+              value={form.memoryMaxMb}
+              aria-describedby={memoryError ? 's-mem-err' : undefined}
+              onChange={event => changeMemory('max', Number(event.target.value))}
+            >
+              {MEMORY_OPTIONS.map(mb => (
+                <option key={mb} value={mb}>
+                  {mb / 1024}GB
+                </option>
+              ))}
+            </select>
+          </div>
+          {memoryError && (
+            <span className='err span2' id='s-mem-err' role='alert'>
+              {memoryError}
+            </span>
+          )}
+        </div>
+
+        {changedEnvironment && setup.items.length > 0 && (
+          <p className='hint notice-line' role='status'>
+            담은 항목 중 새 버전과 맞지 않는 것은 2단계에서 표시됩니다.
+          </p>
+        )}
       </fieldset>
     </section>
   );
