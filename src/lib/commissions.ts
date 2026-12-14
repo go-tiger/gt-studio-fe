@@ -43,6 +43,8 @@ export const COMMISSION_STATUS_INFO: Record<CommissionStatus, { label: string; p
   completed: { label: '완료', pill: 'done' },
 };
 
+export type CommissionSource = 'discord' | 'web';
+
 export type CommissionRole = 'owner' | 'co';
 
 export type CommissionListItem = {
@@ -86,7 +88,7 @@ export type CommissionEvent = {
 export type CommissionDetail = {
   id: string;
   type: 'launcher';
-  source: 'discord' | 'web';
+  source: CommissionSource;
   status: CommissionStatus;
   price: number | null;
   createdAt: string;
@@ -166,6 +168,7 @@ export type CommissionErrorCode =
   | 'CHANGE_REQUEST_NOT_ALLOWED'
   | 'CHANGE_REQUEST_OPEN'
   | 'CHANGE_REQUEST_NOT_PENDING'
+  | 'NOT_PAYMENT_PENDING'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'INVALID'
@@ -197,6 +200,7 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'CHANGE_REQUEST_NOT_ALLOWED',
   'CHANGE_REQUEST_OPEN',
   'CHANGE_REQUEST_NOT_PENDING',
+  'NOT_PAYMENT_PENDING',
 ];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {
