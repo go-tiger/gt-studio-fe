@@ -1,4 +1,4 @@
-import { API_URL } from './auth';
+import { API_URL, markSignedOut } from './auth';
 import {
   type ApiResult,
   type CommissionDetail,
@@ -213,6 +213,7 @@ export function uploadInstaller(
         resolve({ ok: true, data: body as Installer[] });
         return;
       }
+      if (xhr.status === 401) markSignedOut();
       const message = (body as { message?: unknown } | null)?.message;
       resolve({
         ok: false,

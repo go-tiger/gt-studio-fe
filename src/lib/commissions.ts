@@ -1,4 +1,4 @@
-import { API_URL } from './auth';
+import { API_URL, markSignedOut } from './auth';
 import type { LauncherType } from './launcher-types';
 import type { ModLoader } from './minecraft';
 
@@ -257,6 +257,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
 
   const body: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: body as T };
+  if (res.status === 401) markSignedOut();
   const message = (body as { message?: unknown } | null)?.message;
   return {
     ok: false,

@@ -1,6 +1,9 @@
+import { clearSavedMe } from './auth';
+
 const AFTER_LOGIN_KEY = 'gt-after-login';
 
 export function rememberAfterLogin(path: string): void {
+  clearSavedMe();
   try {
     sessionStorage.setItem(AFTER_LOGIN_KEY, path);
   } catch {}

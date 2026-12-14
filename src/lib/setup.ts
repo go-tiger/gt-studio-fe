@@ -1,4 +1,4 @@
-import { API_URL } from './auth';
+import { API_URL, markSignedOut } from './auth';
 import { type ApiResult, type CommissionStatus, codeFromResponse, request, sendJson } from './commissions';
 import type { ModLoader } from './minecraft';
 
@@ -177,7 +177,10 @@ export function uploadFile(
     xhr.onload = () => {
       const body: unknown = xhr.response;
       if (xhr.status >= 200 && xhr.status < 300) resolve({ ok: true, data: body as LauncherSetup });
-      else resolve({ ok: false, code: codeFromResponse(xhr.status, body) });
+      else {
+        if (xhr.status === 401) markSignedOut();
+        resolve({ ok: false, code: codeFromResponse(xhr.status, body) });
+      }
     };
     xhr.onerror = () => resolve({ ok: false, code: 'NETWORK' });
     xhr.onabort = () => resolve({ ok: false, code: 'NETWORK' });

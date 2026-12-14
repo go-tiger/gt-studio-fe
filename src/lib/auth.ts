@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://studio.api.gotiger.dev';
 export const LOGIN_URL = `${API_URL}/auth/discord`;
@@ -21,8 +21,91 @@ async function fetchMe(): Promise<Me | null> {
   return res.json();
 }
 
+const STORAGE_KEY = 'gt-studio:me';
+const LOADING: MeState = { status: 'loading' };
+
+let current: MeState | null = null;
+let pending: Promise<MeState> | null = null;
+let checked = false;
+const listeners = new Set<() => void>();
+
+function readSaved(): MeState {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return LOADING;
+    const saved = JSON.parse(raw) as MeState;
+    if (saved.status === 'guest' || (saved.status === 'user' && saved.me)) return saved;
+  } catch {}
+  return LOADING;
+}
+
+function save(next: MeState): void {
+  try {
+    if (next.status === 'user' || next.status === 'guest') sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {}
+}
+
+export function clearSavedMe(): void {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {}
+}
+
+function getSnapshot(): MeState {
+  if (current === null) current = readSaved();
+  return current;
+}
+
+function getServerSnapshot(): MeState {
+  return LOADING;
+}
+
+function setState(next: MeState, persist = true): void {
+  const prev = getSnapshot();
+  const resolved = next.status === 'error' && prev.status === 'user' ? prev : next;
+  if (persist) save(resolved);
+  if (resolved === current) return;
+  current = resolved;
+  listeners.forEach(listener => listener());
+}
+
+function check(force = false): Promise<MeState> {
+  if (pending && !force) return pending;
+  const request: Promise<MeState> = loadState()
+    .then(next => {
+      if (pending === request) setState(next);
+      return next;
+    })
+    .finally(() => {
+      if (pending === request) pending = null;
+    });
+  pending = request;
+  return request;
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  if (!checked) {
+    checked = true;
+    void check();
+  }
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function markSignedOut(): void {
+  pending = null;
+  clearSavedMe();
+  setState({ status: 'guest' }, false);
+}
+
 export async function logout(): Promise<void> {
-  await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+  try {
+    await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+  } finally {
+    markSignedOut();
+  }
 }
 
 async function loadState(): Promise<MeState> {
@@ -34,22 +117,12 @@ async function loadState(): Promise<MeState> {
   }
 }
 
+function refresh(): Promise<MeState> {
+  checked = true;
+  return check(true);
+}
+
 export function useMe(): { state: MeState; refresh: () => Promise<MeState> } {
-  const [state, setState] = useState<MeState>({ status: 'loading' });
-
-  useEffect(() => {
-    let alive = true;
-    loadState().then(next => alive && setState(next));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const refresh = useCallback(async () => {
-    const next = await loadState();
-    setState(prev => (next.status === 'error' && prev.status === 'user' ? prev : next));
-    return next;
-  }, []);
-
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return { state, refresh };
 }

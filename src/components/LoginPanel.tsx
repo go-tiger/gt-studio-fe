@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { LOGIN_URL, logout, useMe } from '@/lib/auth';
+import { clearSavedMe, LOGIN_URL, logout, useMe } from '@/lib/auth';
 import { DISCORD_INVITE_URL } from '@/lib/site';
 
 export default function LoginPanel() {
@@ -101,7 +101,7 @@ export default function LoginPanel() {
       {state.status === 'error' && <p className='login-note'>서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>}
       <p>GT&nbsp;Studio는 Discord 계정으로 로그인해요. 이름과 프로필 사진만 받아요.</p>
       <div className='login-actions'>
-        <a className='btn btn-discord' href={LOGIN_URL}>
+        <a className='btn btn-discord' href={LOGIN_URL} onClick={clearSavedMe}>
           Discord로 로그인
         </a>
       </div>
