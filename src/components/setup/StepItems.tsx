@@ -25,7 +25,7 @@ const KINDS: { value: ItemKind; label: string; dir: string }[] = [
   { value: 'resourcepack', label: '리소스팩', dir: 'resourcepacks' },
 ];
 
-const REQUIREMENTS: { value: ItemRequirement; label: string }[] = [
+export const REQUIREMENTS: { value: ItemRequirement; label: string }[] = [
   { value: 'required', label: '필수' },
   { value: 'optional_on', label: '선택(기본 켜짐)' },
   { value: 'optional_off', label: '선택(기본 꺼짐)' },

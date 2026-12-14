@@ -32,6 +32,7 @@ export type SetupItem = {
   slug: string;
   iconUrl: string | null;
   versionNumber: string;
+  fileName: string;
   requirement: ItemRequirement;
   requiredBy: { id: string; name: string } | null;
   compatible: boolean;

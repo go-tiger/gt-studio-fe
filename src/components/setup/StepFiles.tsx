@@ -1,9 +1,19 @@
 'use client';
 
+import Link from 'next/link';
 import { type DragEvent, type FormEvent, type ReactNode, useRef, useState } from 'react';
 import type { CommissionErrorCode, PillClass } from '@/lib/commissions';
-import { addLink, fileDownloadUrl, removeFile, SETUP_DIRS, type SetupFile, uploadFile } from '@/lib/setup';
+import {
+  addLink,
+  fileDownloadUrl,
+  removeFile,
+  SETUP_DIRS,
+  type SetupFile,
+  type SetupItem,
+  uploadFile,
+} from '@/lib/setup';
 import { FILE_NAME_RULE, LINK_TAG, linkMessage } from './link-status';
+import { REQUIREMENTS } from './StepItems';
 import type { StepProps } from './types';
 
 const DIR_LABEL: Record<string, string> = {
@@ -21,7 +31,12 @@ type Upload = { key: string; path: string; loaded: number; total: number };
 
 type TreeNode = { name: string; path: string; dirs: Map<string, TreeNode>; files: TreeFile[] };
 
-type TreeFile = { name: string; path: string; file?: SetupFile; upload?: Upload };
+type TreeFile = { name: string; path: string; file?: SetupFile; upload?: Upload; item?: SetupItem };
+
+const ITEM_DIR: Partial<Record<SetupItem['kind'], string>> = {
+  shader: 'shaderpacks',
+  resourcepack: 'resourcepacks',
+};
 
 type Notice = { text: string; pill: PillClass } | null;
 
@@ -47,7 +62,7 @@ function autoDir(fileName: string, selected: string): string {
   return selected;
 }
 
-function buildTree(dirs: string[], files: SetupFile[], uploads: Upload[]): TreeNode {
+function buildTree(dirs: string[], files: SetupFile[], uploads: Upload[], items: SetupItem[]): TreeNode {
   const root: TreeNode = { name: '', path: '', dirs: new Map(), files: [] };
   const ensure = (path: string) => {
     let node = root;
@@ -77,6 +92,10 @@ function buildTree(dirs: string[], files: SetupFile[], uploads: Upload[]): TreeN
   for (const upload of uploads) {
     const { dir, name } = split(upload.path);
     ensure(dir).files.push({ name, path: upload.path, upload });
+  }
+  for (const item of items) {
+    const dir = ITEM_DIR[item.kind];
+    if (dir) ensure(dir).files.push({ name: item.fileName, path: joinPath(dir, item.fileName), item });
   }
   return root;
 }
@@ -128,7 +147,10 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
   };
   const fallback = '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 
-  const tree = buildTree([...SETUP_DIRS, ...extraDirs], setup.files, uploads);
+  const tree = buildTree([...SETUP_DIRS, ...extraDirs], setup.files, uploads, setup.items);
+  const itemPaths = new Set(
+    setup.items.flatMap(item => (ITEM_DIR[item.kind] ? [joinPath(ITEM_DIR[item.kind]!, item.fileName)] : []))
+  );
 
   function setFileError(path: string, message: string | null) {
     setFileErrors(prev => {
@@ -277,8 +299,31 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
     };
   }
 
+  function itemRow(entry: TreeFile & { item: SetupItem }, depth: number): ReactNode {
+    const { item } = entry;
+    const requirement = REQUIREMENTS.find(option => option.value === item.requirement);
+    return (
+      <li key={`item:${item.id}`} className='file' role='treeitem' aria-selected={false}>
+        <div className='trow' style={{ '--d': depth } as React.CSSProperties}>
+          <FileIcon />
+          <span className='nm'>{entry.name}</span>
+          <span className='pill kind'>Modrinth</span>
+          <span className='meta'>
+            {item.versionNumber}
+            {item.requirement !== 'required' && requirement ? `, ${requirement.label}` : ''}
+          </span>
+          <Link className='btn btn-ghost sm' href={`/commissions/setup?id=${id}&step=2`} scroll={false}>
+            2단계에서 변경
+          </Link>
+        </div>
+      </li>
+    );
+  }
+
   function fileRow(entry: TreeFile, depth: number): ReactNode {
+    if (entry.item) return itemRow({ ...entry, item: entry.item }, depth);
     const { file, upload } = entry;
+    const sameAsItem = Boolean(file) && itemPaths.has(entry.path);
     const error = fileErrors[entry.path];
     const misplaced = entry.path.toLowerCase().endsWith('.jar') && !entry.path.startsWith('mods/');
     let tag: ReactNode = null;
@@ -315,6 +360,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
           )}
           {tag}
           {misplaced && <span className='pill pay'>모드 파일은 mods 폴더에 두어야 합니다</span>}
+          {sameAsItem && <span className='pill pay'>2단계 항목과 이름이 같습니다</span>}
           {meta && <span className='meta'>{meta}</span>}
           {file && (
             <button
@@ -539,7 +585,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
 
         <div className={`tree${dragOver === '' ? ' over' : ''}`} {...dragProps(null)}>
           <div className='treehead'>
-            런처 폴더<span>직접 추가한 파일만 보입니다. 설치할 때 게임 폴더에 그대로 들어갑니다</span>
+            런처 폴더<span>설치할 때 게임 폴더에 그대로 들어갑니다</span>
           </div>
           <ul role='tree' aria-label='런처 파일'>
             {nodeRows(tree, 0)}
@@ -555,8 +601,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
         <section className='panel'>
           <h2>알아 두세요</h2>
           <p className='muted'>
-            2단계에서 담은 모드, 쉐이더, 리소스팩은 여기에 나오지 않습니다. 여기서는 직접 만든 파일과 설정 파일만
-            추가합니다.
+            2단계에서 담은 쉐이더와 리소스팩도 폴더에 함께 보이지만, 바꾸려면 2단계로 가야 합니다. 모드는 여기에 나오지
+            않습니다. 여기서는 직접 만든 파일과 설정 파일만 추가합니다.
           </p>
           <p className='muted'>링크(GitHub 릴리스 등)로 추가한 파일은 공개 저장소라면 누구나 내려받을 수 있습니다.</p>
           <p className='muted'>
