@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { DiscordIcon, LinkIcon, ScreenshotIcon, SettingsIcon } from './launcherIcons';
 
 const SCREEN_WIDTH = 980;
 
@@ -12,54 +13,16 @@ type Props = {
   notice: string;
   discordUrl: string | null;
   homepageUrl: string | null;
-  serverDescription: string;
-  minecraftVersion: string;
-  modLoaderLabel: string;
   onLogoError?: () => void;
 };
 
-const dateFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
-
-const SettingsIcon = () => (
-  <svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'>
-    <path
-      d='M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 4.9-.1-2.8 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2.4-1.4L15.3 2h-4l-.4 2.5a8 8 0 0 0-2.4 1.4l-2.4-.9-2 3.4 2 1.6a8 8 0 0 0 0 2.8l-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2.4 1.4l.4 2.5h4l.4-2.5a8 8 0 0 0 2.4-1.4l2.4.9 2-3.4Z'
-      fill='none'
-      stroke='currentColor'
-      strokeWidth='1.6'
-      strokeLinejoin='round'
-    />
-  </svg>
-);
-
-const ScreenshotIcon = () => (
-  <svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'>
-    <rect x='3' y='6' width='18' height='14' rx='2' fill='none' stroke='currentColor' strokeWidth='1.6' />
-    <path d='M9 6l1.5-2h3L15 6' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinejoin='round' />
-    <circle cx='12' cy='13' r='3.5' fill='none' stroke='currentColor' strokeWidth='1.6' />
-  </svg>
-);
-
-const LinkIcon = () => (
-  <svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'>
-    <path
-      d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
-      fill='none'
-      stroke='currentColor'
-      strokeWidth='1.8'
-      strokeLinecap='round'
-    />
-  </svg>
-);
-
-const DiscordIcon = () => (
-  <svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'>
-    <path
-      d='M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.8 16.8 0 0 0 5 2.6l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.8 16.8 0 0 0 5-2.6c.4-4.3-.7-8.1-3-11.4ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z'
-      fill='currentColor'
-    />
-  </svg>
-);
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+});
 
 const PersonIcon = () => (
   <svg viewBox='0 0 24 24' width='40' height='40' aria-hidden='true'>
@@ -75,9 +38,6 @@ export default function LauncherPreview({
   notice,
   discordUrl,
   homepageUrl,
-  serverDescription,
-  minecraftVersion,
-  modLoaderLabel,
   onLogoError,
 }: Props) {
   const frame = useRef<HTMLDivElement>(null);
@@ -96,6 +56,7 @@ export default function LauncherPreview({
   }, []);
 
   const hasNotice = notice.trim() !== '';
+  const showNews = newsOpen && hasNotice;
   const hasLinks = Boolean(homepageUrl || discordUrl);
   const screenStyle: CSSProperties = {
     transform: `scale(${scale})`,
@@ -108,14 +69,29 @@ export default function LauncherPreview({
         <div className='lp-screen' style={screenStyle}>
           <div className='lp-titlebar'>
             <span>{name}</span>
-            <span className='lp-dots' aria-hidden='true'>
-              <i />
-              <i />
-              <i />
+            <span className='lp-frame-btns' aria-hidden='true'>
+              <i>
+                <svg viewBox='0 0 12 12'>
+                  <rect fill='#fff' width='10' height='1' x='1' y='6' />
+                </svg>
+              </i>
+              <i>
+                <svg viewBox='0 0 12 12'>
+                  <rect width='9' height='9' x='1.5' y='1.5' fill='none' stroke='#fff' strokeWidth='1.4' />
+                </svg>
+              </i>
+              <i>
+                <svg viewBox='0 0 12 12'>
+                  <polygon
+                    fill='#fff'
+                    points='11 1.576 6.583 6 11 10.424 10.424 11 6 6.583 1.576 11 1 10.424 5.417 6 1 1.576 1.576 1 6 5.417 10.424 1'
+                  />
+                </svg>
+              </i>
             </span>
           </div>
-          <div className={`lp-stack${newsOpen ? ' news' : ''}`}>
-            <div className='lp-landing'>
+          <div className={`lp-stack${showNews ? ' news' : ''}`}>
+            <div className='lp-landing' inert={showNews}>
               <div className='lp-upper'>
                 <div className='lp-left'>
                   {logoUrl ? (
@@ -177,49 +153,75 @@ export default function LauncherPreview({
               </div>
               <div className='lp-lower'>
                 <div className='lp-cell lp-status'>
-                  <span className='lp-label'>서버</span>
-                  <span className='lp-offline'>오프라인</span>
-                  <span className='lp-vline' aria-hidden='true' />
-                  <span className='lp-label'>모장 상태</span>
-                  <span className='lp-ok' aria-hidden='true'>
-                    •
-                  </span>
+                  <div>
+                    <div className='lp-status-row'>
+                      <span className='lp-server-status'>
+                        <span className='lp-label'>서버</span>
+                        <span className='lp-offline'>오프라인</span>
+                      </span>
+                      <span className='lp-vline' aria-hidden='true' />
+                      <span className='lp-label'>모장 상태</span>
+                      <span className='lp-ok' aria-hidden='true' />
+                    </div>
+                    <label className='lp-resolution'>
+                      해상도 설정:{' '}
+                      <select defaultValue='1280x720'>
+                        <option>1280x720</option>
+                        <option>1920x1080</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
                 <div className='lp-cell lp-center'>
-                  <button
-                    type='button'
-                    className='lp-news-btn'
-                    aria-label='공지사항 열기'
-                    aria-expanded={newsOpen}
-                    onClick={() => setNewsOpen(true)}
-                  >
-                    <svg viewBox='0 0 24 12' width='24' height='12' aria-hidden='true'>
-                      <polyline points='2,10 12,2 22,10' fill='none' stroke='currentColor' strokeWidth='2' />
-                    </svg>
-                    <span>
-                      공지사항
-                      {hasNotice && <i className='lp-alert' aria-hidden='true' />}
-                    </span>
-                  </button>
+                  {hasNotice && (
+                    <button
+                      type='button'
+                      className='lp-news-btn'
+                      aria-label='공지사항 열기'
+                      aria-expanded={newsOpen}
+                      onClick={() => setNewsOpen(true)}
+                    >
+                      <svg className='lp-arrow' viewBox='0 0 24.87 13.97' aria-hidden='true'>
+                        <polyline points='0.71 13.26 12.56 1.41 24.16 13.02' />
+                      </svg>
+                      <span>
+                        공지사항
+                        {hasNotice && <i className='lp-alert' aria-hidden='true' />}
+                      </span>
+                    </button>
+                  )}
                 </div>
                 <div className='lp-cell lp-play'>
-                  <button type='button' className='lp-play-btn'>
-                    플레이
-                  </button>
-                  <span className='lp-vline' aria-hidden='true' />
-                  <span className='lp-label'>• {name}</span>
+                  <div className='lp-launch'>
+                    <button type='button' className='lp-play-btn'>
+                      플레이
+                    </button>
+                    <span className='lp-vline' aria-hidden='true' />
+                    <span className='lp-label lp-server-btn'>&#8226; {name}</span>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className='lp-news'>
-              <div className='lp-news-head'>
-                <div>
-                  <strong>{name}</strong>
-                  <span>{dateFormat.format(new Date())}</span>
+            <div className='lp-news' inert={!showNews}>
+              <div className='lp-news-content'>
+                <div className='lp-news-status'>
+                  <div className='lp-news-meta'>
+                    <span className='lp-news-title'>공지</span>
+                    <span className='lp-news-date'>{dateFormat.format(new Date())}</span>
+                    <span className='lp-news-author'>by GT Studio</span>
+                  </div>
+                  <div className='lp-news-nav' aria-hidden='true'>
+                    <svg className='lp-arrow left' viewBox='0 0 24.87 13.97'>
+                      <polyline points='0.71 13.26 12.56 1.41 24.16 13.02' />
+                    </svg>
+                    <span>1 / 1</span>
+                    <svg className='lp-arrow right' viewBox='0 0 24.87 13.97'>
+                      <polyline points='0.71 13.26 12.56 1.41 24.16 13.02' />
+                    </svg>
+                  </div>
                 </div>
-                <span>1 / 1</span>
+                <div className='lp-news-body'>{notice}</div>
               </div>
-              <div className='lp-news-body'>{hasNotice ? notice : '공지사항 없음'}</div>
               <button
                 type='button'
                 className='lp-news-btn lp-news-close'
@@ -227,15 +229,15 @@ export default function LauncherPreview({
                 aria-expanded={newsOpen}
                 onClick={() => setNewsOpen(false)}
               >
-                <svg viewBox='0 0 24 12' width='24' height='12' aria-hidden='true'>
-                  <polyline points='2,2 12,10 22,2' fill='none' stroke='currentColor' strokeWidth='2' />
+                <svg className='lp-arrow down' viewBox='0 0 24.87 13.97' aria-hidden='true'>
+                  <polyline points='0.71 13.26 12.56 1.41 24.16 13.02' />
                 </svg>
               </button>
             </div>
           </div>
         </div>
       </section>
-      <p className='hint'>{serverDescription || `Minecraft ${minecraftVersion} (${modLoaderLabel})`}</p>
+      <p className='hint'>미리보기는 실제 런처와 다를 수 있습니다.</p>
     </>
   );
 }

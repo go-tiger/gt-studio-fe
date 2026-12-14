@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { modLoaderLabel } from '@/lib/minecraft';
 import { type SetupDecor, updateDecor } from '@/lib/setup';
 import LauncherPreview from './LauncherPreview';
 import type { StepProps } from './types';
@@ -85,7 +84,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
     timer.current = setTimeout(flush, AUTOSAVE_MS);
   }
 
-  const { launcherName, minecraftVersion, modLoader } = setup.basic;
+  const { launcherName } = setup.basic;
   const name = launcherName || '런처 이름';
   const background = form.backgroundUrl.trim();
   const logo = form.logoUrl.trim();
@@ -95,7 +94,24 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
     (Boolean(background) && broken.backgroundUrl === background) || (Boolean(logo) && broken.logoUrl === logo);
 
   return (
-    <div className='detail'>
+    <>
+      <section className='panel preview-panel'>
+        <h2>미리보기</h2>
+        <LauncherPreview
+          name={name}
+          logoUrl={showLogo ? logo : null}
+          backgroundUrl={showBackground ? background : null}
+          notice={form.notice}
+          discordUrl={validLink(form.discordUrl)}
+          homepageUrl={validLink(form.homepageUrl)}
+          onLogoError={() => setBroken(prev => ({ ...prev, logoUrl: logo }))}
+        />
+        {imageFailed && (
+          <p className='err' role='alert'>
+            이미지를 불러오지 못했습니다. 링크를 확인해 주세요.
+          </p>
+        )}
+      </section>
       <section className='panel'>
         <h2>런처 꾸미기</h2>
         <fieldset className='plain' disabled={locked}>
@@ -115,30 +131,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
           {URL_FIELDS.slice(2).map(field => urlInput(field))}
         </fieldset>
       </section>
-
-      <aside className='col'>
-        <section className='panel'>
-          <h2>미리보기</h2>
-          <LauncherPreview
-            name={name}
-            logoUrl={showLogo ? logo : null}
-            backgroundUrl={showBackground ? background : null}
-            notice={form.notice}
-            discordUrl={validLink(form.discordUrl)}
-            homepageUrl={validLink(form.homepageUrl)}
-            serverDescription={setup.basic.serverDescription.trim()}
-            minecraftVersion={minecraftVersion}
-            modLoaderLabel={modLoaderLabel(modLoader)}
-            onLogoError={() => setBroken(prev => ({ ...prev, logoUrl: logo }))}
-          />
-          {imageFailed && (
-            <p className='err' role='alert'>
-              이미지를 불러오지 못했습니다. 링크를 확인해 주세요.
-            </p>
-          )}
-        </section>
-      </aside>
-    </div>
+    </>
   );
 
   function urlInput(field: (typeof URL_FIELDS)[number]) {
