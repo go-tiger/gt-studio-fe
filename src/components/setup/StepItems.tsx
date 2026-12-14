@@ -48,6 +48,24 @@ const FALLBACK = '처리하지 못했어요. 잠시 뒤 다시 시도해 주세�
 
 type HitList = { status: 'loading' } | { status: 'error' } | { status: 'ready'; items: ModrinthHit[]; total: number };
 
+const RETRY_COOLDOWN_SECONDS = 5;
+
+function RetryButton({ onRetry }: { onRetry: () => void }) {
+  const [left, setLeft] = useState(RETRY_COOLDOWN_SECONDS);
+
+  useEffect(() => {
+    if (left <= 0) return;
+    const timer = setTimeout(() => setLeft(n => n - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [left]);
+
+  return (
+    <button className='btn btn-ghost sm' type='button' disabled={left > 0} onClick={onRetry}>
+      {left > 0 ? `다시 시도 (${left})` : '다시 시도'}
+    </button>
+  );
+}
+
 type LinkResult = { text: string; pill: PillClass } | { error: string } | null;
 
 function kindLabel(kind: ItemKind): string {
@@ -111,8 +129,8 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
     selectTab(KINDS[(index + move + KINDS.length) % KINDS.length].value, true);
   }
 
-  async function runSearch(offset: number) {
-    const text = (offset === 0 ? query : (results?.query ?? query)).trim();
+  async function runSearch(offset: number, again?: string) {
+    const text = (again ?? (offset === 0 ? query : (results?.query ?? query))).trim();
     if (!text) return;
     const previous = offset > 0 && results?.status === 'ready' ? results.items : [];
     if (offset === 0) setResults({ status: 'loading', query: text });
@@ -230,13 +248,24 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
     );
   }
 
-  function hitList(list: HitList | undefined, empty: string) {
+  function retryPopular() {
+    setPopular(prev => ({ ...prev, [tab]: undefined }));
+  }
+
+  function retrySearch() {
+    if (results) void runSearch(0, results.query);
+  }
+
+  function hitList(list: HitList | undefined, empty: string, onRetry: () => void) {
     if (!list || list.status === 'loading') return <p className='muted'>불러오는 중</p>;
     if (list.status === 'error') {
       return (
-        <p className='err' role='alert'>
-          {ADD_ERRORS.MODRINTH_UNAVAILABLE}
-        </p>
+        <div className='retry-row'>
+          <p className='err' role='alert'>
+            {ADD_ERRORS.MODRINTH_UNAVAILABLE}
+          </p>
+          <RetryButton onRetry={onRetry} />
+        </div>
       );
     }
     if (list.items.length === 0) return <p className='muted'>{empty}</p>;
@@ -276,7 +305,7 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
             <div id='items-panel' role='tabpanel' aria-labelledby={`items-tab-${tab}`} className='col'>
               <h2>많이 쓰는 {label}</h2>
               <p className='muted'>선택한 {versionText}에 맞는 것만 보여 줍니다.</p>
-              {hitList(popularList, `선택한 버전에 맞는 ${label}가 없습니다.`)}
+              {hitList(popularList, `선택한 버전에 맞는 ${label}가 없습니다.`, retryPopular)}
             </div>
           </section>
 
@@ -301,7 +330,7 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
             </form>
             {results && (
               <>
-                {hitList(results, '검색 결과가 없습니다.')}
+                {hitList(results, '검색 결과가 없습니다.', retrySearch)}
                 {results.status === 'ready' && results.items.length < results.total && (
                   <div className='actions-row'>
                     <button type='button' className='btn btn-ghost' onClick={() => runSearch(results.items.length)}>

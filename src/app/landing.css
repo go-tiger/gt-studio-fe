@@ -2161,3 +2161,12 @@ fieldset.plain {
   flex: 1;
   min-width: 0;
 }
+.retry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.retry-row .err {
+  margin: 0;
+}
