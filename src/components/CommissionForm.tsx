@@ -210,6 +210,8 @@ export default function CommissionForm() {
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [formErrorTick, setFormErrorTick] = useState(0);
+  const formErrorRef = useRef<HTMLParagraphElement>(null);
   const [needsGuild, setNeedsGuild] = useState(false);
   const [checking, setChecking] = useState(false);
   const [rechecked, setRechecked] = useState(false);
@@ -322,6 +324,14 @@ export default function CommissionForm() {
     }
   }
 
+  useEffect(() => {
+    const alert = formErrorRef.current;
+    if (formErrorTick === 0 || !alert) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    alert.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    alert.focus({ preventScroll: true });
+  }, [formErrorTick]);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submittingRef.current) return;
@@ -360,6 +370,7 @@ export default function CommissionForm() {
         return;
       }
       setFormError(ERROR_MESSAGES[result.code] ?? FALLBACK_ERROR);
+      setFormErrorTick(tick => tick + 1);
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -582,7 +593,13 @@ export default function CommissionForm() {
           }
         >
           {formError && (
-            <p className='form-alert' role='alert'>
+            <p
+              key={formErrorTick}
+              ref={formErrorRef}
+              className={formErrorTick > 0 ? 'form-alert flash' : 'form-alert'}
+              role='alert'
+              tabIndex={-1}
+            >
               {formError}
             </p>
           )}
