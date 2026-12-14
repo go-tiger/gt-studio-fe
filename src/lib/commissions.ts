@@ -75,7 +75,8 @@ export type CommissionEventType =
   | 'change_requested'
   | 'change_approved'
   | 'change_rejected'
-  | 'change_canceled';
+  | 'change_canceled'
+  | 'installer_uploaded';
 
 export type CommissionEvent = {
   type: CommissionEventType;
@@ -113,6 +114,27 @@ export type CommissionDetail = {
   changeRequests: ChangeRequest[];
   canRequestChange: boolean;
   setupUnlocked: boolean;
+  installers: Installer[];
+  installersAvailable: boolean;
+};
+
+export type InstallerPlatform = 'windows' | 'macos' | 'linux';
+
+export const INSTALLER_PLATFORMS: InstallerPlatform[] = ['windows', 'macos', 'linux'];
+
+export const INSTALLER_PLATFORM_LABEL: Record<InstallerPlatform, string> = {
+  windows: 'Windows',
+  macos: 'macOS',
+  linux: 'Linux',
+};
+
+export type Installer = {
+  platform: InstallerPlatform;
+  version: string;
+  fileName: string;
+  size: number;
+  sha256: string;
+  createdAt: string;
 };
 
 export type ChangeRequestStatus = 'pending' | 'approved' | 'rejected' | 'done' | 'canceled';
@@ -169,6 +191,7 @@ export type CommissionErrorCode =
   | 'CHANGE_REQUEST_OPEN'
   | 'CHANGE_REQUEST_NOT_PENDING'
   | 'NOT_PAYMENT_PENDING'
+  | 'INSTALLER_NOT_READY'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'INVALID'
@@ -201,6 +224,7 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'CHANGE_REQUEST_OPEN',
   'CHANGE_REQUEST_NOT_PENDING',
   'NOT_PAYMENT_PENDING',
+  'INSTALLER_NOT_READY',
 ];
 
 function withoutEmpty(input: CommissionInput): Record<string, string> {
@@ -281,4 +305,8 @@ export function cancelChangeRequest(id: string, requestId: string): Promise<ApiR
     `/commissions/${encodeURIComponent(id)}/change-requests/${encodeURIComponent(requestId)}/cancel`,
     { method: 'POST' }
   );
+}
+
+export function installerDownloadUrl(id: string, platform: InstallerPlatform): string {
+  return `${API_URL}/commissions/${encodeURIComponent(id)}/installers/${platform}/download`;
 }

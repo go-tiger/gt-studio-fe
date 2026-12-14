@@ -10,6 +10,7 @@ import {
   type CommissionErrorCode,
   type CommissionStatus,
   type CoRequesterRequest,
+  type InstallerPlatform,
   CHANGE_REQUEST_MESSAGE_MAX,
   type ChangeRequest,
   CHANGE_REQUEST_STATUS_INFO,
@@ -22,6 +23,7 @@ import { eventText } from '@/lib/events';
 import { modLoaderLabel } from '@/lib/minecraft';
 import { StatusPill } from './CommissionStatus';
 import DistributionPanel from './DistributionPanel';
+import InstallerDownloads, { detectPlatform } from './InstallerDownloads';
 import MemberGate from './MemberGate';
 
 const CALLOUT: Record<CommissionStatus, { title: string; body: string }> = {
@@ -345,6 +347,8 @@ function ChangeRequestItem({
 function Detail({ detail: initial }: { detail: CommissionDetail }) {
   const [detail, setDetail] = useState(initial);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [installersOpen, setInstallersOpen] = useState(false);
+  const [device, setDevice] = useState<InstallerPlatform | null>(null);
 
   function updateRequests(changeRequests: ChangeRequest[]) {
     const open = changeRequests.some(r => r.status === 'pending' || r.status === 'approved');
@@ -363,6 +367,13 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
   const locked = current > COMMISSION_STATUSES.indexOf('accepted') && !unlocked;
   const canEdit = accepted || unlocked;
   const showRequestButton = locked && detail.canRequestChange && !requestOpen;
+  const installerStage = detail.status === 'review' || detail.status === 'completed';
+  const showInstallerButton = detail.installersAvailable && !installersOpen;
+
+  function openInstallers() {
+    setDevice(detectPlatform());
+    setInstallersOpen(true);
+  }
   const lockMessage = detail.status === 'completed' ? DONE_LOCK_MESSAGE : LOCK_MESSAGE;
   const blank =
     !summary || (!submitted && accepted && !summary.items.mod && !summary.items.shader && !summary.decorFilled);
@@ -400,8 +411,16 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
           <section className={`panel callout${detail.status === 'payment_pending' ? ' warn' : ''}`}>
             <h2>{callout.title}</h2>
             <p className='muted'>{callout.body}</p>
-            {(canEdit || detail.ticketUrl || showRequestButton) && (
+            {installerStage && !detail.installersAvailable && (
+              <p className='muted'>설치 파일을 준비하고 있습니다. 올라오면 티켓으로 알려 드립니다.</p>
+            )}
+            {(canEdit || detail.ticketUrl || showRequestButton || showInstallerButton) && (
               <div className='actions-row'>
+                {showInstallerButton && (
+                  <button className='btn btn-main' type='button' onClick={openInstallers}>
+                    설치 파일 받기
+                  </button>
+                )}
                 {canEdit && (
                   <Link className='btn btn-main' href={`/commissions/setup?id=${encodeURIComponent(detail.id)}&step=1`}>
                     {submitted || unlocked ? '설정 고치기' : '설정 작성하기'}
@@ -415,6 +434,7 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
                 )}
               </div>
             )}
+            {installersOpen && <InstallerDownloads id={detail.id} installers={detail.installers} device={device} />}
             {requestOpen && (
               <ChangeRequestForm
                 id={detail.id}

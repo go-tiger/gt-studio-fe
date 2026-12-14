@@ -2096,3 +2096,36 @@ fieldset.plain {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.installer-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.installer-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.installer-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.installer-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.installer-hash {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.installer-hash summary {
+  cursor: pointer;
+  color: var(--fg3);
+}

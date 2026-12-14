@@ -35,5 +35,7 @@ export function eventText(event: CommissionEvent): string {
       return '수정 요청이 거절되었습니다.';
     case 'change_canceled':
       return '수정 요청을 취소했습니다.';
+    case 'installer_uploaded':
+      return '설치 파일이 올라왔습니다.';
   }
 }
