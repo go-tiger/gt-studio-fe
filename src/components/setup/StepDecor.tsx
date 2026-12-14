@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { modLoaderLabel } from '@/lib/minecraft';
 import { type SetupDecor, updateDecor } from '@/lib/setup';
+import LauncherPreview from './LauncherPreview';
 import type { StepProps } from './types';
 
 const AUTOSAVE_MS = 800;
@@ -33,6 +33,11 @@ function urlError(value: string): string | null {
     return 'https:// 로 시작하는 주소를 입력해 주세요.';
   }
   return 'https:// 로 시작하는 주소를 입력해 주세요.';
+}
+
+function validLink(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed && !urlError(trimmed) ? trimmed : null;
 }
 
 export default function StepDecor({ id, setup, locked, save, setSetup }: StepProps) {
@@ -111,48 +116,18 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
       <aside className='col'>
         <section className='panel'>
           <h2>미리보기</h2>
-          <div className='preview'>
-            <div className='pv-bar'>
-              <i />
-              <i />
-              <i />
-              <span>{name}</span>
-            </div>
-            <div
-              className='pv-body'
-              style={
-                showBackground
-                  ? {
-                      backgroundImage: `linear-gradient(180deg, #1d262ecc, #141a20e6), url("${encodeURI(background)}")`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                    }
-                  : undefined
-              }
-            >
-              {showLogo ? (
-                <Image
-                  className='pv-logo pv-logo-img'
-                  src={logo}
-                  alt={`${name} 로고`}
-                  width={48}
-                  height={48}
-                  unoptimized
-                  onError={() => setBroken(prev => ({ ...prev, logoUrl: logo }))}
-                />
-              ) : (
-                <div className='pv-logo' aria-hidden='true'>
-                  {name.charAt(0)}
-                </div>
-              )}
-              <h3>{name}</h3>
-              <p>{form.notice}</p>
-              <div className='pv-meta'>
-                {minecraftVersion}, {modLoaderLabel(modLoader)}
-              </div>
-              <span className='pv-play'>플레이</span>
-            </div>
-          </div>
+          <LauncherPreview
+            name={name}
+            logoUrl={showLogo ? logo : null}
+            backgroundUrl={showBackground ? background : null}
+            notice={form.notice}
+            discordUrl={validLink(form.discordUrl)}
+            homepageUrl={validLink(form.homepageUrl)}
+            serverDescription={setup.basic.serverDescription.trim()}
+            minecraftVersion={minecraftVersion}
+            modLoaderLabel={modLoaderLabel(modLoader)}
+            onLogoError={() => setBroken(prev => ({ ...prev, logoUrl: logo }))}
+          />
           {imageFailed && (
             <p className='err' role='alert'>
               이미지를 불러오지 못했습니다. 링크를 확인해 주세요.
