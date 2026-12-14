@@ -58,6 +58,9 @@ function Badges({ item }: { item: AdminCommissionItem }) {
       {item.hasUnsubmittedChanges && <span className='pill wait'>미제출 변경</span>}
       {item.openChangeRequest && <span className='pill wait'>수정 요청 대기</span>}
       {item.loaderState && item.loaderState !== 'ready' && <span className='pill pay'>로더 필요</span>}
+      {(item.status === 'review' || item.status === 'completed') && item.installerCount === 0 && (
+        <span className='pill pay'>설치 파일 없음</span>
+      )}
     </span>
   );
 }

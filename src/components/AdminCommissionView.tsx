@@ -21,6 +21,7 @@ import { eventText } from '@/lib/events';
 import { modLoaderLabel } from '@/lib/minecraft';
 import type { LauncherSetup } from '@/lib/setup';
 import AdminGate, { AdminOnly } from './AdminGate';
+import AdminInstallerPanel from './AdminInstallerPanel';
 import { formatDateTime } from './AdminLoaders';
 import AdminNav from './AdminNav';
 import { TicketButton } from './CommissionView';
@@ -384,6 +385,7 @@ function Detail({
             hasUnsubmittedChanges={detail.distribution.hasUnsubmittedChanges}
           />
         )}
+        {detail.setup && <AdminInstallerPanel id={detail.id} status={detail.status} installers={detail.installers} />}
         {(loader === 'forge' || loader === 'neoforge') && (
           <p>
             <Link className='link-btn' href={`/admin/loaders/view?id=${detail.id}`}>

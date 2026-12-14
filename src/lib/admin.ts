@@ -6,6 +6,9 @@ import {
   type ChangeRequest,
   type ChangeRequestStatus,
   type CommissionStatus,
+  codeFromResponse,
+  type Installer,
+  type InstallerPlatform,
   request,
   sendJson,
 } from './commissions';
@@ -106,6 +109,7 @@ export type AdminCommissionItem = {
   hasUnsubmittedChanges: boolean;
   openChangeRequest: boolean;
   loaderState: LoaderModuleState | null;
+  installerCount: number;
 };
 
 export type AdminCommissionList = {
@@ -130,6 +134,7 @@ export type AdminCommissionDetail = Omit<CommissionDetail, 'requester'> & {
   members: AdminPerson[];
   setup: LauncherSetup | null;
   distribution: AdminDistribution | null;
+  installers: Installer[];
   allowedStatuses: CommissionStatus[];
   warnings: string[];
 };
@@ -170,4 +175,64 @@ export function confirmPayment(id: string): Promise<ApiResult<AdminCommissionDet
 
 export function adminFileDownloadUrl(id: string, fileId: string): string {
   return `${API_URL}${commissionPath(id, `/files/${encodeURIComponent(fileId)}/download`)}`;
+}
+
+export const INSTALLER_EXTENSIONS: Record<InstallerPlatform, string[]> = {
+  windows: ['.exe', '.msi'],
+  macos: ['.dmg', '.pkg', '.zip'],
+  linux: ['.AppImage', '.deb', '.rpm', '.tar.gz'],
+};
+
+export const INSTALLER_MAX_MB = 300;
+
+export const INSTALLER_VERSION_PATTERN = /^[0-9A-Za-z.+-]{1,32}$/;
+
+export function installerExtensionOk(platform: InstallerPlatform, fileName: string): boolean {
+  const lower = fileName.toLowerCase();
+  return INSTALLER_EXTENSIONS[platform].some(ext => lower.endsWith(ext.toLowerCase()) && lower.length > ext.length);
+}
+
+export function uploadInstaller(
+  id: string,
+  platform: InstallerPlatform,
+  version: string,
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<ApiResult<Installer[]>> {
+  return new Promise(resolve => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_URL}${commissionPath(id, '/installers')}`);
+    xhr.withCredentials = true;
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onload = () => {
+      const body: unknown = xhr.response;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ ok: true, data: body as Installer[] });
+        return;
+      }
+      const message = (body as { message?: unknown } | null)?.message;
+      resolve({
+        ok: false,
+        code: xhr.status === 413 ? 'FILE_TOO_LARGE' : codeFromResponse(xhr.status, body),
+        ...(typeof message === 'string' ? { message } : {}),
+      });
+    };
+    xhr.onerror = () => resolve({ ok: false, code: 'NETWORK' });
+    const form = new FormData();
+    form.append('platform', platform);
+    form.append('version', version);
+    form.append('file', file);
+    xhr.send(form);
+  });
+}
+
+export function deleteInstaller(id: string, platform: InstallerPlatform): Promise<ApiResult<null>> {
+  return request<null>(commissionPath(id, `/installers/${platform}`), { method: 'DELETE' });
+}
+
+export function adminInstallerDownloadUrl(id: string, platform: InstallerPlatform): string {
+  return `${API_URL}${commissionPath(id, `/installers/${platform}/download`)}`;
 }

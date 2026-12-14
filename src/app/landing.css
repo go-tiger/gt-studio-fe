@@ -2129,3 +2129,22 @@ fieldset.plain {
   cursor: pointer;
   color: var(--fg3);
 }
+.installer-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.installer-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+.installer-pick {
+  margin-top: 8px;
+}
+.installer-pick .input {
+  flex: 1;
+  min-width: 0;
+}
