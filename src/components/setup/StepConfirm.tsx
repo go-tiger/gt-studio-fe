@@ -131,6 +131,7 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, resubm
                 ? '제출하면 설정이 다시 잠기고 런처에 바로 반영됩니다.'
                 : '제출하면 관리자가 확인하고, 작업이 시작될 때 설정이 잠깁니다.'}
             </p>
+            {!setup.unlockedByRequest && <p className='muted'>제출하면 런처에 반영됩니다.</p>}
             {submitError && (
               <p className='err' role='alert'>
                 {submitError}

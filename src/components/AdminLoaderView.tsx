@@ -8,6 +8,9 @@ import {
   getLoaderModule,
   LOADER_STATE_INFO,
   type LoaderModuleDetail,
+  type LoaderModulePublished,
+  type PublishOutcome,
+  publishDistribution,
   saveLoaderModule,
 } from '@/lib/admin';
 import { modLoaderLabel } from '@/lib/minecraft';
@@ -127,7 +130,7 @@ function RegisterPanel({
   onSaved,
 }: {
   detail: LoaderModuleDetail;
-  onSaved: (detail: LoaderModuleDetail) => void;
+  onSaved: (detail: LoaderModulePublished) => void;
 }) {
   const [text, setText] = useState('');
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -252,7 +255,63 @@ function RegisterPanel({
   );
 }
 
+function outcomeText(outcome: PublishOutcome): string {
+  if (outcome.result === 'published') return '런처에 반영했습니다.';
+  if (outcome.result === 'skipped') return '아직 반영 안 됨: 의뢰자가 설정을 고치는 중입니다.';
+  return `반영하지 못했습니다: ${outcome.message ?? '잠시 뒤 다시 시도해 주세요.'}`;
+}
+
+function PublishPanel({
+  detail,
+  outcome,
+  onPublished,
+}: {
+  detail: LoaderModuleDetail;
+  outcome: PublishOutcome | null;
+  onPublished: (next: LoaderModulePublished) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handlePublish() {
+    setBusy(true);
+    setError('');
+    const result = await publishDistribution(detail.commissionId);
+    setBusy(false);
+    if (result.ok) onPublished(result.data);
+    else setError(result.message ?? '반영하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+
+  return (
+    <section className='panel'>
+      <h2>런처 반영</h2>
+      {outcome && (
+        <p className={outcome.result === 'published' ? 'muted' : 'form-alert'} role='status'>
+          {outcomeText(outcome)}
+        </p>
+      )}
+      {error && (
+        <p className='form-alert' role='alert'>
+          {error}
+        </p>
+      )}
+      <p className='muted'>지금 설정으로 런처에 내려 줄 사본을 다시 만듭니다.</p>
+      <div className='actions-row'>
+        <button className='btn btn-ghost' type='button' onClick={handlePublish} disabled={busy}>
+          {busy ? '반영 중' : '런처에 다시 반영'}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function Detail({ detail, onChange }: { detail: LoaderModuleDetail; onChange: (next?: LoaderModuleDetail) => void }) {
+  const [outcome, setOutcome] = useState<PublishOutcome | null>(null);
+  const applyPublished = (next: LoaderModulePublished) => {
+    setOutcome(next.publish);
+    onChange(next);
+  };
+
   return (
     <>
       <Head detail={detail} />
@@ -281,8 +340,18 @@ function Detail({ detail, onChange }: { detail: LoaderModuleDetail; onChange: (n
           )}
         </section>
         <SavedModule detail={detail} onCleared={() => onChange()} />
-        <RegisterPanel detail={detail} onSaved={onChange} />
-        {detail.distributionUrl && <DistributionPanel url={detail.distributionUrl} ready={detail.distributionReady} />}
+        <RegisterPanel detail={detail} onSaved={applyPublished} />
+        {detail.distributionUrl && (
+          <>
+            <DistributionPanel
+              url={detail.distributionUrl}
+              ready={detail.distributionReady}
+              publishedAt={detail.publishedAt}
+              hasUnsubmittedChanges={detail.hasUnsubmittedChanges}
+            />
+            <PublishPanel detail={detail} outcome={outcome} onPublished={applyPublished} />
+          </>
+        )}
       </div>
     </>
   );

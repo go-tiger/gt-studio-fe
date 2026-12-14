@@ -20,6 +20,7 @@ export type LoaderModuleItem = {
   submittedAt: string | null;
   state: LoaderModuleState;
   savedKey: string | null;
+  publishedAt: string | null;
 };
 
 export type LoaderModuleDetail = LoaderModuleItem & {
@@ -28,8 +29,13 @@ export type LoaderModuleDetail = LoaderModuleItem & {
   moduleSummary: { id: string; type: string; subModuleCount: number } | null;
   distributionUrl: string | null;
   distributionReady: boolean;
+  hasUnsubmittedChanges: boolean;
   warnings: string[];
 };
+
+export type PublishOutcome = { result: 'published' | 'skipped' | 'failed'; message?: string };
+
+export type LoaderModulePublished = LoaderModuleDetail & { publish: PublishOutcome };
 
 export const LOADER_STATE_INFO: Record<LoaderModuleState, { label: string; pill: string }> = {
   missing: { label: '등록 필요', pill: 'pay' },
@@ -49,8 +55,14 @@ export function getLoaderModule(id: string): Promise<ApiResult<LoaderModuleDetai
   return request<LoaderModuleDetail>(path(id));
 }
 
-export function saveLoaderModule(id: string, module: unknown): Promise<ApiResult<LoaderModuleDetail>> {
-  return sendJson<LoaderModuleDetail>('PUT', path(id), module);
+export function saveLoaderModule(id: string, module: unknown): Promise<ApiResult<LoaderModulePublished>> {
+  return sendJson<LoaderModulePublished>('PUT', path(id), module);
+}
+
+export function publishDistribution(id: string): Promise<ApiResult<LoaderModulePublished>> {
+  return request<LoaderModulePublished>(`/admin/commissions/${encodeURIComponent(id)}/distribution/publish`, {
+    method: 'POST',
+  });
 }
 
 export function clearLoaderModule(id: string): Promise<ApiResult<null>> {

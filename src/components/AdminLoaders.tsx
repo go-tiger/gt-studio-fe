@@ -141,6 +141,13 @@ function LoaderList() {
                       {formatDateTime(item.submittedAt)} 제출
                     </time>
                   )}
+                  {item.publishedAt ? (
+                    <time className='muted' dateTime={item.publishedAt}>
+                      {formatDateTime(item.publishedAt)} 반영
+                    </time>
+                  ) : (
+                    <span className='muted'>반영 전</span>
+                  )}
                 </Link>
               </li>
             ))}

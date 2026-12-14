@@ -1854,7 +1854,7 @@ fieldset.plain {
 }
 .loader-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 8px 16px;
   padding: 12px 0;
@@ -2001,4 +2001,14 @@ fieldset.plain {
 .request-meta {
   margin: 0;
   font-size: 14px;
+}
+.dist-warn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.dist-warn p {
+  margin: 0;
 }

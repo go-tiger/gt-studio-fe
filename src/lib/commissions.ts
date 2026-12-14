@@ -142,6 +142,8 @@ export type SetupSummary = {
   decorFilled: boolean;
   distributionUrl: string | null;
   distributionReady: boolean;
+  publishedAt: string | null;
+  hasUnsubmittedChanges: boolean;
 };
 
 export type CommissionErrorCode =
