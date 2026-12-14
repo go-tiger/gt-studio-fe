@@ -23,16 +23,19 @@ const URL_FIELDS: { key: UrlField; id: string; label: string; placeholder: strin
   { key: 'homepageUrl', id: 'd-home', label: '홈페이지 주소', placeholder: 'https://…' },
 ];
 
+const URL_FORMAT_ERROR = 'http:// 또는 https:// 로 시작하는 주소를 입력해 주세요.';
+
 function urlError(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (trimmed.length > 2048) return '주소는 2048자까지 쓸 수 있습니다.';
   try {
-    if (new URL(trimmed).protocol === 'https:') return null;
+    const { protocol } = new URL(trimmed);
+    if (protocol === 'https:' || protocol === 'http:') return null;
   } catch {
-    return 'https:// 로 시작하는 주소를 입력해 주세요.';
+    return URL_FORMAT_ERROR;
   }
-  return 'https:// 로 시작하는 주소를 입력해 주세요.';
+  return URL_FORMAT_ERROR;
 }
 
 function validLink(value: string): string | null {
