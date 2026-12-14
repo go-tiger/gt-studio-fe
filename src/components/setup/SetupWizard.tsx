@@ -241,6 +241,7 @@ function Wizard({ id, step }: { id: string; step: number }) {
                   goTo(n);
                 }}
               >
+                <span className='step-n'>{n}</span>
                 {label}
               </a>
             </li>
