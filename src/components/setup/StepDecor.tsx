@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type SetupDecor, updateDecor } from '@/lib/setup';
+import { SaveRetry, useAutosave } from './autosave';
 import LauncherPreview from './LauncherPreview';
 import type { StepProps } from './types';
-
-const AUTOSAVE_MS = 800;
 
 type UrlField = 'backgroundUrl' | 'logoUrl' | 'discordUrl' | 'homepageUrl';
 
@@ -46,23 +45,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
   const [form, setForm] = useState<SetupDecor>(setup.decor);
   const [errors, setErrors] = useState<Partial<Record<UrlField, string>>>({});
   const [broken, setBroken] = useState<Partial<Record<'backgroundUrl' | 'logoUrl', string>>>({});
-  const pending = useRef<Partial<SetupDecor>>({});
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const flush = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    const patch = pending.current;
-    pending.current = {};
-    if (Object.keys(patch).length === 0) return;
-    void save(
-      () => updateDecor(id, patch),
-      data => setSetup(() => data)
-    );
-  }, [id, save, setSetup]);
-
-  useEffect(() => () => flush(), [flush]);
-
+  const { queue, flush, failed } = useAutosave<SetupDecor>({ id, save, setSetup, send: updateDecor });
   const probeUrl = form.backgroundUrl.trim();
   useEffect(() => {
     if (!probeUrl || urlError(probeUrl)) return;
@@ -78,10 +61,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
     setForm(prev => ({ ...prev, [key]: value }));
     const error = key === 'notice' ? null : urlError(value);
     if (key !== 'notice') setErrors(prev => ({ ...prev, [key]: error ?? undefined }));
-    if (error) delete pending.current[key];
-    else pending.current[key] = value.trim();
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, AUTOSAVE_MS);
+    queue(key, error ? undefined : value.trim());
   }
 
   const { launcherName } = setup.basic;
@@ -130,6 +110,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
           </div>
           {URL_FIELDS.slice(2).map(field => urlInput(field))}
         </fieldset>
+        <SaveRetry failed={failed} onRetry={flush} />
       </section>
     </>
   );

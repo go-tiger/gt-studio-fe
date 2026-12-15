@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   fetchLoaderVersions,
   fetchMinecraftVersions,
@@ -10,9 +10,8 @@ import {
   modLoaderLabel,
 } from '@/lib/minecraft';
 import { MEMORY_OPTIONS, type SetupBasic, updateBasic } from '@/lib/setup';
+import { SaveRetry, useAutosave } from './autosave';
 import type { StepProps } from './types';
-
-const AUTOSAVE_MS = 800;
 
 const SERVER_ADDRESS_PATTERN =
   /^(?=.{1,255}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::\d{1,5})?$/;
@@ -40,8 +39,15 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
   const [loaderVersions, setLoaderVersions] = useState<VersionList>({ status: 'loading' });
   const [changedEnvironment, setChangedEnvironment] = useState(false);
   const [memoryError, setMemoryError] = useState<string | null>(null);
-  const pending = useRef<Partial<SetupBasic>>({});
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { queue, flush, failed } = useAutosave<SetupBasic>({
+    id,
+    save,
+    setSetup,
+    send: updateBasic,
+    onFail: code => {
+      if (code === 'INVALID_MEMORY_RANGE') setMemoryError(MEMORY_RANGE_ERROR);
+    },
+  });
 
   useEffect(() => {
     let alive = true;
@@ -64,34 +70,16 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
     };
   }, [form.modLoader, form.minecraftVersion]);
 
-  const flush = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    const patch = pending.current;
-    pending.current = {};
-    if (Object.keys(patch).length === 0) return;
-    void save(
-      () => updateBasic(id, patch),
-      data => setSetup(() => data)
-    ).then(result => {
-      if (!result.ok && result.code === 'INVALID_MEMORY_RANGE') setMemoryError(MEMORY_RANGE_ERROR);
-    });
-  }, [id, save, setSetup]);
-
-  useEffect(() => () => flush(), [flush]);
-
   function change(patch: Partial<SetupBasic>) {
     const next = { ...form, ...patch };
     setForm(next);
     const nextErrors = validate(next);
     setErrors(nextErrors);
-    const queued: Record<string, unknown> = pending.current;
     for (const [key, value] of Object.entries(patch)) {
-      if (key in nextErrors) delete queued[key];
-      else queued[key] = typeof value === 'string' ? value.trim() : value;
+      const k = key as keyof SetupBasic;
+      if (key in nextErrors) queue(k, undefined);
+      else queue(k, (typeof value === 'string' ? value.trim() : value) as never);
     }
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, AUTOSAVE_MS);
   }
 
   function changeMemory(which: 'min' | 'max', mb: number) {
@@ -297,6 +285,7 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           </p>
         )}
       </fieldset>
+      <SaveRetry failed={failed} onRetry={flush} />
     </section>
   );
 }
