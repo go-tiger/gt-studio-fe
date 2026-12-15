@@ -35,7 +35,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang='ko' className={`${notoSansKr.variable} ${silkscreen.variable} ${nunitoSans.variable}`}>
+    <html
+      lang='ko'
+      data-scroll-behavior='smooth'
+      className={`${notoSansKr.variable} ${silkscreen.variable} ${nunitoSans.variable}`}
+    >
       <body>{children}</body>
     </html>
   );
