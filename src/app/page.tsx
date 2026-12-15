@@ -1,10 +1,10 @@
-import Contact from '@/components/Contact';
-import Hero from '@/components/Hero';
-import Process from '@/components/Process';
-import Services from '@/components/Services';
-import SiteFooter from '@/components/SiteFooter';
-import SiteHeader from '@/components/SiteHeader';
-import Works from '@/components/Works';
+import Contact from '@/features/landing/components/Contact';
+import Hero from '@/features/landing/components/Hero';
+import Process from '@/features/landing/components/Process';
+import Services from '@/features/landing/components/Services';
+import SiteFooter from '@/shared/components/SiteFooter';
+import SiteHeader from '@/shared/components/SiteHeader';
+import Works from '@/features/landing/components/Works';
 
 export default function Home() {
   return (

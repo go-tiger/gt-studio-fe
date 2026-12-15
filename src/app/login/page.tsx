@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import LoginPanel from '@/components/LoginPanel';
-import SiteFooter from '@/components/SiteFooter';
-import SiteHeader from '@/components/SiteHeader';
+import LoginPanel from '@/features/auth/components/LoginPanel';
+import SiteFooter from '@/shared/components/SiteFooter';
+import SiteHeader from '@/shared/components/SiteHeader';
 
 export const metadata: Metadata = {
   title: '로그인 | GT Studio',

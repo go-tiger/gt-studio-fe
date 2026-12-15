@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_KR, Nunito_Sans, Silkscreen } from 'next/font/google';
-import './globals.css';
+import '@/styles/globals.css';
 
 const notoSansKr = Noto_Sans_KR({
   variable: '--font-noto-sans-kr',

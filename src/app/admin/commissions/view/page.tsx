@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import AdminCommissionView from '@/components/AdminCommissionView';
-import SiteFooter from '@/components/SiteFooter';
-import SiteHeader from '@/components/SiteHeader';
+import AdminCommissionView from '@/features/admin/components/AdminCommissionView';
+import SiteFooter from '@/shared/components/SiteFooter';
+import SiteHeader from '@/shared/components/SiteHeader';
 
 export const metadata: Metadata = {
   title: '의뢰 관리 | GT Studio',

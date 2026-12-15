@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import SetupWizard from '@/components/setup/SetupWizard';
-import SiteFooter from '@/components/SiteFooter';
-import SiteHeader from '@/components/SiteHeader';
+import SetupWizard from '@/features/setup/components/SetupWizard';
+import SiteFooter from '@/shared/components/SiteFooter';
+import SiteHeader from '@/shared/components/SiteHeader';
 
 export const metadata: Metadata = {
   title: '설정 작성 | GT Studio',
