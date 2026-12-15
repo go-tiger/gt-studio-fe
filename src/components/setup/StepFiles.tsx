@@ -144,7 +144,7 @@ const FileIcon = () => (
 );
 
 export default function StepFiles({ id, setup, locked, save, setSetup }: StepProps) {
-  const { maxFileMb, maxTotalMb, usedBytes } = setup.limits;
+  const { maxFileMb, linkMaxFileMb, maxTotalMb, usedBytes } = setup.limits;
   const [extraDirs, setExtraDirs] = useState<string[]>([]);
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState('mods');
@@ -317,7 +317,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
       return;
     }
     const added = result.data.files.find(file => !before.has(file.id));
-    if (added?.linkStatus) setNotice(linkMessage(added.linkStatus, maxFileMb));
+    if (added?.linkStatus) setNotice(linkMessage(added.linkStatus, linkMaxFileMb));
     setLinkUrl('');
     setLinkName('');
     setForm(null);
@@ -606,7 +606,11 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
                 {linkBusy ? '확인 중' : '추가'}
               </button>
             </div>
-            <span className='hint'>비워 두면 링크 주소에서 가져옵니다.</span>
+            <span className='hint'>
+              {linkBusy
+                ? '링크에서 파일을 받아 확인하는 중입니다. 큰 파일은 몇 분 걸릴 수 있습니다.'
+                : `비워 두면 링크 주소에서 가져옵니다. 링크 파일은 최대 ${linkMaxFileMb}MB까지 쓸 수 있습니다.`}
+            </span>
           </form>
         )}
 

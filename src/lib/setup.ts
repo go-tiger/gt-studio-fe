@@ -71,7 +71,7 @@ export type LauncherSetup = {
   files: SetupFile[];
   decor: SetupDecor;
   checks: SetupChecks;
-  limits: { maxFileMb: number; maxTotalMb: number; usedBytes: number };
+  limits: { maxFileMb: number; linkMaxFileMb: number; maxTotalMb: number; usedBytes: number };
 };
 
 export type ModrinthHit = {

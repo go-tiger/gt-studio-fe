@@ -211,7 +211,7 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
       return;
     }
     const added = result.data.files.find(file => !before.has(file.id));
-    if (added?.linkStatus) setLinkResult(linkMessage(added.linkStatus, result.data.limits.maxFileMb));
+    if (added?.linkStatus) setLinkResult(linkMessage(added.linkStatus, result.data.limits.linkMaxFileMb));
     setLink('');
   }
 
@@ -366,6 +366,7 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
               <span className='hint' id='items-link-hint'>
                 Modrinth에 없는 것은 링크로 추가합니다. {KINDS.find(k => k.value === tab)?.dir} 폴더에 들어갑니다.
                 파일은 3단계에서도 추가할 수 있습니다.
+                {linkBusy && ' 링크에서 파일을 받아 확인하는 중입니다. 큰 파일은 몇 분 걸릴 수 있습니다.'}
               </span>
               {linkResult &&
                 ('error' in linkResult ? (
