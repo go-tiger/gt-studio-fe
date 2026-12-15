@@ -504,7 +504,7 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
             {detail.ticketUrl ? (
               <TicketButton url={detail.ticketUrl} />
             ) : (
-              <p className='muted'>상담 티켓을 준비하고 있습니다. 잠시 뒤 다시 확인해 주세요.</p>
+              <p className='muted'>상담 티켓이 아직 만들어지지 않았습니다. 잠시 뒤에도 보이지 않으면 관리자에게 알려 주세요.</p>
             )}
           </section>
           <CoRequesterPanel detail={detail} />

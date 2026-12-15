@@ -389,7 +389,7 @@ export default function CommissionForm() {
             <p className='muted'>
               {data.ticket
                 ? 'Discord에 이 의뢰 전용 상담 티켓이 만들어졌습니다. 관리자가 확인하고 수락하면 알려 드립니다.'
-                : 'Discord 티켓을 만드는 중이에요. 잠시 뒤 GT Studio 서버에서 확인해 주세요.'}
+                : 'Discord 티켓을 아직 만들지 못했어요. 잠시 뒤에도 보이지 않으면 관리자에게 알려 주세요.'}
             </p>
             <div className='actions-row'>
               {data.ticket ? (

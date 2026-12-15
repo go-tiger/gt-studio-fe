@@ -9,6 +9,7 @@ import {
   changeCommissionStatus,
   confirmPayment,
   getAdminCommission,
+  reopenTicket,
   setCommissionPrice,
 } from '@/lib/admin';
 import {
@@ -133,6 +134,21 @@ function ManagePanel({
             <li key={warning}>{warning}</li>
           ))}
         </ul>
+      )}
+      {!detail.ticketUrl && (
+        <div className='admin-pay'>
+          <p className='muted'>상담 티켓이 없습니다. 만들기에 실패했거나 아직 만들어지지 않았어요.</p>
+          <div className='actions-row'>
+            <button
+              className='btn btn-main'
+              type='button'
+              disabled={busy}
+              onClick={() => run(() => reopenTicket(detail.id), '티켓을 만들었습니다.')}
+            >
+              {busy ? '만드는 중' : '티켓 다시 만들기'}
+            </button>
+          </div>
+        </div>
       )}
       {detail.status === 'payment_pending' && (
         <div className='admin-pay'>

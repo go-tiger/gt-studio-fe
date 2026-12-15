@@ -173,6 +173,10 @@ export function confirmPayment(id: string): Promise<ApiResult<AdminCommissionDet
   return request<AdminCommissionDetail>(commissionPath(id, '/confirm-payment'), { method: 'POST' });
 }
 
+export function reopenTicket(id: string): Promise<ApiResult<AdminCommissionDetail>> {
+  return request<AdminCommissionDetail>(commissionPath(id, '/reopen-ticket'), { method: 'POST' });
+}
+
 export function adminFileDownloadUrl(id: string, fileId: string): string {
   return `${API_URL}${commissionPath(id, `/files/${encodeURIComponent(fileId)}/download`)}`;
 }
