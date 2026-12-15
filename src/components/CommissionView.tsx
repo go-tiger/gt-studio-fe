@@ -69,6 +69,7 @@ const CHANGE_ERRORS: Partial<Record<CommissionErrorCode, string>> = {
   CHANGE_REQUEST_OPEN: '처리 중인 수정 요청이 있습니다.',
   CHANGE_REQUEST_NOT_PENDING: '이미 처리된 요청입니다.',
   INVALID: '바꿀 내용을 1000자 안으로 적어 주세요.',
+  OWNER_ONLY: '직접 보낸 요청이나 정 의뢰자만 취소할 수 있습니다.',
 };
 
 const won = new Intl.NumberFormat('ko-KR');
@@ -321,7 +322,7 @@ function ChangeRequestItem({
           {error}
         </p>
       )}
-      {request.status === 'pending' && (
+      {request.status === 'pending' && request.canCancel && (
         <div className='actions-row'>
           {confirming ? (
             <>
@@ -504,7 +505,9 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
             {detail.ticketUrl ? (
               <TicketButton url={detail.ticketUrl} />
             ) : (
-              <p className='muted'>상담 티켓이 아직 만들어지지 않았습니다. 잠시 뒤에도 보이지 않으면 관리자에게 알려 주세요.</p>
+              <p className='muted'>
+                상담 티켓이 아직 만들어지지 않았습니다. 잠시 뒤에도 보이지 않으면 관리자에게 알려 주세요.
+              </p>
             )}
           </section>
           <CoRequesterPanel detail={detail} />

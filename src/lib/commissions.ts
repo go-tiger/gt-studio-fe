@@ -147,6 +147,7 @@ export type ChangeRequest = {
   requesterName: string;
   createdAt: string;
   resolvedAt: string | null;
+  canCancel: boolean;
 };
 
 export const CHANGE_REQUEST_MESSAGE_MAX = 1000;

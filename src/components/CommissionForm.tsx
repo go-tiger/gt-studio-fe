@@ -20,6 +20,7 @@ import {
   modLoaderLabel,
 } from '@/lib/minecraft';
 import { DISCORD_INVITE_URL } from '@/lib/site';
+import { FOLDER_NAME_MESSAGE, isValidFolderName } from '@/lib/folder-name';
 
 type Draft = {
   minecraftVersion: string;
@@ -112,6 +113,7 @@ function validate(draft: Draft): Partial<Record<FieldKey, string>> {
     const value = draft[field.key].trim();
     if (!value || (field.key === 'deadline' && value < todayInSeoul())) errors[field.key] = field.message;
   }
+  if (!errors.folderName && !isValidFolderName(draft.folderName)) errors.folderName = FOLDER_NAME_MESSAGE;
   return errors;
 }
 
