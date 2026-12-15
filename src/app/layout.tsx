@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Noto_Sans_KR, Silkscreen } from 'next/font/google';
+import { Noto_Sans_KR, Nunito_Sans, Silkscreen } from 'next/font/google';
 import './globals.css';
 
 const notoSansKr = Noto_Sans_KR({
@@ -16,6 +16,13 @@ const silkscreen = Silkscreen({
   display: 'swap',
 });
 
+const nunitoSans = Nunito_Sans({
+  weight: ['400', '500'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-launcher',
+});
+
 export const metadata: Metadata = {
   title: 'GT Studio',
 };
@@ -28,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang='ko' className={`${notoSansKr.variable} ${silkscreen.variable}`}>
+    <html lang='ko' className={`${notoSansKr.variable} ${silkscreen.variable} ${nunitoSans.variable}`}>
       <body>{children}</body>
     </html>
   );
