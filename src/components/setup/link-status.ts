@@ -27,4 +27,5 @@ export function linkMessage(status: LinkStatus, maxFileMb: number): { text: stri
   }
 }
 
-export const FILE_NAME_RULE = '파일 이름은 영문, 숫자, 점, 밑줄, 하이픈, 더하기(+)만 쓸 수 있습니다.';
+export const FILE_NAME_RULE =
+  '이름에 / \\ : * ? " < > | 는 쓸 수 없고, 앞뒤 공백과 끝의 점, Windows 예약 이름(CON, NUL 등)도 안 됩니다.';

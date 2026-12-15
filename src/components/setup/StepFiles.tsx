@@ -23,7 +23,9 @@ const DIR_LABEL: Record<string, string> = {
   resourcepacks: '리소스팩',
 };
 
-const PART_PATTERN = /^[A-Za-z0-9._+-]+$/;
+const FORBIDDEN_CHARS = /[\u0000-\u001f\u007f/\\:*?"<>|]/g;
+const RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+const MAX_PART_BYTES = 255;
 const MAX_DEPTH = 6;
 const CONFIG_EXTENSIONS = ['.toml', '.json', '.cfg', '.properties', '.txt'];
 
@@ -48,8 +50,31 @@ function formatSize(bytes: number | null): string {
 }
 
 function validPart(part: string): boolean {
-  return PART_PATTERN.test(part) && part !== '.' && part !== '..';
+  return (
+    part !== '' &&
+    part !== '.' &&
+    part !== '..' &&
+    !new RegExp(FORBIDDEN_CHARS.source).test(part) &&
+    part === part.trim() &&
+    !part.endsWith('.') &&
+    new TextEncoder().encode(part).length <= MAX_PART_BYTES &&
+    !RESERVED_NAME.test(part)
+  );
 }
+
+function cleanName(name: string): string | null {
+  const normalized = name.normalize('NFC');
+  if (validPart(normalized)) return normalized;
+  const cleaned = normalized.replace(FORBIDDEN_CHARS, '_').trim().replace(/\.+$/, '');
+  return validPart(cleaned) ? cleaned : null;
+}
+
+function extensionOf(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot).replace(FORBIDDEN_CHARS, '') : '';
+}
+
+type Rename = { key: string; file: File; dir: string; value: string; error: string | null };
 
 function joinPath(dir: string, name: string): string {
   return dir ? `${dir}/${name}` : name;
@@ -136,6 +161,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
   const [dragOver, setDragOver] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
+  const [renames, setRenames] = useState<Rename[]>([]);
 
   const uploadErrors: Partial<Record<CommissionErrorCode, string>> = {
     FILE_TOO_LARGE: `파일이 너무 큽니다. 파일 하나는 최대 ${maxFileMb}MB까지 올릴 수 있습니다.`,
@@ -194,7 +220,43 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
   function uploadAll(files: FileList | File[], dir: string | null) {
     setToolError(null);
     setNotice(null);
-    for (const file of Array.from(files)) startUpload(file, dir ?? autoDir(file.name, selected));
+    const changed: string[] = [];
+    for (const file of Array.from(files)) {
+      const target = dir ?? autoDir(file.name, selected);
+      const name = cleanName(file.name);
+      if (name === null) {
+        const key = `${target}/${file.name}:${Date.now()}:${Math.random()}`;
+        setRenames(prev => [...prev, { key, file, dir: target, value: extensionOf(file.name), error: null }]);
+        continue;
+      }
+      if (name === file.name) {
+        startUpload(file, target);
+        continue;
+      }
+      if (name !== file.name.normalize('NFC')) changed.push(`${file.name} → ${name}`);
+      startUpload(new File([file], name, { type: file.type, lastModified: file.lastModified }), target);
+    }
+    if (changed.length > 0) {
+      setNotice({ text: `파일 이름을 바꿔 올렸습니다. ${changed.join(', ')}`, pill: 'wait' });
+    }
+  }
+
+  function setRenameValue(key: string, value: string) {
+    setRenames(prev => prev.map(r => (r.key === key ? { ...r, value, error: null } : r)));
+  }
+
+  function submitRename(event: FormEvent, entry: Rename) {
+    event.preventDefault();
+    const name = entry.value.trim();
+    if (name !== cleanName(name)) {
+      setRenames(prev => prev.map(r => (r.key === entry.key ? { ...r, error: FILE_NAME_RULE } : r)));
+      return;
+    }
+    setRenames(prev => prev.filter(r => r.key !== entry.key));
+    startUpload(
+      new File([entry.file], name, { type: entry.file.type, lastModified: entry.file.lastModified }),
+      entry.dir
+    );
   }
 
   function selectDir(path: string) {
@@ -582,6 +644,41 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             <span className={`pill ${notice.pill}`}>{notice.text}</span>
           </p>
         )}
+
+        {renames.map(entry => (
+          <form key={entry.key} className='field' onSubmit={event => submitRename(event, entry)}>
+            <label className='lbl' htmlFor={`rename-${entry.key}`}>
+              {entry.file.name}은(는) 이 이름으로 올릴 수 없어 새 이름을 정해야 합니다.
+            </label>
+            <div className='row-inline'>
+              <input
+                className='input'
+                id={`rename-${entry.key}`}
+                value={entry.value}
+                maxLength={100}
+                placeholder='예: shaders.zip'
+                autoComplete='off'
+                spellCheck={false}
+                onChange={event => setRenameValue(entry.key, event.target.value)}
+              />
+              <button type='submit' className='btn btn-main'>
+                올리기
+              </button>
+              <button
+                type='button'
+                className='btn btn-ghost'
+                onClick={() => setRenames(prev => prev.filter(r => r.key !== entry.key))}
+              >
+                취소
+              </button>
+            </div>
+            {entry.error && (
+              <span className='err' role='alert'>
+                {entry.error}
+              </span>
+            )}
+          </form>
+        ))}
 
         <div className={`tree${dragOver === '' ? ' over' : ''}`} {...dragProps(null)}>
           <div className='treehead'>
