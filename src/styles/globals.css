@@ -1,2 +1,12 @@
 @import 'tailwindcss';
+@import './base.css';
+@import './buttons.css';
+@import './header.css';
 @import './landing.css';
+@import './login.css';
+@import './my-commissions.css';
+@import './setup.css';
+@import './commission.css';
+@import './landing-responsive.css';
+@import './motion.css';
+@import './admin.css';
