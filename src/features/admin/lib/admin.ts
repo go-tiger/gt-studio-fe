@@ -85,15 +85,15 @@ export type AdminChangeRequest = ChangeRequest & {
 };
 
 export function listChangeRequests(status: ChangeRequestStatus): Promise<ApiResult<AdminChangeRequest[]>> {
-  return request<AdminChangeRequest[]>(`/admin/change-requests?status=${status}`);
+  return request<AdminChangeRequest[]>(`/admin/requests?status=${status}`);
 }
 
 export function approveChangeRequest(id: string): Promise<ApiResult<AdminChangeRequest>> {
-  return request<AdminChangeRequest>(`/admin/change-requests/${encodeURIComponent(id)}/approve`, { method: 'POST' });
+  return request<AdminChangeRequest>(`/admin/requests/${encodeURIComponent(id)}/approve`, { method: 'POST' });
 }
 
 export function rejectChangeRequest(id: string, reason: string): Promise<ApiResult<AdminChangeRequest>> {
-  return sendJson<AdminChangeRequest>('POST', `/admin/change-requests/${encodeURIComponent(id)}/reject`, { reason });
+  return sendJson<AdminChangeRequest>('POST', `/admin/requests/${encodeURIComponent(id)}/reject`, { reason });
 }
 
 export type AdminCommissionItem = {

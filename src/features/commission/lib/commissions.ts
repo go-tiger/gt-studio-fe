@@ -296,18 +296,18 @@ export function getCommission(id: string): Promise<ApiResult<CommissionDetail>> 
 }
 
 export function requestCoRequester(id: string, username: string): Promise<ApiResult<CoRequesterRequest[]>> {
-  return postJson<CoRequesterRequest[]>(`/commissions/${encodeURIComponent(id)}/co-requester-requests`, {
+  return postJson<CoRequesterRequest[]>(`/commissions/${encodeURIComponent(id)}/members`, {
     discordUsername: username.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase(),
   });
 }
 
 export function sendChangeRequest(id: string, message: string): Promise<ApiResult<ChangeRequest[]>> {
-  return postJson<ChangeRequest[]>(`/commissions/${encodeURIComponent(id)}/change-requests`, { message });
+  return postJson<ChangeRequest[]>(`/commissions/${encodeURIComponent(id)}/requests`, { message });
 }
 
 export function cancelChangeRequest(id: string, requestId: string): Promise<ApiResult<ChangeRequest[]>> {
   return request<ChangeRequest[]>(
-    `/commissions/${encodeURIComponent(id)}/change-requests/${encodeURIComponent(requestId)}/cancel`,
+    `/commissions/${encodeURIComponent(id)}/requests/${encodeURIComponent(requestId)}/cancel`,
     { method: 'POST' }
   );
 }
