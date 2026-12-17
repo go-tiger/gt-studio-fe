@@ -99,7 +99,10 @@ export default function LoginPanel() {
       <h1>Discord로 로그인</h1>
       {failed && <p className='login-note'>로그인하지 못했어요. 다시 시도해 주세요.</p>}
       {state.status === 'error' && <p className='login-note'>서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>}
-      <p>GT&nbsp;Studio는 Discord 계정으로 로그인해요. 이름과 프로필 사진만 받아요.</p>
+      <p>
+        <span className='sentence'>GT&nbsp;Studio는 Discord 계정으로 로그인해요.</span>{' '}
+        <span className='sentence'>이름과 프로필 사진만 받아요.</span>
+      </p>
       <div className='login-actions'>
         <a className='btn btn-discord' href={LOGIN_URL} onClick={clearSavedMe}>
           Discord로 로그인
