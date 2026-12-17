@@ -39,7 +39,7 @@ function Head({ showNew }: { showNew: boolean }) {
   return (
     <div className='page-head'>
       <div>
-        <span className='eyebrow'>MY REQUESTS</span>
+        <span className='eyebrow'>MY COMMISSIONS</span>
         <h1>내 의뢰</h1>
       </div>
       {showNew && (
