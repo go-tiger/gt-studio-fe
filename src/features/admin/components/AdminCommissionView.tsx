@@ -442,7 +442,7 @@ function Detail({
         </section>
         <section className='panel'>
           <h2>진행 기록</h2>
-          <ol className='timeline'>
+          <ol className='timeline timeline-datetime'>
             {[...detail.events].reverse().map((event, index) => (
               <li key={`${event.createdAt}-${index}`}>
                 <time dateTime={event.createdAt}>{formatDateTime(event.createdAt)}</time>

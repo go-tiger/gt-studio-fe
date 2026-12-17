@@ -230,6 +230,12 @@
   padding: 8px 0;
   font-size: 14px;
 }
+.timeline.timeline-datetime li {
+  grid-template-columns: 148px minmax(0, 1fr);
+}
+.timeline.timeline-datetime time {
+  white-space: nowrap;
+}
 .admin-table.admin-items li {
   grid-template-columns: 56px minmax(0, 2fr) minmax(0, 1fr) auto;
 }
@@ -258,8 +264,12 @@
 @media (max-width: 720px) {
   .admin-row,
   .admin-table li,
-  .admin-table.admin-items li {
+  .admin-table.admin-items li,
+  .timeline.timeline-datetime li {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .timeline.timeline-datetime li {
+    gap: 2px;
   }
 }
 .installer-list {
