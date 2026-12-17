@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { API_URL } from '@/shared/lib/site';
 
 export const LOGIN_URL = `${API_URL}/auth/discord`;
+export const LOGIN_SWITCH_URL = `${LOGIN_URL}?switch=1`;
 
 export type Me = {
   id: string;

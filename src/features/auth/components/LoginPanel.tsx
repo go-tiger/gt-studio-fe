@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { clearSavedMe, LOGIN_URL, logout, useMe } from '@/features/auth/lib/auth';
+import { clearSavedMe, LOGIN_SWITCH_URL, LOGIN_URL, logout, useMe } from '@/features/auth/lib/auth';
 import { DISCORD_INVITE_URL } from '@/shared/lib/site';
 
 export default function LoginPanel() {
@@ -85,10 +85,17 @@ export default function LoginPanel() {
               {checking ? '확인 중' : me.guildMember === false ? '참여했어요, 다시 확인' : '다시 확인'}
             </button>
           )}
+          <a className='btn btn-line' href={LOGIN_SWITCH_URL} target='_blank' rel='noopener noreferrer'>
+            다른 계정으로 로그인
+          </a>
           <button className='btn btn-line' type='button' onClick={handleLogout} disabled={loggingOut}>
             로그아웃
           </button>
         </div>
+        <p className='login-help-note'>
+          <span className='sentence'>다른 계정으로 로그인하면 새 탭에서 Discord 계정을 바꿀 수 있어요.</span>{' '}
+          <span className='sentence'>계정을 바꾼 뒤 이 탭으로 돌아와 로그아웃하고 다시 로그인해 주세요.</span>
+        </p>
       </div>
     );
   }
