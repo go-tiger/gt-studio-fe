@@ -113,7 +113,9 @@ export default function AdminInstallerPanel({
                   {installer ? (
                     <span className='muted'>
                       {installer.version}, {installer.fileName}, {formatMb(installer.size)},{' '}
-                      {formatDateTime(installer.createdAt)}
+                      <time className='no-break' dateTime={installer.createdAt}>
+                        {formatDateTime(installer.createdAt)}
+                      </time>
                     </span>
                   ) : (
                     <span className='muted'>없음</span>

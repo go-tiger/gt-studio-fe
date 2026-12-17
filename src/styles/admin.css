@@ -272,6 +272,17 @@
     gap: 2px;
   }
 }
+.detail.admin-detail {
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+}
+@media (max-width: 960px) {
+  .detail.admin-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail.admin-detail > aside {
+    order: -1;
+  }
+}
 .installer-list {
   list-style: none;
   margin: 14px 0 0;
@@ -286,16 +297,25 @@
 }
 .installer-main {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
+}
+.installer-main .actions-row {
+  flex-wrap: nowrap;
+  gap: 8px;
 }
 .installer-info {
   display: flex;
+  flex: 1 1 220px;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
   min-width: 0;
+}
+.no-break {
+  white-space: nowrap;
 }
 .installer-hash {
   margin-top: 8px;

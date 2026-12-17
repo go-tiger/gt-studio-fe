@@ -385,72 +385,77 @@ function Detail({
   return (
     <>
       <Head detail={detail} />
-      <div className='col'>
-        <ManagePanel detail={detail} onUpdated={onUpdated} />
-        {detail.setup ? (
-          <SetupPanel id={detail.id} setup={detail.setup} />
-        ) : (
-          <section className='panel'>
-            <h2>설정</h2>
-            <p className='muted'>런처 의뢰가 아닙니다.</p>
-          </section>
-        )}
-        {detail.distribution?.distributionUrl && (
-          <DistributionPanel
-            url={detail.distribution.distributionUrl}
-            ready={detail.distribution.distributionReady}
-            publishedAt={detail.distribution.publishedAt}
-            hasUnsubmittedChanges={detail.distribution.hasUnsubmittedChanges}
-          />
-        )}
-        {detail.setup && <AdminInstallerPanel id={detail.id} status={detail.status} installers={detail.installers} />}
-        {(loader === 'forge' || loader === 'neoforge') && (
-          <p>
-            <Link className='link-btn' href={`/admin/loaders/view?id=${detail.id}`}>
-              로더 모듈 관리로 가기
-            </Link>
-          </p>
-        )}
-        <section className='panel'>
-          <h2>수정 요청</h2>
-          {detail.changeRequests.length === 0 ? (
-            <p className='muted'>수정 요청이 없습니다.</p>
+      <div className='detail admin-detail'>
+        <div className='col'>
+          {detail.setup ? (
+            <SetupPanel id={detail.id} setup={detail.setup} />
           ) : (
-            <ul className='change-list'>
-              {detail.changeRequests.map(request => (
-                <li key={request.id}>
-                  <div className='change-meta'>
-                    <span className={`pill ${CHANGE_REQUEST_STATUS_INFO[request.status].pill}`}>
-                      {CHANGE_REQUEST_STATUS_INFO[request.status].label}
-                    </span>
-                    <span>{request.requesterName}</span>
-                    <time className='muted' dateTime={request.createdAt}>
-                      {formatDateTime(request.createdAt)}
-                    </time>
-                  </div>
-                  <p className='change-message'>{request.message}</p>
-                  {request.rejectReason && <p className='muted'>거절 사유: {request.rejectReason}</p>}
+            <section className='panel'>
+              <h2>설정</h2>
+              <p className='muted'>런처 의뢰가 아닙니다.</p>
+            </section>
+          )}
+          <section className='panel'>
+            <h2>진행 기록</h2>
+            <ol className='timeline timeline-datetime'>
+              {[...detail.events].reverse().map((event, index) => (
+                <li key={`${event.createdAt}-${index}`}>
+                  <time dateTime={event.createdAt}>{formatDateTime(event.createdAt)}</time>
+                  <span>{eventText(event)}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
+          </section>
+        </div>
+        <aside className='col'>
+          <ManagePanel detail={detail} onUpdated={onUpdated} />
+          <section className='panel'>
+            <h2>수정 요청</h2>
+            {detail.changeRequests.length === 0 ? (
+              <p className='muted'>수정 요청이 없습니다.</p>
+            ) : (
+              <ul className='change-list'>
+                {detail.changeRequests.map(request => (
+                  <li key={request.id}>
+                    <div className='change-meta'>
+                      <span className={`pill ${CHANGE_REQUEST_STATUS_INFO[request.status].pill}`}>
+                        {CHANGE_REQUEST_STATUS_INFO[request.status].label}
+                      </span>
+                      <span>{request.requesterName}</span>
+                      <time className='muted' dateTime={request.createdAt}>
+                        {formatDateTime(request.createdAt)}
+                      </time>
+                    </div>
+                    <p className='change-message'>{request.message}</p>
+                    {request.rejectReason && <p className='muted'>거절 사유: {request.rejectReason}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {openRequest && (
+              <Link className='link-btn' href='/admin/requests'>
+                대기 중인 요청 처리하러 가기
+              </Link>
+            )}
+          </section>
+          {detail.distribution?.distributionUrl && (
+            <DistributionPanel
+              url={detail.distribution.distributionUrl}
+              ready={detail.distribution.distributionReady}
+              publishedAt={detail.distribution.publishedAt}
+              hasUnsubmittedChanges={detail.distribution.hasUnsubmittedChanges}
+            />
           )}
-          {openRequest && (
-            <Link className='link-btn' href='/admin/requests'>
-              대기 중인 요청 처리하러 가기
-            </Link>
+          {detail.setup && <AdminInstallerPanel id={detail.id} status={detail.status} installers={detail.installers} />}
+          {(loader === 'forge' || loader === 'neoforge') && (
+            <section className='panel'>
+              <h2>로더 모듈</h2>
+              <Link className='link-btn' href={`/admin/loaders/view?id=${detail.id}`}>
+                로더 모듈 관리로 가기
+              </Link>
+            </section>
           )}
-        </section>
-        <section className='panel'>
-          <h2>진행 기록</h2>
-          <ol className='timeline timeline-datetime'>
-            {[...detail.events].reverse().map((event, index) => (
-              <li key={`${event.createdAt}-${index}`}>
-                <time dateTime={event.createdAt}>{formatDateTime(event.createdAt)}</time>
-                <span>{eventText(event)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        </aside>
       </div>
     </>
   );
