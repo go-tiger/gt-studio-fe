@@ -160,24 +160,27 @@ export default function AdminInstallerPanel({
         })}
       </ul>
       <form className='field' onSubmit={handleSubmit}>
-        <label className='lbl' htmlFor='installer-platform'>
+        <label className='lbl' htmlFor='installer-version'>
           올리기
         </label>
         <div className='row-inline'>
-          <select
-            id='installer-platform'
-            className='input'
-            value={platform}
-            onChange={event => setPlatform(event.target.value as InstallerPlatform)}
-            disabled={uploading}
-          >
-            {INSTALLER_PLATFORMS.map(key => (
-              <option key={key} value={key}>
-                {INSTALLER_PLATFORM_LABEL[key]}
-              </option>
-            ))}
-          </select>
+          {INSTALLER_PLATFORMS.length > 1 && (
+            <select
+              id='installer-platform'
+              className='input'
+              value={platform}
+              onChange={event => setPlatform(event.target.value as InstallerPlatform)}
+              disabled={uploading}
+            >
+              {INSTALLER_PLATFORMS.map(key => (
+                <option key={key} value={key}>
+                  {INSTALLER_PLATFORM_LABEL[key]}
+                </option>
+              ))}
+            </select>
+          )}
           <input
+            id='installer-version'
             className='input'
             aria-label='버전'
             value={version}

@@ -121,7 +121,7 @@ export type CommissionDetail = {
 
 export type InstallerPlatform = 'windows' | 'macos' | 'linux';
 
-export const INSTALLER_PLATFORMS: InstallerPlatform[] = ['windows', 'macos', 'linux'];
+export const INSTALLER_PLATFORMS: InstallerPlatform[] = ['windows'];
 
 export const INSTALLER_PLATFORM_LABEL: Record<InstallerPlatform, string> = {
   windows: 'Windows',
