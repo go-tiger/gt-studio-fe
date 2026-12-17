@@ -42,6 +42,7 @@
 }
 .login-state p {
   color: var(--on-dk2);
+  text-wrap: balance;
 }
 .login-card .checks {
   margin-top: 0;
