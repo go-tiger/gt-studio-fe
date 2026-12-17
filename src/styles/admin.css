@@ -230,6 +230,9 @@
   padding: 8px 0;
   font-size: 14px;
 }
+.admin-table.admin-items li {
+  grid-template-columns: 56px minmax(0, 2fr) minmax(0, 1fr) auto;
+}
 .admin-sub {
   margin: 20px 0 8px;
   font-size: 16px;
@@ -254,7 +257,8 @@
 }
 @media (max-width: 720px) {
   .admin-row,
-  .admin-table li {
+  .admin-table li,
+  .admin-table.admin-items li {
     grid-template-columns: minmax(0, 1fr);
   }
 }

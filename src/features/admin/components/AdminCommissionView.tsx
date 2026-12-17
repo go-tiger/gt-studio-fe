@@ -296,7 +296,7 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
       {items.length === 0 ? (
         <p className='muted'>없음</p>
       ) : (
-        <ul className='admin-table'>
+        <ul className='admin-table admin-items'>
           {items.map(item => (
             <li key={item.id}>
               <span className='muted'>{KIND_LABEL[item.kind]}</span>
