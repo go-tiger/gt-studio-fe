@@ -54,17 +54,34 @@ function Head() {
   );
 }
 
-function Badges({ item }: { item: AdminCommissionItem }) {
+function getBadges(item: AdminCommissionItem): { action: string[]; info: string[] } {
+  const action: string[] = [];
+  const info: string[] = [];
   const isLauncher = item.launcherName !== '';
+  if (isLauncher && !item.setupSubmittedAt) info.push('설정 미제출');
+  if (item.hasUnsubmittedChanges) info.push('미제출 변경');
+  if (item.openChangeRequest) action.push('수정 요청 대기');
+  if (item.loaderState && item.loaderState !== 'ready') action.push('로더 필요');
+  if ((item.status === 'review' || item.status === 'completed') && item.installerCount === 0) {
+    action.push('설치 파일 없음');
+  }
+  return { action, info };
+}
+
+function Badges({ action, info }: { action: string[]; info: string[] }) {
+  if (action.length === 0 && info.length === 0) return null;
   return (
-    <span className='pills'>
-      {isLauncher && !item.setupSubmittedAt && <span className='pill kind'>설정 미제출</span>}
-      {item.hasUnsubmittedChanges && <span className='pill wait'>미제출 변경</span>}
-      {item.openChangeRequest && <span className='pill wait'>수정 요청 대기</span>}
-      {item.loaderState && item.loaderState !== 'ready' && <span className='pill pay'>로더 필요</span>}
-      {(item.status === 'review' || item.status === 'completed') && item.installerCount === 0 && (
-        <span className='pill pay'>설치 파일 없음</span>
-      )}
+    <span className='admin-badges'>
+      {action.map(label => (
+        <span key={label} className='pill pay attn'>
+          {label}
+        </span>
+      ))}
+      {info.map(label => (
+        <span key={label} className='muted admin-info'>
+          {label}
+        </span>
+      ))}
     </span>
   );
 }
@@ -178,25 +195,35 @@ function CommissionList() {
         {data && data.items.length === 0 && <p className='muted'>의뢰가 없습니다.</p>}
         {data && data.items.length > 0 && (
           <ul className='admin-list'>
-            {data.items.map(item => (
-              <li key={item.id}>
-                <Link className='admin-row' href={`/admin/commissions/view?id=${item.id}`}>
-                  <span className='muted'>#{item.id.padStart(3, '0')}</span>
-                  <strong>{item.launcherName || '이름 없는 의뢰'}</strong>
-                  <span className='admin-person'>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className='avatar-sm' src={item.requesterAvatarUrl} alt='' width={24} height={24} />
-                    {item.requesterName}
-                  </span>
-                  <StatusPill status={item.status} />
-                  <span>{item.price === null ? '미정' : `${won.format(item.price)}원`}</span>
-                  <time className='muted' dateTime={item.createdAt}>
-                    {formatDate(item.createdAt)}
-                  </time>
-                  <Badges item={item} />
-                </Link>
-              </li>
-            ))}
+            {data.items.map(item => {
+              const badges = getBadges(item);
+              return (
+                <li key={item.id}>
+                  <Link
+                    className={`admin-row${badges.action.length > 0 ? ' attn' : ''}`}
+                    href={`/admin/commissions/view?id=${item.id}`}
+                  >
+                    <span className='admin-row-main'>
+                      <span className='admin-row-title'>
+                        <span className='muted'>#{item.id.padStart(3, '0')}</span>
+                        <strong>{item.launcherName || '이름 없는 의뢰'}</strong>
+                        <StatusPill status={item.status} />
+                      </span>
+                      <Badges {...badges} />
+                    </span>
+                    <span className='admin-person'>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className='avatar-sm' src={item.requesterAvatarUrl} alt='' width={24} height={24} />
+                      {item.requesterName}
+                    </span>
+                    <span className='admin-price'>{item.price === null ? '미정' : `${won.format(item.price)}원`}</span>
+                    <time className='muted admin-date' dateTime={item.createdAt}>
+                      {formatDate(item.createdAt)}
+                    </time>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
         {data && pages > 1 && (
