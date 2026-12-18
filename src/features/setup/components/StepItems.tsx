@@ -228,7 +228,6 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
         )}
         <div>
           <h3>{hit.name}</h3>
-          <p>{hit.description}</p>
           {error && (
             <span className='err' role='alert'>
               {error}
