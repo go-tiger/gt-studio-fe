@@ -304,7 +304,7 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
               <strong>{item.name}</strong>
               <span className='muted'>{item.versionNumber}</span>
               <span className='pills'>
-                <span className='pill kind'>{REQUIREMENT_LABEL[item.requirement]}</span>
+                {item.kind === 'mod' && <span className='pill kind'>{REQUIREMENT_LABEL[item.requirement]}</span>}
                 {!item.compatible && <span className='pill pay'>호환 안 됨</span>}
               </span>
             </li>

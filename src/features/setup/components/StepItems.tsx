@@ -403,18 +403,20 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
                     {!item.compatible && <span className='pill pay'>호환 안 됨</span>}
                   </div>
                   <div className='pick-ctl'>
-                    <select
-                      className='select sm'
-                      aria-label={`${item.name} 필수 여부`}
-                      value={item.requirement}
-                      onChange={event => onRequirement(item, event.target.value as ItemRequirement)}
-                    >
-                      {REQUIREMENTS.map(option => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                    {item.kind === 'mod' && (
+                      <select
+                        className='select sm'
+                        aria-label={`${item.name} 필수 여부`}
+                        value={item.requirement}
+                        onChange={event => onRequirement(item, event.target.value as ItemRequirement)}
+                      >
+                        {REQUIREMENTS.map(option => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <button
                       type='button'
                       className='btn btn-ghost sm'

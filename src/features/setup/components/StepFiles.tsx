@@ -372,7 +372,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
           <span className='pill kind'>Modrinth</span>
           <span className='meta'>
             {item.versionNumber}
-            {item.requirement !== 'required' && requirement ? `, ${requirement.label}` : ''}
+            {item.kind === 'mod' && item.requirement !== 'required' && requirement ? `, ${requirement.label}` : ''}
           </span>
           <Link className='btn btn-ghost sm' href={`/commissions/setup?id=${id}&step=2`} scroll={false}>
             2단계에서 변경
