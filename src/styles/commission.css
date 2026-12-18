@@ -299,3 +299,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.form-progress {
+  align-self: center;
+  font-size: 14px;
+}

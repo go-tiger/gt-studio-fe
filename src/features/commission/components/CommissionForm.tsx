@@ -20,7 +20,7 @@ import {
   modLoaderLabel,
 } from '@/shared/lib/minecraft';
 import { DISCORD_INVITE_URL } from '@/shared/lib/site';
-import { FOLDER_NAME_MESSAGE, isValidFolderName } from '@/features/commission/lib/folder-name';
+import { FOLDER_NAME_MESSAGE, isValidFolderName, suggestFolderName } from '@/features/commission/lib/folder-name';
 
 type Draft = {
   minecraftVersion: string;
@@ -224,6 +224,7 @@ export default function CommissionForm() {
   );
   const loaderRequest = useRef('');
   const initialDraft = useRef(draft);
+  const [folderAuto, setFolderAuto] = useState(() => !draft.folderName);
 
   useEffect(() => {
     let alive = true;
@@ -279,6 +280,28 @@ export default function CommissionForm() {
         return next;
       });
     }
+  }
+
+  function changeLauncherName(value: string) {
+    if (folderAuto) setDraft(prev => ({ ...prev, launcherName: value, folderName: suggestFolderName(value) }));
+    else update('launcherName', value);
+    if (folderAuto) clearFieldError('folderName');
+    clearFieldError('launcherName', value);
+  }
+
+  function changeFolderName(value: string) {
+    setFolderAuto(!value.trim());
+    update('folderName', value);
+  }
+
+  function clearFieldError(key: FieldKey, value = 'x') {
+    if (!value.trim()) return;
+    setErrors(prev => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }
 
   function changeEnvironment(key: 'minecraftVersion' | 'modLoader', value: string) {
@@ -586,14 +609,7 @@ export default function CommissionForm() {
     <>
       <PageHead title='커스텀 런처 의뢰 접수' />
       <form onSubmit={handleSubmit} noValidate>
-        <Layout
-          aside={
-            <>
-              <JoinPanel me={me} joined />
-              <NextStepsPanel />
-            </>
-          }
-        >
+        <Layout aside={<NextStepsPanel />}>
           {formError && (
             <p
               key={formErrorTick}
@@ -735,7 +751,7 @@ export default function CommissionForm() {
                   aria-required='true'
                   aria-invalid={Boolean(errors.launcherName)}
                   aria-describedby={describedBy('n-name-hint', errors.launcherName && 'n-name-err')}
-                  onChange={event => update('launcherName', event.target.value)}
+                  onChange={event => changeLauncherName(event.target.value)}
                 />
                 <span className='hint' id='n-name-hint'>
                   런처 화면과 설치 파일 이름에 쓰입니다.
@@ -757,10 +773,12 @@ export default function CommissionForm() {
                   aria-required='true'
                   aria-invalid={Boolean(errors.folderName)}
                   aria-describedby={describedBy('n-folder-hint', errors.folderName && 'n-folder-err')}
-                  onChange={event => update('folderName', event.target.value)}
+                  onChange={event => changeFolderName(event.target.value)}
                 />
                 <span className='hint' id='n-folder-hint'>
-                  런처가 게임 파일을 설치할 폴더 이름입니다.
+                  {folderAuto && draft.folderName
+                    ? '런처 이름에 맞춰 채웠어요. 원하면 바꿔도 됩니다.'
+                    : '런처가 게임 파일을 설치할 폴더 이름입니다.'}
                 </span>
                 <FieldError id='n-folder' message={errors.folderName} />
               </div>
@@ -867,6 +885,9 @@ export default function CommissionForm() {
             <button className='btn btn-main' type='submit' disabled={submitting}>
               {submitting ? '접수 중' : '의뢰 접수하기'}
             </button>
+            <span className='muted form-progress'>
+              필수 {REQUIRED_FIELDS.filter(field => draft[field.key].trim()).length}/{REQUIRED_FIELDS.length}
+            </span>
             <Link className='btn btn-ghost' href='/'>
               취소
             </Link>

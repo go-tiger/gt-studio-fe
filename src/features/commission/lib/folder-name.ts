@@ -16,3 +16,13 @@ export function isValidFolderName(value: string): boolean {
     !RESERVED.test(name)
   );
 }
+
+export function suggestFolderName(launcherName: string): string {
+  const base = launcherName
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}\p{N}_-]/gu, '')
+    .slice(0, 40);
+  return base ? `.${base}` : '';
+}
