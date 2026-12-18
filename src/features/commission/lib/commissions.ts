@@ -57,6 +57,8 @@ export type CommissionListItem = {
   updatedAt: string;
   ticketUrl: string | null;
   setupSubmitted: boolean;
+  setupUnlocked: boolean;
+  installersAvailable: boolean;
 };
 
 export type CoRequesterRequest = {

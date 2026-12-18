@@ -15,6 +15,22 @@ const NEXT_ACTION: Record<CommissionStatus, string> = {
   completed: '완성되었습니다.',
 };
 
+function nextStep(item: CommissionListItem): { text: string; todo: boolean } {
+  if (item.setupUnlocked && item.status !== 'accepted') {
+    return { text: '승인된 수정 사항을 반영해 주세요.', todo: true };
+  }
+  if (item.status === 'accepted') {
+    return item.setupSubmitted
+      ? { text: '제출한 설정을 관리자가 확인하고 있습니다.', todo: false }
+      : { text: NEXT_ACTION.accepted, todo: true };
+  }
+  if (item.status === 'review' || item.status === 'completed') {
+    if (item.installersAvailable) return { text: '설치 파일을 받을 수 있어요.', todo: true };
+    if (item.status === 'review') return { text: '설치 파일을 준비하고 있습니다.', todo: false };
+  }
+  return { text: NEXT_ACTION[item.status], todo: item.status === 'payment_pending' };
+}
+
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 365 * 24 * 3600],
   ['month', 30 * 24 * 3600],
@@ -120,23 +136,26 @@ function CommissionList() {
     <>
       <Head showNew />
       <div className='req-grid'>
-        {list.items.map(item => (
-          <Link key={item.id} className='req-card' href={`/commissions/view?id=${item.id}`}>
-            <span className='k'>{item.type.toUpperCase()}</span>
-            <h3>{item.title || '이름 없는 의뢰'}</h3>
-            <div className='pills'>
-              <StatusPill status={item.status} />
-              {item.role === 'co' && <span className='pill kind'>부 의뢰자</span>}
-            </div>
-            <p className='next'>
-              {item.status === 'accepted' && item.setupSubmitted
-                ? '제출한 설정을 관리자가 확인하고 있습니다.'
-                : NEXT_ACTION[item.status]}
-            </p>
-            <MiniProgress status={item.status} />
-            <span className='meta'>마지막 업데이트 {relativeTime(item.updatedAt)}</span>
-          </Link>
-        ))}
+        {list.items.map(item => {
+          const step = nextStep(item);
+          return (
+            <Link
+              key={item.id}
+              className={`req-card${step.todo ? ' todo' : ''}`}
+              href={`/commissions/view?id=${item.id}`}
+            >
+              <span className='k'>{item.type.toUpperCase()}</span>
+              <h3>{item.title || '이름 없는 의뢰'}</h3>
+              <div className='pills'>
+                <StatusPill status={item.status} />
+                {item.role === 'co' && <span className='pill kind'>부 의뢰자</span>}
+              </div>
+              <p className='next'>{step.text}</p>
+              <MiniProgress status={item.status} />
+              <span className='meta'>마지막 업데이트 {relativeTime(item.updatedAt)}</span>
+            </Link>
+          );
+        })}
       </div>
     </>
   );
