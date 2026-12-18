@@ -787,3 +787,7 @@ fieldset.plain {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.phrase {
+  display: inline-block;
+}

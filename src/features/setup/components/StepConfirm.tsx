@@ -126,9 +126,17 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, resubm
               )}
             </ul>
             <p className='muted'>
-              {setup.unlockedByRequest
-                ? '제출하면 설정이 다시 잠기고 런처에 바로 반영됩니다.'
-                : '제출하면 관리자가 확인하고, 작업이 시작될 때 설정이 잠깁니다.'}
+              {setup.unlockedByRequest ? (
+                <>
+                  <span className='phrase'>제출하면 설정이 다시 잠기고</span>{' '}
+                  <span className='phrase'>런처에 바로 반영됩니다.</span>
+                </>
+              ) : (
+                <>
+                  <span className='phrase'>제출하면 관리자가 확인하고,</span>{' '}
+                  <span className='phrase'>작업이 시작될 때 설정이 잠깁니다.</span>
+                </>
+              )}
             </p>
             {!setup.unlockedByRequest && <p className='muted'>제출하면 런처에 반영됩니다.</p>}
             {submitError && (
