@@ -155,6 +155,7 @@ export type AdminCommissionDetail = Omit<CommissionDetail, 'requester'> & {
   allowedStatuses: CommissionStatus[];
   warnings: string[];
   attention: CommissionAttention[];
+  neighbors: { prev: string | null; next: string | null };
 };
 
 export type AdminCommissionQuery = {

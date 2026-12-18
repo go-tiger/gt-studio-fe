@@ -374,22 +374,40 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
 }
 
 function AttentionStrip({ detail }: { detail: AdminCommissionDetail }) {
-  if (detail.attention.length === 0) return null;
+  const { prev, next } = detail.neighbors;
+  if (detail.attention.length === 0 && !prev && !next) return null;
   const href = {
     change_request: '/admin/requests',
     loader: `/admin/loaders/view?id=${detail.id}`,
     installer: '#installers',
   } as const;
+  const hasTasks = detail.attention.length > 0;
   return (
-    <section className='attention-strip' aria-label='처리할 일'>
-      <strong>처리할 일</strong>
-      <ul>
-        {detail.attention.map(reason => (
-          <li key={reason}>
-            <a href={href[reason]}>{COMMISSION_ATTENTION_TASKS[reason]}</a>
-          </li>
-        ))}
-      </ul>
+    <section className={`attention-strip${hasTasks ? '' : ' plain'}`} aria-label='처리할 일'>
+      {hasTasks && (
+        <>
+          <strong>처리할 일 {detail.attention.length}건</strong>
+          <ul>
+            {detail.attention.map(reason => (
+              <li key={reason}>
+                <a href={href[reason]}>{COMMISSION_ATTENTION_TASKS[reason]}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <nav className='neighbor-nav' aria-label='이웃 의뢰'>
+        {prev ? (
+          <Link href={`/admin/commissions/view?id=${prev}`}>이전 의뢰</Link>
+        ) : (
+          <span className='muted'>이전 의뢰</span>
+        )}
+        {next ? (
+          <Link href={`/admin/commissions/view?id=${next}`}>다음 의뢰</Link>
+        ) : (
+          <span className='muted'>다음 의뢰</span>
+        )}
+      </nav>
     </section>
   );
 }

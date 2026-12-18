@@ -458,3 +458,21 @@
 #installers {
   scroll-margin-top: 16px;
 }
+
+.attention-strip.plain {
+  border: 0;
+  padding: 0;
+  background: none;
+  justify-content: flex-end;
+}
+.neighbor-nav {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 14px;
+}
+.neighbor-nav a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
