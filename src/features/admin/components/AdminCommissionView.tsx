@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import {
   type AdminCommissionDetail,
   adminFileDownloadUrl,
+  COMMISSION_ATTENTION_TASKS,
   changeCommissionStatus,
   confirmPayment,
   getAdminCommission,
@@ -372,6 +373,27 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
   );
 }
 
+function AttentionStrip({ detail }: { detail: AdminCommissionDetail }) {
+  if (detail.attention.length === 0) return null;
+  const href = {
+    change_request: '/admin/requests',
+    loader: `/admin/loaders/view?id=${detail.id}`,
+    installer: '#installers',
+  } as const;
+  return (
+    <section className='attention-strip' aria-label='처리할 일'>
+      <strong>처리할 일</strong>
+      <ul>
+        {detail.attention.map(reason => (
+          <li key={reason}>
+            <a href={href[reason]}>{COMMISSION_ATTENTION_TASKS[reason]}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Detail({
   detail,
   onUpdated,
@@ -385,6 +407,7 @@ function Detail({
   return (
     <>
       <Head detail={detail} />
+      <AttentionStrip detail={detail} />
       <div className='detail admin-detail'>
         <div className='col'>
           {detail.setup ? (

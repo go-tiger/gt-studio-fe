@@ -104,6 +104,12 @@ export const COMMISSION_ATTENTION_LABELS: Record<CommissionAttention, string> = 
   installer: '설치 파일 없음',
 };
 
+export const COMMISSION_ATTENTION_TASKS: Record<CommissionAttention, string> = {
+  change_request: '수정 요청을 처리해 주세요',
+  loader: '로더 모듈을 등록해 주세요',
+  installer: '설치 파일을 올려 주세요',
+};
+
 export type AdminCommissionItem = {
   id: string;
   status: CommissionStatus;
@@ -148,6 +154,7 @@ export type AdminCommissionDetail = Omit<CommissionDetail, 'requester'> & {
   installers: Installer[];
   allowedStatuses: CommissionStatus[];
   warnings: string[];
+  attention: CommissionAttention[];
 };
 
 export type AdminCommissionQuery = {

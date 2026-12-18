@@ -430,3 +430,31 @@
 .retry-row .err {
   margin: 0;
 }
+
+.attention-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 2px solid var(--fg);
+  border-left: 6px solid #c98a00;
+  background: var(--paper);
+}
+.attention-strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.attention-strip a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#installers {
+  scroll-margin-top: 16px;
+}

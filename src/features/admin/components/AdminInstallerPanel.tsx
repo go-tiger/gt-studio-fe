@@ -99,7 +99,7 @@ export default function AdminInstallerPanel({
   }
 
   return (
-    <section className='panel'>
+    <section className='panel' id='installers'>
       <h2>설치 파일</h2>
       {!ready && <p className='muted'>의뢰자는 검토 중 단계부터 받을 수 있습니다.</p>}
       <ul className='installer-list'>
