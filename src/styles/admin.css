@@ -181,6 +181,35 @@
   gap: 12px;
   margin-bottom: 16px;
 }
+.attn-chip {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  font: 700 15px var(--sans);
+  background: var(--paper);
+  color: var(--fg);
+  border: 2px solid #c98a00;
+  cursor: pointer;
+}
+.attn-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #c98a00;
+}
+.attn-chip span {
+  font: 13px var(--pixel);
+  opacity: 0.75;
+}
+.attn-chip[aria-pressed='true'] {
+  background: #c98a00;
+  color: #fff;
+}
+.attn-chip[aria-pressed='true']::before {
+  background: #fff;
+}
 .admin-status-tabs {
   flex-wrap: wrap;
 }

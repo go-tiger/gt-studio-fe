@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { type AdminCommissionItem, type AdminCommissionList, listAdminCommissions } from '@/features/admin/lib/admin';
+import {
+  type AdminCommissionItem,
+  type AdminCommissionList,
+  COMMISSION_ATTENTION_LABELS,
+  listAdminCommissions,
+} from '@/features/admin/lib/admin';
 import {
   COMMISSION_STATUS_INFO,
   COMMISSION_STATUSES,
@@ -55,16 +60,11 @@ function Head() {
 }
 
 function getBadges(item: AdminCommissionItem): { action: string[]; info: string[] } {
-  const action: string[] = [];
+  const action = item.attention.map(reason => COMMISSION_ATTENTION_LABELS[reason]);
   const info: string[] = [];
   const isLauncher = item.launcherName !== '';
   if (isLauncher && !item.setupSubmittedAt) info.push('설정 미제출');
   if (item.hasUnsubmittedChanges) info.push('미제출 변경');
-  if (item.openChangeRequest) action.push('수정 요청 대기');
-  if (item.loaderState && item.loaderState !== 'ready') action.push('로더 필요');
-  if ((item.status === 'review' || item.status === 'completed') && item.installerCount === 0) {
-    action.push('설치 파일 없음');
-  }
   return { action, info };
 }
 
@@ -91,15 +91,17 @@ function CommissionList() {
   const params = useSearchParams();
   const status = parseStatus(params.get('status'));
   const q = (params.get('q') ?? '').slice(0, QUERY_MAX);
+  const attention = params.get('attention') === '1';
   const page = parsePage(params.get('page'));
   const [text, setText] = useState(q);
   const [list, setList] = useState<ListState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
-  function go(next: { status?: CommissionStatus; q?: string; page?: number }) {
+  function go(next: { status?: CommissionStatus; q?: string; attention?: boolean; page?: number }) {
     const search = new URLSearchParams();
     if (next.status) search.set('status', next.status);
     if (next.q) search.set('q', next.q);
+    if (next.attention) search.set('attention', '1');
     if (next.page && next.page > 1) search.set('page', String(next.page));
     const query = search.toString();
     router.replace(`/admin/commissions${query ? `?${query}` : ''}`, { scroll: false });
@@ -108,13 +110,13 @@ function CommissionList() {
   useEffect(() => {
     const trimmed = text.trim();
     if (trimmed === q) return;
-    const timer = setTimeout(() => go({ status, q: trimmed }), 300);
+    const timer = setTimeout(() => go({ status, q: trimmed, attention }), 300);
     return () => clearTimeout(timer);
   });
 
   useEffect(() => {
     let alive = true;
-    listAdminCommissions({ status, q: q || undefined, page }).then(result => {
+    listAdminCommissions({ status, q: q || undefined, attention, page }).then(result => {
       if (!alive) return;
       if (result.ok) setList({ status: 'ready', list: result.data });
       else setList({ status: result.code === 'FORBIDDEN' ? 'forbidden' : 'error' });
@@ -122,7 +124,7 @@ function CommissionList() {
     return () => {
       alive = false;
     };
-  }, [status, q, page, attempt]);
+  }, [status, q, attention, page, attempt]);
 
   if (list.status === 'forbidden') return <AdminOnly />;
 
@@ -134,6 +136,15 @@ function CommissionList() {
   return (
     <>
       <div className='admin-filter'>
+        <button
+          type='button'
+          className='attn-chip'
+          aria-pressed={attention}
+          onClick={() => go({ status, q, attention: !attention })}
+        >
+          처리 필요
+          {data && <span>{data.attentionCount}</span>}
+        </button>
         <div className='tabs admin-status-tabs' role='tablist' aria-label='의뢰 상태'>
           <button
             type='button'
@@ -141,7 +152,7 @@ function CommissionList() {
             role='tab'
             aria-selected={!status}
             aria-controls='commission-list'
-            onClick={() => go({ q })}
+            onClick={() => go({ q, attention })}
           >
             전체
             {all !== null && <span>{all}</span>}
@@ -154,7 +165,7 @@ function CommissionList() {
               role='tab'
               aria-selected={status === s}
               aria-controls='commission-list'
-              onClick={() => go({ status: s, q })}
+              onClick={() => go({ status: s, q, attention })}
             >
               {COMMISSION_STATUS_INFO[s].label}
               {counts && <span>{counts[s]}</span>}
@@ -192,7 +203,9 @@ function CommissionList() {
             </div>
           </>
         )}
-        {data && data.items.length === 0 && <p className='muted'>의뢰가 없습니다.</p>}
+        {data && data.items.length === 0 && (
+          <p className='muted'>{attention ? '처리할 의뢰가 없습니다.' : '의뢰가 없습니다.'}</p>
+        )}
         {data && data.items.length > 0 && (
           <ul className='admin-list'>
             {data.items.map(item => {
@@ -232,7 +245,7 @@ function CommissionList() {
               className='btn btn-ghost sm'
               type='button'
               disabled={page <= 1}
-              onClick={() => go({ status, q, page: page - 1 })}
+              onClick={() => go({ status, q, attention, page: page - 1 })}
             >
               이전
             </button>
@@ -243,7 +256,7 @@ function CommissionList() {
               className='btn btn-ghost sm'
               type='button'
               disabled={page >= pages}
-              onClick={() => go({ status, q, page: page + 1 })}
+              onClick={() => go({ status, q, attention, page: page + 1 })}
             >
               다음
             </button>

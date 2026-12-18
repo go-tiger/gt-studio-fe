@@ -96,6 +96,14 @@ export function rejectChangeRequest(id: string, reason: string): Promise<ApiResu
   return sendJson<AdminChangeRequest>('POST', `/admin/requests/${encodeURIComponent(id)}/reject`, { reason });
 }
 
+export type CommissionAttention = 'change_request' | 'loader' | 'installer';
+
+export const COMMISSION_ATTENTION_LABELS: Record<CommissionAttention, string> = {
+  change_request: '수정 요청 대기',
+  loader: '로더 필요',
+  installer: '설치 파일 없음',
+};
+
 export type AdminCommissionItem = {
   id: string;
   status: CommissionStatus;
@@ -111,6 +119,7 @@ export type AdminCommissionItem = {
   openChangeRequest: boolean;
   loaderState: LoaderModuleState | null;
   installerCount: number;
+  attention: CommissionAttention[];
 };
 
 export type AdminCommissionList = {
@@ -119,6 +128,7 @@ export type AdminCommissionList = {
   page: number;
   pageSize: number;
   counts: Record<CommissionStatus, number>;
+  attentionCount: number;
 };
 
 export type AdminPerson = { id: string; name: string; discordId: string; avatarUrl: string };
@@ -140,7 +150,12 @@ export type AdminCommissionDetail = Omit<CommissionDetail, 'requester'> & {
   warnings: string[];
 };
 
-export type AdminCommissionQuery = { status?: CommissionStatus; q?: string; page?: number };
+export type AdminCommissionQuery = {
+  status?: CommissionStatus;
+  q?: string;
+  attention?: boolean;
+  page?: number;
+};
 
 function commissionPath(id: string, rest = ''): string {
   return `/admin/commissions/${encodeURIComponent(id)}${rest}`;
@@ -150,6 +165,7 @@ export function listAdminCommissions(query: AdminCommissionQuery): Promise<ApiRe
   const params = new URLSearchParams();
   if (query.status) params.set('status', query.status);
   if (query.q) params.set('q', query.q);
+  if (query.attention) params.set('attention', 'true');
   if (query.page && query.page > 1) params.set('page', String(query.page));
   const search = params.toString();
   return request<AdminCommissionList>(`/admin/commissions${search ? `?${search}` : ''}`);
