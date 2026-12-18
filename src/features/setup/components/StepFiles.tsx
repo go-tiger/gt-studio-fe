@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { type DragEvent, type FormEvent, type ReactNode, useRef, useState } from 'react';
 import type { CommissionErrorCode, PillClass } from '@/features/commission/lib/commissions';
 import {
@@ -374,9 +373,6 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             {item.versionNumber}
             {item.kind === 'mod' && item.requirement !== 'required' && requirement ? `, ${requirement.label}` : ''}
           </span>
-          <Link className='btn btn-ghost sm' href={`/commissions/setup?id=${id}&step=2`} scroll={false}>
-            2단계에서 변경
-          </Link>
         </div>
       </li>
     );
