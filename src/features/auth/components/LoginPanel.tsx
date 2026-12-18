@@ -72,30 +72,45 @@ export default function LoginPanel() {
           </p>
         )}
         <div className='login-actions'>
-          {me.guildMember === true && (
-            <Link className='btn btn-main' href='/commissions/new'>
-              의뢰 접수하기
-            </Link>
+          {me.guildMember === true ? (
+            <>
+              <Link className='btn btn-main' href='/commissions/new'>
+                의뢰 접수하기
+              </Link>
+              <Link className='btn btn-line' href='/commissions'>
+                내 의뢰 보기
+              </Link>
+            </>
+          ) : (
+            <>
+              <a className='btn btn-discord' href={DISCORD_INVITE_URL}>
+                {me.guildMember === false ? 'GT Studio 서버 참여하기' : 'Discord 서버로 가기'}
+              </a>
+              <button className='btn btn-line' type='button' onClick={handleRecheck} disabled={checking}>
+                {checking ? '확인 중' : me.guildMember === false ? '참여했어요, 다시 확인' : '다시 확인'}
+              </button>
+            </>
           )}
-          <a className='btn btn-discord' href={DISCORD_INVITE_URL}>
-            {me.guildMember === false ? 'GT Studio 서버 참여하기' : 'Discord 서버로 가기'}
-          </a>
-          {me.guildMember !== true && (
-            <button className='btn btn-line' type='button' onClick={handleRecheck} disabled={checking}>
-              {checking ? '확인 중' : me.guildMember === false ? '참여했어요, 다시 확인' : '다시 확인'}
-            </button>
-          )}
-          <a className='btn btn-line' href={LOGIN_SWITCH_URL} target='_blank' rel='noopener noreferrer'>
-            다른 계정으로 로그인
-          </a>
-          <button className='btn btn-line' type='button' onClick={handleLogout} disabled={loggingOut}>
-            로그아웃
-          </button>
         </div>
-        <p className='login-help-note'>
-          <span className='sentence'>다른 계정으로 로그인하면 새 탭에서 Discord 계정을 바꿀 수 있어요.</span>{' '}
-          <span className='sentence'>계정을 바꾼 뒤 이 탭으로 돌아와 로그아웃하고 다시 로그인해 주세요.</span>
-        </p>
+        <div className='login-help'>
+          {me.guildMember === true && (
+            <span className='login-help-row'>
+              <a href={DISCORD_INVITE_URL}>Discord 서버로 가기</a>
+            </span>
+          )}
+          <span className='login-help-row'>
+            <a href={LOGIN_SWITCH_URL} target='_blank' rel='noopener noreferrer'>
+              다른 계정으로 로그인
+            </a>
+            <button className='login-link' type='button' onClick={handleLogout} disabled={loggingOut}>
+              로그아웃
+            </button>
+          </span>
+          <p className='login-help-note'>
+            <span className='sentence'>다른 계정으로 로그인하면 새 탭에서 Discord 계정을 바꿀 수 있어요.</span>{' '}
+            <span className='sentence'>계정을 바꾼 뒤 이 탭으로 돌아와 로그아웃하고 다시 로그인해 주세요.</span>
+          </p>
+        </div>
       </div>
     );
   }

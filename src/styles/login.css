@@ -89,3 +89,26 @@
 .login-help a {
   color: var(--accent-hi);
 }
+
+.login-help-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.login-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-hi);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.login-link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.login-help .login-help-note {
+  margin: 0;
+}
