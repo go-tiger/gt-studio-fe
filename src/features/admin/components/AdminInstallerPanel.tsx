@@ -23,10 +23,12 @@ export default function AdminInstallerPanel({
   id,
   status,
   installers: initial,
+  onChanged,
 }: {
   id: string;
   status: CommissionStatus;
   installers: Installer[];
+  onChanged: () => void;
 }) {
   const [installers, setInstallers] = useState(initial);
   const [platform, setPlatform] = useState<InstallerPlatform>('windows');
@@ -75,6 +77,7 @@ export default function AdminInstallerPanel({
       setFileKey(key => key + 1);
       setVersion('');
       setNotice(`${INSTALLER_PLATFORM_LABEL[platform]} 설치 파일을 올렸습니다.`);
+      onChanged();
       return;
     }
     if (result.code === 'FILE_TOO_LARGE') setError('파일이 너무 큽니다.');
@@ -93,6 +96,7 @@ export default function AdminInstallerPanel({
     if (result.ok || result.code === 'NOT_FOUND') {
       setInstallers(prev => prev.filter(installer => installer.platform !== target));
       setNotice(`${INSTALLER_PLATFORM_LABEL[target]} 설치 파일을 지웠습니다.`);
+      onChanged();
       return;
     }
     setError('지우지 못했어요. 잠시 뒤 다시 시도해 주세요.');

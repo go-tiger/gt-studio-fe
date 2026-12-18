@@ -422,6 +422,11 @@ function Detail({
   const loader = detail.launcher?.modLoader;
   const openRequest = detail.changeRequests.some(r => r.status === 'pending');
 
+  async function refresh() {
+    const result = await getAdminCommission(detail.id);
+    if (result.ok) onUpdated(result.data);
+  }
+
   return (
     <>
       <Head detail={detail} />
@@ -487,7 +492,14 @@ function Detail({
               hasUnsubmittedChanges={detail.distribution.hasUnsubmittedChanges}
             />
           )}
-          {detail.setup && <AdminInstallerPanel id={detail.id} status={detail.status} installers={detail.installers} />}
+          {detail.setup && (
+            <AdminInstallerPanel
+              id={detail.id}
+              status={detail.status}
+              installers={detail.installers}
+              onChanged={refresh}
+            />
+          )}
           {(loader === 'forge' || loader === 'neoforge') && (
             <section className='panel'>
               <h2>로더 모듈</h2>
