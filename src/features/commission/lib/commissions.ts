@@ -163,15 +163,25 @@ export const CHANGE_REQUEST_STATUS_INFO: Record<ChangeRequestStatus, { label: st
   canceled: { label: '취소됨', pill: 'kind' },
 };
 
+export type DistroBuildState = 'none' | 'pending' | 'generating' | 'succeeded' | 'failed';
+
+export type DistroBuild = {
+  state: DistroBuildState;
+  error: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  commit: string | null;
+  hosting: 'github' | 'garage' | null;
+  distributionUrl: string | null;
+};
+
 export type SetupSummary = {
   items: { mod: number; shader: number; resourcepack: number };
   files: number;
   submittedAt: string | null;
   decorFilled: boolean;
-  distributionUrl: string | null;
-  distributionReady: boolean;
-  publishedAt: string | null;
   hasUnsubmittedChanges: boolean;
+  distroBuild: DistroBuild;
 };
 
 export type CommissionErrorCode =

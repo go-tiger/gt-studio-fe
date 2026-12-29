@@ -28,7 +28,7 @@ import { formatDateTime } from '@/shared/lib/format';
 import AdminNav from './AdminNav';
 import { TicketButton } from '@/features/commission/components/TicketButton';
 import { StatusPill } from '@/features/commission/components/CommissionStatus';
-import DistributionPanel from '@/features/commission/components/DistributionPanel';
+import AdminDistroPanel, { DISTRO_NAME_HINT, DISTRO_NAME_PATTERN } from './AdminDistroPanel';
 import { LINK_TAG } from '@/features/setup/lib/link-status';
 
 const PRICE_MAX = 2_147_483_647;
@@ -92,6 +92,7 @@ function ManagePanel({
   const [nextStatus, setNextStatus] = useState<CommissionStatus>(detail.allowedStatuses[0] ?? detail.status);
   const [price, setPrice] = useState(detail.price === null ? '' : String(detail.price));
   const [pending, setPending] = useState<Pending>(null);
+  const [distroName, setDistroName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -123,6 +124,7 @@ function ManagePanel({
     void run(() => setCommissionPrice(detail.id, value), '금액을 저장했습니다.');
   }
 
+  const needsDistroName = Boolean(detail.setup) && !detail.distroRepo;
   const current = COMMISSION_STATUS_INFO[detail.status].label;
   const selected = detail.allowedStatuses.includes(nextStatus) ? nextStatus : detail.allowedStatuses[0];
 
@@ -211,12 +213,39 @@ function ManagePanel({
               바꿀까요? 의뢰자에게 알림이 갑니다.
             </p>
             {pending.status === 'completed' && <p className='confirm-text'>티켓 채널이 보관됩니다.</p>}
+            {needsDistroName && pending.status === 'accepted' && (
+              <div className='field'>
+                <label className='lbl' htmlFor='accept-distro-name'>
+                  영문 이름 (배포 저장소 이름)
+                </label>
+                <input
+                  id='accept-distro-name'
+                  className='input'
+                  value={distroName}
+                  onChange={event => setDistroName(event.target.value)}
+                  placeholder='예: carrotGame'
+                  maxLength={39}
+                  disabled={busy}
+                />
+                <p className='muted'>{DISTRO_NAME_HINT} 저장소를 만든 뒤에는 바꿀 수 없습니다.</p>
+              </div>
+            )}
             <div className='actions-row'>
               <button
                 className='btn btn-main sm'
                 type='button'
-                disabled={busy}
-                onClick={() => run(() => changeCommissionStatus(detail.id, pending.status), '상태를 바꿨습니다.')}
+                disabled={busy || (needsDistroName && pending.status === 'accepted' && !DISTRO_NAME_PATTERN.test(distroName.trim()))}
+                onClick={() =>
+                  run(
+                    () =>
+                      changeCommissionStatus(
+                        detail.id,
+                        pending.status,
+                        needsDistroName && pending.status === 'accepted' ? distroName.trim() : undefined
+                      ),
+                    '상태를 바꿨습니다.'
+                  )
+                }
               >
                 {busy ? '처리 중' : '확인'}
               </button>
@@ -378,7 +407,7 @@ function AttentionStrip({ detail }: { detail: AdminCommissionDetail }) {
   if (detail.attention.length === 0 && !prev && !next) return null;
   const href = {
     change_request: '/admin/requests',
-    loader: `/admin/loaders/view?id=${detail.id}`,
+    approval: '#distro',
     installer: '#installers',
   } as const;
   const hasTasks = detail.attention.length > 0;
@@ -419,7 +448,6 @@ function Detail({
   detail: AdminCommissionDetail;
   onUpdated: (next: AdminCommissionDetail) => void;
 }) {
-  const loader = detail.launcher?.modLoader;
   const openRequest = detail.changeRequests.some(r => r.status === 'pending');
 
   async function refresh() {
@@ -484,14 +512,7 @@ function Detail({
               </Link>
             )}
           </section>
-          {detail.distribution?.distributionUrl && (
-            <DistributionPanel
-              url={detail.distribution.distributionUrl}
-              ready={detail.distribution.distributionReady}
-              publishedAt={detail.distribution.publishedAt}
-              hasUnsubmittedChanges={detail.distribution.hasUnsubmittedChanges}
-            />
-          )}
+          <AdminDistroPanel detail={detail} onUpdated={onUpdated} />
           {detail.setup && (
             <AdminInstallerPanel
               id={detail.id}
@@ -499,14 +520,6 @@ function Detail({
               installers={detail.installers}
               onChanged={refresh}
             />
-          )}
-          {(loader === 'forge' || loader === 'neoforge') && (
-            <section className='panel'>
-              <h2>로더 모듈</h2>
-              <Link className='link-btn' href={`/admin/loaders/view?id=${detail.id}`}>
-                로더 모듈 관리로 가기
-              </Link>
-            </section>
           )}
         </aside>
       </div>

@@ -460,11 +460,9 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
             {locked && <p className='muted'>{lockMessage}</p>}
             {detail.status === 'pending' && <p className='muted'>의뢰가 수락된 뒤에 작성할 수 있습니다.</p>}
           </section>
-          {summary?.distributionUrl && (
+          {summary && summary.submittedAt && (
             <DistributionPanel
-              url={summary.distributionUrl}
-              ready={summary.distributionReady}
-              publishedAt={summary.publishedAt}
+              build={summary.distroBuild}
               hasUnsubmittedChanges={summary.hasUnsubmittedChanges}
               editHref={canEdit ? `/commissions/setup?id=${encodeURIComponent(detail.id)}&step=5` : undefined}
             />
