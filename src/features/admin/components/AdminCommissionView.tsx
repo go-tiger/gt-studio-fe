@@ -29,6 +29,7 @@ import AdminNav from './AdminNav';
 import { TicketButton } from '@/features/commission/components/TicketButton';
 import { StatusPill } from '@/features/commission/components/CommissionStatus';
 import AdminDistroPanel, { DISTRO_NAME_HINT, DISTRO_NAME_PATTERN } from './AdminDistroPanel';
+import AdminLauncherPanel from './AdminLauncherPanel';
 import { LINK_TAG } from '@/features/setup/lib/link-status';
 
 const PRICE_MAX = 2_147_483_647;
@@ -521,6 +522,7 @@ function Detail({
             )}
           </section>
           <AdminDistroPanel detail={detail} onUpdated={onUpdated} />
+          <AdminLauncherPanel detail={detail} onInstallersChanged={refresh} />
           {detail.setup && (
             <AdminInstallerPanel
               id={detail.id}

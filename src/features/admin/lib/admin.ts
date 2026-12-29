@@ -140,6 +140,37 @@ export function approveDistribution(id: string): Promise<ApiResult<AdminCommissi
   return request<AdminCommissionDetail>(commissionPath(id, '/distribution/approve'), { method: 'POST' });
 }
 
+export type LauncherBuildState = 'none' | 'generating' | 'building' | 'built' | 'build_failed' | 'failed';
+
+export type LauncherBuild = {
+  state: LauncherBuildState;
+  error: string | null;
+  warnings: string[];
+  version: string | null;
+  templateRef: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  commit: string | null;
+  repositoryUrl: string | null;
+  releaseUrl: string | null;
+  released: boolean;
+  buildUrl: string | null;
+  assets: { name: string; size: number }[];
+  installerImportable: boolean;
+};
+
+export function getLauncherBuild(id: string): Promise<ApiResult<LauncherBuild>> {
+  return request<LauncherBuild>(commissionPath(id, '/launcher'));
+}
+
+export function generateLauncher(id: string): Promise<ApiResult<LauncherBuild>> {
+  return request<LauncherBuild>(commissionPath(id, '/launcher/generate'), { method: 'POST' });
+}
+
+export function importLauncherInstaller(id: string): Promise<ApiResult<Installer[]>> {
+  return request<Installer[]>(commissionPath(id, '/launcher/import-installer'), { method: 'POST' });
+}
+
 export function setCommissionPrice(id: string, price: number): Promise<ApiResult<AdminCommissionDetail>> {
   return sendJson<AdminCommissionDetail>('PATCH', commissionPath(id, '/price'), { price });
 }
