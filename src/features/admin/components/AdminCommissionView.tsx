@@ -404,6 +404,16 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
         <dd className='mono-break'>{decor.discordUrl || '없음'}</dd>
         <dt>홈페이지</dt>
         <dd className='mono-break'>{decor.homepageUrl || '없음'}</dd>
+        <dt>유튜브</dt>
+        <dd className='mono-break'>{decor.youtubeUrl || '없음'}</dd>
+        <dt>X</dt>
+        <dd className='mono-break'>{decor.xUrl || '없음'}</dd>
+        <dt>인스타그램</dt>
+        <dd className='mono-break'>{decor.instagramUrl || '없음'}</dd>
+        <dt>SOOP</dt>
+        <dd className='mono-break'>{decor.soopUrl || '없음'}</dd>
+        <dt>치지직</dt>
+        <dd className='mono-break'>{decor.chzzkUrl || '없음'}</dd>
         <dt>공지</dt>
         <dd className='pre'>{decor.notice || '없음'}</dd>
       </dl>

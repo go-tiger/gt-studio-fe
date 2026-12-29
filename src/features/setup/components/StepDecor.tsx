@@ -6,7 +6,16 @@ import { SaveRetry, useAutosave } from './autosave';
 import LauncherPreview from './LauncherPreview';
 import type { StepProps } from '@/features/setup/lib/types';
 
-type UrlField = 'backgroundUrl' | 'logoUrl' | 'discordUrl' | 'homepageUrl';
+type UrlField =
+  | 'backgroundUrl'
+  | 'logoUrl'
+  | 'discordUrl'
+  | 'homepageUrl'
+  | 'youtubeUrl'
+  | 'xUrl'
+  | 'instagramUrl'
+  | 'soopUrl'
+  | 'chzzkUrl';
 
 const URL_FIELDS: { key: UrlField; id: string; label: string; placeholder: string; hint?: string }[] = [
   {
@@ -19,6 +28,11 @@ const URL_FIELDS: { key: UrlField; id: string; label: string; placeholder: strin
   { key: 'logoUrl', id: 'd-logo', label: '로고 이미지 링크', placeholder: 'https://…/logo.png' },
   { key: 'discordUrl', id: 'd-discord', label: 'Discord 주소', placeholder: 'https://discord.gg/…' },
   { key: 'homepageUrl', id: 'd-home', label: '홈페이지 주소', placeholder: 'https://…' },
+  { key: 'youtubeUrl', id: 'd-youtube', label: '유튜브 주소', placeholder: 'https://www.youtube.com/@…' },
+  { key: 'xUrl', id: 'd-x', label: 'X 주소', placeholder: 'https://x.com/…' },
+  { key: 'instagramUrl', id: 'd-instagram', label: '인스타그램 주소', placeholder: 'https://www.instagram.com/…' },
+  { key: 'soopUrl', id: 'd-soop', label: 'SOOP 주소', placeholder: 'https://www.sooplive.com/…' },
+  { key: 'chzzkUrl', id: 'd-chzzk', label: '치지직 주소', placeholder: 'https://chzzk.naver.com/…' },
 ];
 
 const URL_FORMAT_ERROR = 'http:// 또는 https:// 로 시작하는 주소를 입력해 주세요.';
@@ -84,6 +98,11 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
           notice={form.notice}
           discordUrl={validLink(form.discordUrl)}
           homepageUrl={validLink(form.homepageUrl)}
+          youtubeUrl={validLink(form.youtubeUrl)}
+          xUrl={validLink(form.xUrl)}
+          instagramUrl={validLink(form.instagramUrl)}
+          soopUrl={validLink(form.soopUrl)}
+          chzzkUrl={validLink(form.chzzkUrl)}
           onLogoError={() => setBroken(prev => ({ ...prev, logoUrl: logo }))}
         />
         {imageFailed && (

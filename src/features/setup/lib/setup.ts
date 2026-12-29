@@ -59,6 +59,11 @@ export type SetupDecor = {
   notice: string;
   discordUrl: string;
   homepageUrl: string;
+  youtubeUrl: string;
+  xUrl: string;
+  instagramUrl: string;
+  soopUrl: string;
+  chzzkUrl: string;
 };
 
 export type SetupChecks = {

@@ -2,7 +2,17 @@
 
 import Image from 'next/image';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { DiscordIcon, LinkIcon, ScreenshotIcon, SettingsIcon } from './launcherIcons';
+import {
+  ChzzkIcon,
+  DiscordIcon,
+  InstagramIcon,
+  LinkIcon,
+  ScreenshotIcon,
+  SettingsIcon,
+  SoopIcon,
+  XIcon,
+  YouTubeIcon,
+} from './launcherIcons';
 
 const SCREEN_WIDTH = 980;
 
@@ -13,6 +23,11 @@ type Props = {
   notice: string;
   discordUrl: string | null;
   homepageUrl: string | null;
+  youtubeUrl: string | null;
+  xUrl: string | null;
+  instagramUrl: string | null;
+  soopUrl: string | null;
+  chzzkUrl: string | null;
   onLogoError?: () => void;
 };
 
@@ -38,6 +53,11 @@ export default function LauncherPreview({
   notice,
   discordUrl,
   homepageUrl,
+  youtubeUrl,
+  xUrl,
+  instagramUrl,
+  soopUrl,
+  chzzkUrl,
   onLogoError,
 }: Props) {
   const frame = useRef<HTMLDivElement>(null);
@@ -57,7 +77,7 @@ export default function LauncherPreview({
 
   const hasNotice = notice.trim() !== '';
   const showNews = newsOpen && hasNotice;
-  const hasLinks = Boolean(homepageUrl || discordUrl);
+  const hasLinks = Boolean(homepageUrl || discordUrl || youtubeUrl || xUrl || instagramUrl || soopUrl || chzzkUrl);
   const screenStyle: CSSProperties = {
     transform: `scale(${scale})`,
     backgroundImage: backgroundUrl ? `url("${encodeURI(backgroundUrl)}")` : undefined,
@@ -146,6 +166,49 @@ export default function LauncherPreview({
                         aria-label='Discord'
                       >
                         <DiscordIcon />
+                      </a>
+                    )}
+                    {youtubeUrl && (
+                      <a
+                        className='lp-icon'
+                        href={youtubeUrl}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        aria-label='유튜브'
+                      >
+                        <YouTubeIcon />
+                      </a>
+                    )}
+                    {xUrl && (
+                      <a className='lp-icon' href={xUrl} target='_blank' rel='noopener noreferrer' aria-label='X'>
+                        <XIcon />
+                      </a>
+                    )}
+                    {instagramUrl && (
+                      <a
+                        className='lp-icon'
+                        href={instagramUrl}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        aria-label='인스타그램'
+                      >
+                        <InstagramIcon />
+                      </a>
+                    )}
+                    {soopUrl && (
+                      <a className='lp-icon' href={soopUrl} target='_blank' rel='noopener noreferrer' aria-label='SOOP'>
+                        <SoopIcon />
+                      </a>
+                    )}
+                    {chzzkUrl && (
+                      <a
+                        className='lp-icon'
+                        href={chzzkUrl}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        aria-label='치지직'
+                      >
+                        <ChzzkIcon />
                       </a>
                     )}
                   </div>
