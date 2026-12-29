@@ -31,15 +31,15 @@ function parseStep(value: string | null): number {
   return Number.isInteger(step) && step >= 1 && step <= STEPS.length ? step : 1;
 }
 
-function viewHref(id: string): string {
-  return `/commissions/view?id=${id}`;
+function viewHref(id: string, admin = false): string {
+  return admin ? `/admin/commissions/view?id=${id}` : `/commissions/view?id=${id}`;
 }
 
-function PlainHead({ id }: { id: string | null }) {
+function PlainHead({ id, admin = false }: { id: string | null; admin?: boolean }) {
   return (
     <div className='page-head'>
       <div>
-        <Link className='back-light' href={id ? viewHref(id) : '/commissions'}>
+        <Link className='back-light' href={id ? viewHref(id, admin) : '/commissions'}>
           ← {id ? '의뢰' : '내 의뢰'}
         </Link>
         <h1>설정 작성</h1>
@@ -64,7 +64,7 @@ function NotFound() {
   );
 }
 
-function Wizard({ id, step }: { id: string; step: number }) {
+function Wizard({ id, step, admin }: { id: string; step: number; admin: boolean }) {
   const router = useRouter();
   const [view, setView] = useState<ViewState>({ status: 'loading' });
   const [saveState, setSaveState] = useState<SaveState>('idle');
@@ -142,7 +142,7 @@ function Wizard({ id, step }: { id: string; step: number }) {
   if (view.status !== 'ready') {
     return (
       <>
-        <PlainHead id={id} />
+        <PlainHead id={id} admin={admin} />
         <section className='panel'>
           {view.status === 'loading' ? (
             <h2>설정을 불러오는 중</h2>
@@ -202,7 +202,7 @@ function Wizard({ id, step }: { id: string; step: number }) {
     <>
       <div className='page-head'>
         <div>
-          <Link className='back-light' href={viewHref(id)}>
+          <Link className='back-light' href={viewHref(id, admin)}>
             ← {setup.basic.launcherName || '이름 없는 의뢰'}
           </Link>
           <h1>설정 작성</h1>
@@ -211,6 +211,12 @@ function Wizard({ id, step }: { id: string; step: number }) {
           <StatusPill status={setup.status} />
         </div>
       </div>
+
+      {admin && (
+        <section className='panel callout warn' role='status'>
+          <p>관리자 권한으로 의뢰자 대신 설정을 고치고 있습니다. 고친 뒤에는 5단계에서 제출해야 승인할 수 있습니다.</p>
+        </section>
+      )}
 
       {locked && (
         <section className='panel callout warn lock-note' role='status'>
@@ -254,7 +260,7 @@ function Wizard({ id, step }: { id: string; step: number }) {
       {!(step === STEPS.length && justSubmitted) && (
         <div className='wiz-foot'>
           <div className='wiz-nav'>
-            <Link className='btn btn-ghost' href={viewHref(id)}>
+            <Link className='btn btn-ghost' href={viewHref(id, admin)}>
               의뢰로 돌아가기
             </Link>
             {step > 1 && (
@@ -294,7 +300,9 @@ export default function SetupWizard() {
 
   return (
     <MemberGate head={<PlainHead id={null} />}>
-      {() => (/^[1-9]\d{0,17}$/.test(id) ? <Wizard key={id} id={id} step={step} /> : <NotFound />)}
+      {me =>
+        /^[1-9]\d{0,17}$/.test(id) ? <Wizard key={id} id={id} step={step} admin={me.role === 'admin'} /> : <NotFound />
+      }
     </MemberGate>
   );
 }

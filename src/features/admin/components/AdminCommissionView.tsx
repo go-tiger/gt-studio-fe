@@ -234,7 +234,10 @@ function ManagePanel({
               <button
                 className='btn btn-main sm'
                 type='button'
-                disabled={busy || (needsDistroName && pending.status === 'accepted' && !DISTRO_NAME_PATTERN.test(distroName.trim()))}
+                disabled={
+                  busy ||
+                  (needsDistroName && pending.status === 'accepted' && !DISTRO_NAME_PATTERN.test(distroName.trim()))
+                }
                 onClick={() =>
                   run(
                     () =>
@@ -301,6 +304,11 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
   return (
     <section className='panel'>
       <h2>설정</h2>
+      <div className='actions-row'>
+        <Link className='btn btn-ghost sm' href={`/commissions/setup?id=${encodeURIComponent(id)}`}>
+          설정 대신 고치기
+        </Link>
+      </div>
       <dl className='kv'>
         <dt>제출</dt>
         <dd>{setup.submittedAt ? formatDateTime(setup.submittedAt) : '제출 전'}</dd>
