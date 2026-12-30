@@ -105,6 +105,8 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-name'>런처 이름</label>
             <input
+              autoComplete='off'
+              name='s-name'
               className='input'
               id='s-name'
               value={form.launcherName}
@@ -127,6 +129,8 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-mc'>마인크래프트 버전</label>
             <select
+              autoComplete='off'
+              name='s-mc'
               className='select'
               id='s-mc'
               value={form.minecraftVersion}
@@ -174,6 +178,8 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-lv'>로더 버전</label>
             <select
+              autoComplete='off'
+              name='s-lv'
               className='select'
               id='s-lv'
               value={form.loaderVersion}
@@ -209,6 +215,7 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-addr'>서버 주소</label>
             <input
+              name='s-addr'
               className='input'
               id='s-addr'
               value={form.serverAddress}
@@ -230,6 +237,8 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-desc'>서버 설명 (한 줄)</label>
             <input
+              autoComplete='off'
+              name='s-desc'
               className='input'
               id='s-desc'
               value={form.serverDescription}
@@ -242,6 +251,8 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-mem-min'>최소 메모리</label>
             <select
+              autoComplete='off'
+              name='s-mem-min'
               className='select'
               id='s-mem-min'
               value={form.memoryMinMb}
@@ -259,6 +270,8 @@ export default function StepBasic({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='s-mem-max'>최대 메모리</label>
             <select
+              autoComplete='off'
+              name='s-mem-max'
               className='select'
               id='s-mem-max'
               value={form.memoryMaxMb}

@@ -142,6 +142,8 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
           <div className='field'>
             <label htmlFor='d-notice'>공지 문구</label>
             <textarea
+              autoComplete='off'
+              name='d-notice'
               className='textarea'
               id='d-notice'
               rows={3}
@@ -165,6 +167,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
       <div className='field' key={field.key}>
         <label htmlFor={field.id}>{field.label}</label>
         <input
+          name={field.id}
           className='input'
           id={field.id}
           type='url'

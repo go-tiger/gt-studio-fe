@@ -119,6 +119,8 @@ function RequestCard({ item, onChange }: { item: AdminChangeRequest; onChange: (
         <form className='request-reject' onSubmit={reject}>
           <label htmlFor={`reason-${item.id}`}>거절 사유</label>
           <textarea
+            autoComplete='off'
+            name={`reason-${item.id}`}
             id={`reason-${item.id}`}
             rows={3}
             maxLength={REASON_MAX}

@@ -163,6 +163,8 @@ function CommissionList() {
           ))}
         </div>
         <input
+          autoComplete='off'
+          name='q'
           className='input admin-search'
           type='search'
           placeholder='런처 이름, 의뢰자, 의뢰 번호'

@@ -568,6 +568,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             </label>
             <div className='row-inline'>
               <input
+                name='files-link'
                 className='input'
                 id='files-link'
                 type='url'
@@ -576,6 +577,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
                 placeholder='https://github.com/…/releases/download/…'
                 autoComplete='off'
                 spellCheck={false}
+                aria-invalid={toolError ? true : undefined}
+                aria-describedby={toolError ? 'files-tool-err' : undefined}
                 onChange={event => setLinkUrl(event.target.value)}
               />
             </div>
@@ -584,6 +587,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             </label>
             <div className='row-inline'>
               <input
+                name='files-link-name'
                 ref={linkNameInput}
                 className='input'
                 id='files-link-name'
@@ -613,6 +617,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             </label>
             <div className='row-inline'>
               <input
+                name='files-dir'
                 className='input'
                 id='files-dir'
                 value={dirName}
@@ -620,6 +625,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
                 placeholder='예: sodium'
                 autoComplete='off'
                 spellCheck={false}
+                aria-invalid={toolError ? true : undefined}
+                aria-describedby={toolError ? 'files-tool-err' : undefined}
                 onChange={event => setDirName(event.target.value)}
               />
               <button type='submit' className='btn btn-main'>
@@ -631,7 +638,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
         )}
 
         {toolError && (
-          <p className='err' role='alert'>
+          <p className='err' id='files-tool-err' role='alert'>
             {toolError}
           </p>
         )}
@@ -648,6 +655,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             </label>
             <div className='row-inline'>
               <input
+                name={`rename-${entry.key}`}
                 className='input'
                 id={`rename-${entry.key}`}
                 value={entry.value}
@@ -655,6 +663,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
                 placeholder='예: shaders.zip'
                 autoComplete='off'
                 spellCheck={false}
+                aria-invalid={entry.error ? true : undefined}
+                aria-describedby={entry.error ? `rename-err-${entry.key}` : undefined}
                 onChange={event => setRenameValue(entry.key, event.target.value)}
               />
               <button type='submit' className='btn btn-main'>
@@ -669,7 +679,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
               </button>
             </div>
             {entry.error && (
-              <span className='err' role='alert'>
+              <span className='err' id={`rename-err-${entry.key}`} role='alert'>
                 {entry.error}
               </span>
             )}

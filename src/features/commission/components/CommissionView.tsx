@@ -171,6 +171,7 @@ function CoRequesterPanel({ detail }: { detail: CommissionDetail }) {
           <div className='field'>
             <label htmlFor='co-username'>Discord 사용자 이름</label>
             <input
+              name='co-username'
               className='input'
               id='co-username'
               value={username}
@@ -237,6 +238,8 @@ function ChangeRequestForm({
       <div className='field'>
         <label htmlFor='change-message'>바꿀 내용</label>
         <textarea
+          autoComplete='off'
+          name='change-message'
           className='textarea'
           id='change-message'
           rows={5}

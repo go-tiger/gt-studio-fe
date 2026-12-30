@@ -315,6 +315,8 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
               <label htmlFor='items-search'>검색어</label>
               <div className='row-inline'>
                 <input
+                  autoComplete='off'
+                  name='items-search'
                   className='input'
                   id='items-search'
                   value={query}
@@ -348,6 +350,7 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
               <label htmlFor='items-link'>링크</label>
               <div className='row-inline'>
                 <input
+                  name='items-link'
                   className='input'
                   id='items-link'
                   type='url'
@@ -356,7 +359,10 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
                   placeholder='https://github.com/…/releases/download/…'
                   autoComplete='off'
                   spellCheck={false}
-                  aria-describedby='items-link-hint'
+                  aria-invalid={linkResult && 'error' in linkResult ? true : undefined}
+                  aria-describedby={
+                    linkResult && 'error' in linkResult ? 'items-link-hint items-link-err' : 'items-link-hint'
+                  }
                   onChange={event => setLink(event.target.value)}
                 />
                 <button type='submit' className='btn btn-ghost' disabled={linkBusy}>
@@ -370,7 +376,7 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
               </span>
               {linkResult &&
                 ('error' in linkResult ? (
-                  <span className='err' role='alert'>
+                  <span className='err' id='items-link-err' role='alert'>
                     {linkResult.error}
                   </span>
                 ) : (
@@ -405,6 +411,8 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
                   <div className='pick-ctl'>
                     {item.kind === 'mod' && (
                       <select
+                        autoComplete='off'
+                        name='requirement'
                         className='select sm'
                         aria-label={`${item.name} 필수 여부`}
                         value={item.requirement}

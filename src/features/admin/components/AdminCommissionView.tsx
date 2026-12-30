@@ -186,6 +186,8 @@ function ManagePanel({
         </label>
         <div className='row-inline'>
           <select
+            autoComplete='off'
+            name='admin-status'
             id='admin-status'
             className='input'
             value={selected ?? ''}
@@ -220,6 +222,9 @@ function ManagePanel({
                   영문 이름 (배포 저장소 이름)
                 </label>
                 <input
+                  autoComplete='off'
+                  name='accept-distro-name'
+                  spellCheck={false}
                   id='accept-distro-name'
                   className='input'
                   value={distroName}
@@ -266,6 +271,8 @@ function ManagePanel({
         </label>
         <div className='row-inline'>
           <input
+            autoComplete='off'
+            name='admin-price'
             id='admin-price'
             className='input'
             inputMode='numeric'

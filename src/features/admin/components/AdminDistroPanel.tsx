@@ -124,6 +124,9 @@ export default function AdminDistroPanel({ detail, onUpdated }: Props) {
           </label>
           <div className='row-inline'>
             <input
+              autoComplete='off'
+              name='distro-name'
+              spellCheck={false}
               id='distro-name'
               className='input'
               value={name}

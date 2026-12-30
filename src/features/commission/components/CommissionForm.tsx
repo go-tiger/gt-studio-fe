@@ -659,6 +659,8 @@ export default function CommissionForm() {
                   마인크래프트 버전 <span className='req'>필수</span>
                 </label>
                 <select
+                  autoComplete='off'
+                  name='n-mc'
                   className='select'
                   id='n-mc'
                   value={draft.minecraftVersion}
@@ -705,6 +707,8 @@ export default function CommissionForm() {
                   모드로더 <span className='req'>필수</span>
                 </label>
                 <select
+                  autoComplete='off'
+                  name='n-loader'
                   className='select'
                   id='n-loader'
                   value={draft.modLoader}
@@ -728,6 +732,8 @@ export default function CommissionForm() {
                   로더 버전 <span className='req'>필수</span>
                 </label>
                 <select
+                  autoComplete='off'
+                  name='n-lv'
                   className='select'
                   id='n-lv'
                   value={draft.loaderVersion}
@@ -772,6 +778,8 @@ export default function CommissionForm() {
                   런처 이름 <span className='req'>필수</span>
                 </label>
                 <input
+                  autoComplete='off'
+                  name='n-name'
                   className='input'
                   id='n-name'
                   value={draft.launcherName}
@@ -793,6 +801,8 @@ export default function CommissionForm() {
                   폴더명 <span className='req'>필수</span>
                 </label>
                 <input
+                  name='n-folder'
+                  spellCheck={false}
                   className='input'
                   id='n-folder'
                   value={draft.folderName}
@@ -855,6 +865,8 @@ export default function CommissionForm() {
                   희망 기한 <span className='req'>필수</span>
                 </label>
                 <input
+                  autoComplete='off'
+                  name='n-deadline'
                   className='input'
                   id='n-deadline'
                   type='date'
@@ -874,6 +886,8 @@ export default function CommissionForm() {
               <div className='field span2'>
                 <label htmlFor='n-note'>추가 요청사항</label>
                 <textarea
+                  autoComplete='off'
+                  name='n-note'
                   className='textarea'
                   id='n-note'
                   rows={4}
@@ -895,6 +909,7 @@ export default function CommissionForm() {
             <div className='field'>
               <label htmlFor='n-co'>Discord 사용자 이름</label>
               <input
+                name='n-co'
                 className='input'
                 id='n-co'
                 value={draft.coRequesterUsername}

@@ -175,6 +175,8 @@ export default function AdminInstallerPanel({
         <div className='row-inline'>
           {INSTALLER_PLATFORMS.length > 1 && (
             <select
+              autoComplete='off'
+              name='installer-platform'
               id='installer-platform'
               aria-label='설치 파일 운영체제'
               className='input'
@@ -190,6 +192,9 @@ export default function AdminInstallerPanel({
             </select>
           )}
           <input
+            autoComplete='off'
+            name='installer-version'
+            spellCheck={false}
             id='installer-version'
             className='input'
             aria-label='버전'

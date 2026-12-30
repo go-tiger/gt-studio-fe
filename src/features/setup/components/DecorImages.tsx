@@ -197,6 +197,7 @@ export default function DecorImages({ id, setup, locked, save, setSetup, logoSrc
         />
         <form className='row-inline' onSubmit={onBackgroundLink}>
           <input
+            name='background-link'
             className='input'
             type='url'
             value={linkUrl}
