@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LauncherCount from '@/features/landing/components/LauncherCount';
 import { getStats } from '@/features/landing/data/works';
 
 export default function Hero() {
@@ -34,7 +35,7 @@ export default function Hero() {
             <div>
               <dt>런처 제작</dt>
               <dd>
-                <span>{stats.launcher}</span>
+                <LauncherCount base={stats.launcher} />
                 <small>+</small>
               </dd>
             </div>
@@ -42,6 +43,7 @@ export default function Hero() {
               <dt>서버 구축</dt>
               <dd>
                 <span>{stats.server}</span>
+                <small>건</small>
               </dd>
             </div>
             <div>
