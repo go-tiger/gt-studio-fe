@@ -31,6 +31,11 @@ export default function AdminInstallerPanel({
   onChanged: () => void;
 }) {
   const [installers, setInstallers] = useState(initial);
+  const [syncedFrom, setSyncedFrom] = useState(initial);
+  if (initial !== syncedFrom) {
+    setSyncedFrom(initial);
+    setInstallers(initial);
+  }
   const [platform, setPlatform] = useState<InstallerPlatform>('windows');
   const [version, setVersion] = useState('');
   const [file, setFile] = useState<File | null>(null);
