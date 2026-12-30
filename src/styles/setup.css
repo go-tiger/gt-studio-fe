@@ -791,3 +791,27 @@ fieldset.plain {
 .phrase {
   display: inline-block;
 }
+
+.decor-bg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.decor-bg-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.decor-thumb {
+  width: 112px;
+  height: 63px;
+  object-fit: cover;
+  background: var(--line);
+}
+.decor-thumb.logo {
+  width: 48px;
+  height: 48px;
+}

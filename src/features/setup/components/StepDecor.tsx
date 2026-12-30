@@ -1,31 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { type SetupDecor, updateDecor } from '@/features/setup/lib/setup';
+import { useState } from 'react';
+import {
+  type DecorFields,
+  logoImageUrl,
+  type SetupDecor,
+  updateDecor,
+  backgroundSrc,
+} from '@/features/setup/lib/setup';
 import { SaveRetry, useAutosave } from './autosave';
+import DecorImages from './DecorImages';
 import LauncherPreview from './LauncherPreview';
 import type { StepProps } from '@/features/setup/lib/types';
 
 type UrlField =
-  | 'backgroundUrl'
-  | 'logoUrl'
-  | 'discordUrl'
-  | 'homepageUrl'
-  | 'youtubeUrl'
-  | 'xUrl'
-  | 'instagramUrl'
-  | 'soopUrl'
-  | 'chzzkUrl';
+  'logoUrl' | 'discordUrl' | 'homepageUrl' | 'youtubeUrl' | 'xUrl' | 'instagramUrl' | 'soopUrl' | 'chzzkUrl';
 
 const URL_FIELDS: { key: UrlField; id: string; label: string; placeholder: string; hint?: string }[] = [
   {
-    key: 'backgroundUrl',
-    id: 'd-bg',
-    label: '배경 이미지 링크',
-    placeholder: 'https://…/background.png',
-    hint: '16:9 이미지를 권장합니다.',
+    key: 'logoUrl',
+    id: 'd-logo',
+    label: '로고 이미지 링크',
+    placeholder: 'https://…/logo.png',
+    hint: 'PNG 파일, 512x512 크기만 쓸 수 있습니다.',
   },
-  { key: 'logoUrl', id: 'd-logo', label: '로고 이미지 링크', placeholder: 'https://…/logo.png' },
   { key: 'discordUrl', id: 'd-discord', label: 'Discord 주소', placeholder: 'https://discord.gg/…' },
   { key: 'homepageUrl', id: 'd-home', label: '홈페이지 주소', placeholder: 'https://…' },
   { key: 'youtubeUrl', id: 'd-youtube', label: '유튜브 주소', placeholder: 'https://www.youtube.com/@…' },
@@ -58,34 +56,46 @@ function validLink(value: string): string | null {
 export default function StepDecor({ id, setup, locked, save, setSetup }: StepProps) {
   const [form, setForm] = useState<SetupDecor>(setup.decor);
   const [errors, setErrors] = useState<Partial<Record<UrlField, string>>>({});
-  const [broken, setBroken] = useState<Partial<Record<'backgroundUrl' | 'logoUrl', string>>>({});
-  const { queue, flush, failed } = useAutosave<SetupDecor>({ id, save, setSetup, send: updateDecor });
-  const probeUrl = form.backgroundUrl.trim();
-  useEffect(() => {
-    if (!probeUrl || urlError(probeUrl)) return;
-    const probe = new window.Image();
-    probe.onerror = () => setBroken(prev => ({ ...prev, backgroundUrl: probeUrl }));
-    probe.src = probeUrl;
-    return () => {
-      probe.onerror = null;
-    };
-  }, [probeUrl]);
+  const [broken, setBroken] = useState<Partial<Record<'logoUrl', string>>>({});
+  const [logoVersion, setLogoVersion] = useState(0);
+  const [logoLinkError, setLogoLinkError] = useState<string | null>(null);
+  const [seed] = useState(() => Math.random());
+  const { queue, flush, failed } = useAutosave<DecorFields>({
+    id,
+    save,
+    setSetup,
+    send: updateDecor,
+    onFail: (code, message) => {
+      if (code === 'IMAGE_INVALID') setLogoLinkError(message ?? '이 이미지는 쓸 수 없습니다.');
+    },
+  });
 
-  function change(key: keyof SetupDecor, value: string) {
+  function change(key: keyof DecorFields, value: string) {
     setForm(prev => ({ ...prev, [key]: value }));
     const error = key === 'notice' ? null : urlError(value);
     if (key !== 'notice') setErrors(prev => ({ ...prev, [key]: error ?? undefined }));
+    if (key === 'logoUrl') setLogoLinkError(null);
     queue(key, error ? undefined : value.trim());
+  }
+
+  function onLogoUploaded() {
+    setForm(prev => ({ ...prev, logoUrl: '' }));
+    setErrors(prev => ({ ...prev, logoUrl: undefined }));
+    setLogoLinkError(null);
+    setLogoVersion(version => version + 1);
+    queue('logoUrl', undefined);
   }
 
   const { launcherName } = setup.basic;
   const name = launcherName || '런처 이름';
-  const background = form.backgroundUrl.trim();
+  const { backgrounds, logoUploaded } = setup.decor;
+  const pickedBackground = backgrounds.length > 0 ? backgrounds[Math.floor(seed * backgrounds.length)] : null;
+  const backgroundSource = pickedBackground ? backgroundSrc(id, pickedBackground) : null;
   const logo = form.logoUrl.trim();
-  const showBackground = Boolean(background) && !urlError(background) && broken.backgroundUrl !== background;
   const showLogo = Boolean(logo) && !urlError(logo) && broken.logoUrl !== logo;
-  const imageFailed =
-    (Boolean(background) && broken.backgroundUrl === background) || (Boolean(logo) && broken.logoUrl === logo);
+  const uploadedLogoSrc = logoUploaded ? `${logoImageUrl(id)}?v=${logoVersion}` : null;
+  const logoSource = uploadedLogoSrc ?? (showLogo ? logo : null);
+  const imageFailed = !logoUploaded && Boolean(logo) && broken.logoUrl === logo;
 
   return (
     <>
@@ -93,8 +103,8 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
         <h2>미리보기</h2>
         <LauncherPreview
           name={name}
-          logoUrl={showLogo ? logo : null}
-          backgroundUrl={showBackground ? background : null}
+          logoUrl={logoSource}
+          backgroundUrl={backgroundSource}
           notice={form.notice}
           discordUrl={validLink(form.discordUrl)}
           homepageUrl={validLink(form.homepageUrl)}
@@ -114,7 +124,21 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
       <section className='panel'>
         <h2>런처 꾸미기</h2>
         <fieldset className='plain' disabled={locked}>
-          {URL_FIELDS.slice(0, 2).map(field => urlInput(field))}
+          {URL_FIELDS.slice(0, 1).map(field => urlInput(field))}
+          {logoLinkError && (
+            <p className='err' role='alert'>
+              {logoLinkError}
+            </p>
+          )}
+          <DecorImages
+            id={id}
+            setup={setup}
+            locked={locked}
+            save={save}
+            setSetup={setSetup}
+            logoSrc={uploadedLogoSrc}
+            onLogoUploaded={onLogoUploaded}
+          />
           <div className='field'>
             <label htmlFor='d-notice'>공지 문구</label>
             <textarea
@@ -127,7 +151,7 @@ export default function StepDecor({ id, setup, locked, save, setSetup }: StepPro
               onChange={event => change('notice', event.target.value)}
             />
           </div>
-          {URL_FIELDS.slice(2).map(field => urlInput(field))}
+          {URL_FIELDS.slice(1).map(field => urlInput(field))}
         </fieldset>
         <SaveRetry failed={failed} onRetry={flush} />
       </section>

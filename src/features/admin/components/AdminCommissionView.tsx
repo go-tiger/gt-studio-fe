@@ -21,7 +21,7 @@ import {
 } from '@/features/commission/lib/commissions';
 import { eventText } from '@/features/commission/lib/events';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
-import type { LauncherSetup } from '@/features/setup/lib/setup';
+import { backgroundSrc, type LauncherSetup, logoImageUrl } from '@/features/setup/lib/setup';
 import AdminGate, { AdminOnly } from '@/features/auth/components/AdminGate';
 import AdminInstallerPanel from './AdminInstallerPanel';
 import { formatDateTime } from '@/shared/lib/format';
@@ -378,23 +378,37 @@ function SetupPanel({ id, setup }: { id: string; setup: LauncherSetup }) {
 
       <h3 className='admin-sub'>꾸미기</h3>
       <dl className='kv'>
-        <dt>배경</dt>
+        <dt>배경 ({decor.backgrounds.length}장)</dt>
         <dd>
-          {decor.backgroundUrl ? (
+          {decor.backgrounds.length > 0 ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className='admin-preview' src={decor.backgroundUrl} alt='배경 미리보기' loading='lazy' />
+              {decor.backgrounds.map((background, index) => (
+                <span key={background.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className='admin-preview'
+                    src={backgroundSrc(id, background)}
+                    alt={`배경 ${index + 1} 미리보기`}
+                    loading='lazy'
+                  />
+                </span>
+              ))}
             </>
           ) : (
-            '없음'
+            '없음(기본 배경 사용)'
           )}
         </dd>
         <dt>로고</dt>
         <dd>
-          {decor.logoUrl ? (
+          {decor.logoUploaded || decor.logoUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className='admin-preview' src={decor.logoUrl} alt='로고 미리보기' loading='lazy' />
+              <img
+                className='admin-preview'
+                src={decor.logoUploaded ? logoImageUrl(id) : decor.logoUrl}
+                alt='로고 미리보기'
+                loading='lazy'
+              />
             </>
           ) : (
             '없음'

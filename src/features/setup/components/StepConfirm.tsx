@@ -62,7 +62,20 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, resubm
   const count = (kind: string) => items.filter(item => item.kind === kind).length;
   const autoCount = items.filter(item => item.kind === 'mod' && item.requiredBy).length;
   const versionText = `${basic.minecraftVersion}, ${modLoaderLabel(basic.modLoader)}`;
-  const decorFilled = Object.values(decor).some(value => value.trim() !== '');
+  const decorFilled =
+    decor.backgrounds.length > 0 ||
+    decor.logoUploaded ||
+    [
+      decor.logoUrl,
+      decor.notice,
+      decor.discordUrl,
+      decor.homepageUrl,
+      decor.youtubeUrl,
+      decor.xUrl,
+      decor.instagramUrl,
+      decor.soopUrl,
+      decor.chzzkUrl,
+    ].some(value => value.trim() !== '');
 
   const rows: [string, string][] = [
     ['런처 이름', basic.launcherName || '입력 전'],

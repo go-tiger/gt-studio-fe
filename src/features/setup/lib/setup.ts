@@ -53,9 +53,17 @@ export type SetupFile = {
   linkStatus: LinkStatus | null;
 };
 
+export type SetupBackground = {
+  id: string;
+  source: 'upload' | 'link';
+  url: string | null;
+  size: number;
+};
+
 export type SetupDecor = {
-  backgroundUrl: string;
+  backgrounds: SetupBackground[];
   logoUrl: string;
+  logoUploaded: boolean;
   notice: string;
   discordUrl: string;
   homepageUrl: string;
@@ -113,7 +121,9 @@ export function updateBasic(id: string, basic: Partial<SetupBasic>): Promise<Api
   return sendJson<LauncherSetup>('PATCH', setupPath(id, '/basic'), withoutUndefined(basic));
 }
 
-export function updateDecor(id: string, decor: Partial<SetupDecor>): Promise<ApiResult<LauncherSetup>> {
+export type DecorFields = Omit<SetupDecor, 'backgrounds' | 'logoUploaded'>;
+
+export function updateDecor(id: string, decor: Partial<DecorFields>): Promise<ApiResult<LauncherSetup>> {
   return sendJson<LauncherSetup>('PATCH', setupPath(id, '/decor'), withoutUndefined(decor));
 }
 
@@ -205,4 +215,44 @@ export function uploadFile(
     xhr.send(form);
   });
   return { done, abort: () => xhr.abort() };
+}
+
+function sendImage(id: string, path: string, file: File): Promise<ApiResult<LauncherSetup>> {
+  const form = new FormData();
+  form.append('file', file);
+  return request<LauncherSetup>(setupPath(id, path), { method: 'POST', body: form });
+}
+
+export function uploadLogo(id: string, file: File): Promise<ApiResult<LauncherSetup>> {
+  return sendImage(id, '/logo', file);
+}
+
+export function removeLogo(id: string): Promise<ApiResult<LauncherSetup>> {
+  return request<LauncherSetup>(setupPath(id, '/logo'), { method: 'DELETE' });
+}
+
+export function uploadBackground(id: string, file: File): Promise<ApiResult<LauncherSetup>> {
+  return sendImage(id, '/backgrounds/upload', file);
+}
+
+export function addBackgroundLink(id: string, url: string): Promise<ApiResult<LauncherSetup>> {
+  return sendJson<LauncherSetup>('POST', setupPath(id, '/backgrounds/link'), { url });
+}
+
+export function removeBackground(id: string, backgroundId: string): Promise<ApiResult<LauncherSetup>> {
+  return request<LauncherSetup>(setupPath(id, `/backgrounds/${encodeURIComponent(backgroundId)}`), {
+    method: 'DELETE',
+  });
+}
+
+export function logoImageUrl(id: string): string {
+  return `${API_URL}${setupPath(id, '/logo')}`;
+}
+
+export function backgroundImageUrl(id: string, backgroundId: string): string {
+  return `${API_URL}${setupPath(id, `/backgrounds/${encodeURIComponent(backgroundId)}/image`)}`;
+}
+
+export function backgroundSrc(id: string, background: SetupBackground): string {
+  return background.source === 'upload' || !background.url ? backgroundImageUrl(id, background.id) : background.url;
 }

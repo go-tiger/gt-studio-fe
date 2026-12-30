@@ -14,7 +14,7 @@ type Options<T> = {
   save: StepProps['save'];
   setSetup: StepProps['setSetup'];
   send: (id: string, patch: Partial<T>) => Promise<ApiResult<LauncherSetup>>;
-  onFail?: (code: string) => void;
+  onFail?: (code: string, message?: string) => void;
 };
 
 export function useAutosave<T extends object>({ id, save, setSetup, send, onFail }: Options<T>) {
@@ -45,7 +45,7 @@ export function useAutosave<T extends object>({ id, save, setSetup, send, onFail
         pending.current = { ...patch, ...pending.current };
         setFailed(true);
       }
-      failRef.current?.(result.code);
+      failRef.current?.(result.code, result.message);
     });
   }, [id, save, send, setSetup]);
 
