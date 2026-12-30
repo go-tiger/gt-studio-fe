@@ -14,7 +14,7 @@ import StepFiles from './StepFiles';
 import StepItems from './StepItems';
 import type { SaveState, StepProps } from '@/features/setup/lib/types';
 
-const STEPS = ['기본 정보', '모드·쉐이더', '파일', '런처 꾸미기', '확인·제출'];
+const STEPS = ['기본 정보', '모드, 쉐이더', '파일', '런처 꾸미기', '확인, 제출'];
 
 const SAVE_TEXT: Record<SaveState, string> = {
   idle: '',

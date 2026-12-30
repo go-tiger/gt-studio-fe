@@ -55,7 +55,6 @@ function Head({ showNew }: { showNew: boolean }) {
   return (
     <div className='page-head'>
       <div>
-        <span className='eyebrow'>MY COMMISSIONS</span>
         <h1>내 의뢰</h1>
       </div>
       {showNew && (
@@ -144,7 +143,6 @@ function CommissionList() {
               className={`req-card${step.todo ? ' todo' : ''}`}
               href={`/commissions/view?id=${item.id}`}
             >
-              <span className='k'>{item.type.toUpperCase()}</span>
               <h3>{item.title || '이름 없는 의뢰'}</h3>
               <div className='pills'>
                 <StatusPill status={item.status} />

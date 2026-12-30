@@ -2,18 +2,18 @@ import type { PillClass } from '@/features/commission/lib/commissions';
 import type { LinkStatus } from './setup';
 
 export const LINK_TAG: Record<LinkStatus, { label: string; pill: PillClass }> = {
-  ok: { label: '링크 · 확인됨', pill: 'work' },
-  expiring: { label: '링크 · 곧 만료됨', pill: 'pay' },
-  not_direct: { label: '링크 · 직접 받을 수 없음', pill: 'pay' },
-  unreachable: { label: '링크 · 받을 수 없음', pill: 'pay' },
-  too_large: { label: '링크 · 너무 큼', pill: 'pay' },
-  invalid: { label: '링크 · 형식 오류', pill: 'pay' },
+  ok: { label: '링크 확인됨', pill: 'work' },
+  expiring: { label: '링크 곧 만료됨', pill: 'pay' },
+  not_direct: { label: '링크 직접 받을 수 없음', pill: 'pay' },
+  unreachable: { label: '링크 받을 수 없음', pill: 'pay' },
+  too_large: { label: '링크 너무 큼', pill: 'pay' },
+  invalid: { label: '링크 형식 오류', pill: 'pay' },
 };
 
 export function linkMessage(status: LinkStatus, maxFileMb: number): { text: string; pill: PillClass } {
   switch (status) {
     case 'ok':
-      return { text: '확인됨 · 해시를 계산해 저장했습니다', pill: 'work' };
+      return { text: '확인됨, 해시를 계산해 저장했습니다', pill: 'work' };
     case 'expiring':
       return { text: 'Discord 첨부 링크는 곧 만료됩니다. GitHub 릴리스 같은 고정 주소를 써 주세요.', pill: 'pay' };
     case 'not_direct':

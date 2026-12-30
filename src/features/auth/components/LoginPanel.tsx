@@ -36,7 +36,6 @@ export default function LoginPanel() {
   if (state.status === 'loading') {
     return (
       <div className='login-state'>
-        <span className='eyebrow'>LOGIN</span>
         <h1>로그인 상태 확인 중</h1>
       </div>
     );
@@ -46,11 +45,10 @@ export default function LoginPanel() {
     const { me } = state;
     return (
       <div className='login-state'>
-        <span className='eyebrow'>LOGIN</span>
         <div className='login-user'>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={me.avatarUrl} alt='' width={56} height={56} />
-          <h1>{me.name}님, 반가워요</h1>
+          <h1>{me.name}</h1>
         </div>
         {me.guildMember === true && <p>의뢰는 웹이나 Discord에서 접수하고, 상담은 Discord 티켓에서 진행해요.</p>}
         {me.guildMember === false && (
@@ -117,7 +115,6 @@ export default function LoginPanel() {
 
   return (
     <div className='login-state'>
-      <span className='eyebrow'>LOGIN</span>
       <h1>Discord로 로그인</h1>
       {failed && <p className='login-note'>로그인하지 못했어요. 다시 시도해 주세요.</p>}
       {state.status === 'error' && <p className='login-note'>서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>}

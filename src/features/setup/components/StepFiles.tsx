@@ -402,7 +402,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
       );
     } else if (file?.source === 'upload') {
       tag = <span className='pill kind'>업로드</span>;
-      meta = `${formatSize(file.size)} · 해시 계산됨`;
+      meta = `${formatSize(file.size)}, 해시 계산됨`;
     } else if (file?.linkStatus) {
       const info = LINK_TAG[file.linkStatus];
       tag = <span className={`pill ${info.pill}`}>{info.label}</span>;
