@@ -34,7 +34,7 @@ function Card({ kind, w }: { kind: WorkKind; w: Work }) {
       <b>{LABEL[kind]}</b>이미지 준비 중
     </span>
   );
-  const meta = [w.client, w.date].filter(Boolean).join(' · ');
+  const meta = [w.client, w.date].filter(Boolean).join(', ');
   const showGame = w.game && w.game !== '마인크래프트';
 
   return (
@@ -47,7 +47,6 @@ function Card({ kind, w }: { kind: WorkKind; w: Work }) {
         <div className='thumb'>{inner}</div>
       )}
       <div className='card-body'>
-        <span className='k'>{LABEL[kind]}</span>
         <h3>
           {w.title}
           {w.subtitle && <small>{w.subtitle}</small>}
@@ -100,8 +99,8 @@ export default function Works() {
       <div className='wrap'>
         <div className='work-top'>
           <div className='sec-head'>
-            <span className='eyebrow'>PORTFOLIO</span>
-            <h2>작업물</h2>
+            <span className='eyebrow'>작업물</span>
+            <h2>지금까지 만든 것</h2>
             <p>
               지금까지 만든 커스텀 런처 <strong>{WORKS.launcher.length}</strong>개, 게임 서버{' '}
               <strong>{WORKS.server.length}</strong>개입니다.

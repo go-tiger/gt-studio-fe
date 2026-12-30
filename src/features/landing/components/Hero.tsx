@@ -9,7 +9,7 @@ export default function Hero() {
     <section className='hero dark' id='top'>
       <div className='wrap'>
         <div className='hero-copy'>
-          <span className='badge'>COMMISSIONS OPEN</span>
+          <span className='hero-status'>의뢰 접수 중</span>
           <h1>
             방송에 필요한 마인크래프트,
             <br />
@@ -61,14 +61,14 @@ export default function Hero() {
         <div className='flow' aria-label='작업 흐름'>
           <span className='flow-cap'>의뢰가 런처가 되기까지</span>
           <div className='node core'>
-            <span className='ic' style={{ background: 'var(--accent)' }}>
+            <span className='ic main'>
               <svg
                 width='22'
                 height='22'
                 viewBox='0 0 24 24'
                 fill='none'
-                stroke='#ffffff'
-                strokeWidth='2'
+                stroke='currentColor'
+                strokeWidth='1.5'
                 strokeLinecap='round'
                 strokeLinejoin='round'
                 aria-hidden='true'
@@ -79,19 +79,19 @@ export default function Hero() {
             </span>
             <div>
               <strong>GT Studio 웹</strong>
-              <span className='sub'>의뢰 접수, 모드 목록·파일·꾸미기 작성</span>
+              <span className='sub'>의뢰 접수, 모드 목록, 파일, 꾸미기 작성</span>
             </div>
           </div>
           <span className='link' aria-hidden='true'></span>
           <div className='node'>
-            <span className='ic' style={{ background: 'var(--discord)' }}>
+            <span className='ic'>
               <svg
                 width='22'
                 height='22'
                 viewBox='0 0 24 24'
                 fill='none'
-                stroke='#ffffff'
-                strokeWidth='2'
+                stroke='currentColor'
+                strokeWidth='1.5'
                 strokeLinecap='round'
                 strokeLinejoin='round'
                 aria-hidden='true'

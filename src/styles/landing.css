@@ -10,24 +10,21 @@
 .hero-copy {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   min-width: 0;
   container-type: inline-size;
 }
-.badge {
-  font-family: var(--pixel);
-  color: #111;
-  background: var(--accent-hi);
+.hero-status {
+  color: var(--on-dk2);
   align-self: flex-start;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
-  font-size: 13px;
+  font-size: 14px;
   display: inline-flex;
 }
-.badge::before {
+.hero-status::before {
   content: '';
-  background: #111;
+  background: var(--accent-hi);
   width: 8px;
   height: 8px;
   animation: blink 1.2s steps(2, end) infinite;
@@ -38,9 +35,9 @@
   }
 }
 .hero h1 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   font-size: clamp(22px, 8.5cqw, 50px);
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.18;
 }
 .hero h1 em {
@@ -70,14 +67,14 @@
 .node {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
+  gap: 12px;
+  padding: 16px 20px;
   background: var(--ink3);
-  border: 2px solid var(--line-dk);
+  border: 1px solid var(--hair-dk);
   min-width: 0;
 }
 .node.core {
-  border-color: var(--grass);
+  border-color: var(--accent);
 }
 .node .ic {
   width: 42px;
@@ -85,12 +82,17 @@
   flex: none;
   display: grid;
   place-items: center;
-  box-shadow: inset 0 -4px #00000059;
+  background: #ffffff0f;
+  color: var(--on-dk2);
+}
+.node .ic.main {
+  background: var(--accent);
+  color: #fff;
 }
 .node strong {
   display: block;
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 .node .sub {
   display: block;
@@ -100,9 +102,9 @@
 }
 .flow .link {
   align-self: center;
-  width: 2px;
-  height: 18px;
-  background: var(--line-dk);
+  width: 1px;
+  height: 16px;
+  background: var(--hair-dk);
 }
 .split {
   display: grid;
@@ -131,12 +133,12 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--line-dk);
+  border: 1px solid var(--hair-dk);
   margin-top: 8px;
 }
 .stats div {
-  border-left: 1px solid var(--line-dk);
-  padding: 14px 16px;
+  border-left: 1px solid var(--hair-dk);
+  padding: 16px;
   min-width: 0;
 }
 .stats div:first-child {
@@ -144,7 +146,7 @@
 }
 .stats dt {
   color: var(--on-dk2);
-  font-size: 12px;
+  font-size: 13px;
 }
 .stats dd {
   margin: 0;
@@ -168,13 +170,13 @@
 .sec-head {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 44px;
+  gap: 12px;
+  margin-bottom: 48px;
 }
 .sec-head h2 {
   letter-spacing: -0.02em;
   font-size: clamp(28px, 4vw, 40px);
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1.25;
 }
 .sec-head p {
@@ -188,12 +190,12 @@
 /* 서비스 */
 .services {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 .svc {
   background: var(--stone);
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -202,12 +204,12 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 14px;
-  padding: 30px;
+  gap: 16px;
+  padding: 32px;
 }
 .svc-body h3 {
-  font-size: 26px;
-  font-weight: 900;
+  font-size: 24px;
+  font-weight: 600;
 }
 .svc-body p {
   color: var(--fg2);
@@ -218,16 +220,16 @@
   gap: 8px;
   font-size: 15px;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 8px;
 }
 .checks li {
   display: flex;
   align-items: baseline;
-  gap: 9px;
+  gap: 8px;
 }
 .checks li::before {
   content: '';
-  background: var(--grass);
+  background: var(--accent);
   flex: none;
   width: 8px;
   height: 8px;
@@ -243,29 +245,23 @@
 }
 .steps li {
   background: var(--ink3);
-  border: 2px solid var(--line-dk);
+  border: 1px solid var(--hair-dk);
   counter-increment: s;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 26px;
+  padding: 24px;
   min-width: 0;
 }
 .steps li::before {
   content: counter(s);
-  background: var(--accent);
-  color: #fff;
-  width: 44px;
-  height: 44px;
-  font: 700 20px var(--pixel);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: inset 0 -4px #00000059;
+  color: var(--accent-hi);
+  font: 400 24px/1.5 var(--pixel);
+  font-variant-numeric: tabular-nums;
 }
 .steps h3 {
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
 }
 .steps p {
   color: var(--on-dk2);
@@ -277,8 +273,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 14px 18px;
-  border: 2px solid var(--line-dk);
+  padding: 16px 20px;
+  border: 1px solid var(--hair-dk);
   font-size: 13px;
   color: var(--on-dk2);
 }
@@ -286,14 +282,14 @@
   margin-right: 6px;
 }
 .status .st {
-  padding: 3px 10px;
-  border: 1px solid var(--line-dk);
+  padding: 4px 12px;
+  border: 1px solid var(--hair-dk);
 }
 .status .st.now {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 .status .ar {
   color: var(--fg3);
@@ -305,7 +301,7 @@
 /* 작업물 */
 .work {
   background: var(--stone);
-  border-top: 2px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .work-top {
   display: flex;
@@ -320,11 +316,11 @@
 }
 .tabs {
   display: flex;
-  border: 2px solid var(--fg);
+  border: 1px solid var(--fg);
 }
 .tab {
-  min-height: 46px;
-  font: 700 15px var(--sans);
+  min-height: 44px;
+  font: 500 15px var(--sans);
   background: var(--paper);
   color: var(--fg);
   cursor: pointer;
@@ -332,7 +328,7 @@
   padding: 0 20px;
 }
 .tab + .tab {
-  border-left: 2px solid var(--fg);
+  border-left: 1px solid var(--fg);
 }
 .tab[aria-selected='true'] {
   background: var(--fg);
@@ -347,18 +343,19 @@
 .years {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 24px;
 }
 .chip {
-  min-height: 38px;
+  min-height: 40px;
   font: 500 14px var(--sans);
   background: var(--paper);
   color: var(--fg2);
   border: 1px solid var(--line);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
-  padding: 0 14px;
+  padding: 0 16px;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
 }
 .chip:hover {
   border-color: var(--fg3);
@@ -368,7 +365,7 @@
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 .chip small {
   font-size: 11px;
@@ -382,17 +379,14 @@
 }
 .card {
   background: var(--paper);
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  transition:
-    transform 0.15s,
-    border-color 0.15s;
+  transition: border-color 0.15s ease-out;
   min-width: 0;
 }
 .card:hover {
-  border-color: var(--grass);
-  transform: translateY(-4px);
+  border-color: var(--fg3);
 }
 .thumb {
   display: block;
@@ -428,16 +422,11 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 16px 16px 18px;
-}
-.card-body .k {
-  font-family: var(--pixel);
-  color: var(--accent-tx);
-  font-size: 11px;
+  padding: 16px 16px 20px;
 }
 .card-body h3 {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -455,8 +444,8 @@
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
+  gap: 4px;
+  margin-top: 8px;
 }
 .tags span {
   color: #333;
@@ -472,7 +461,7 @@
 .vlink {
   margin-top: 4px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 .vlink:hover {
@@ -493,13 +482,14 @@
   font-size: 15px;
 }
 .more button {
-  min-height: 46px;
-  font: 700 15px var(--sans);
+  min-height: 44px;
+  font: 500 15px var(--sans);
   background: var(--paper);
-  border: 2px solid var(--fg);
+  border: 1px solid var(--fg);
   color: var(--fg);
   cursor: pointer;
-  padding: 0 26px;
+  padding: 0 24px;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 .more button:hover {
   background: var(--fg);
@@ -520,12 +510,12 @@
   justify-content: space-between;
   align-items: center;
   gap: 28px;
-  padding-top: 76px;
-  padding-bottom: 76px;
+  padding-top: 80px;
+  padding-bottom: 80px;
 }
 .contact h2 {
   font-size: clamp(26px, 3.5vw, 36px);
-  font-weight: 900;
+  font-weight: 600;
 }
 .contact p {
   color: var(--on-dk2);

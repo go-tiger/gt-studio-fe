@@ -4,7 +4,7 @@ import '@/styles/globals.css';
 
 const notoSansKr = Noto_Sans_KR({
   variable: '--font-noto-sans-kr',
-  weight: ['400', '500', '700', '900'],
+  weight: ['400', '500', '600', '700', '900'],
   subsets: ['latin'],
   display: 'swap',
 });

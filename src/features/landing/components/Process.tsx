@@ -18,8 +18,8 @@ export default function Process() {
     <section className='sec dark' id='process'>
       <div className='wrap'>
         <div className='sec-head'>
-          <span className='eyebrow'>PROCESS</span>
-          <h2>의뢰는 이렇게 진행돼요</h2>
+          <span className='eyebrow'>진행 과정</span>
+          <h2>의뢰부터 설치 파일까지 네 단계</h2>
           <p>웹에서 접수한 의뢰는 Discord 티켓과 연결되어, 두 곳에서 같은 의뢰를 볼 수 있습니다.</p>
         </div>
         <ol className='steps'>

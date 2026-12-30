@@ -9,6 +9,8 @@ img {
   --ink: #141613;
   --ink3: #272b25;
   --line-dk: #3a3f37;
+  --hair-dk: #f2f4ef1a;
+  --hair: #181a1714;
   --paper: #ffffff;
   --stone: #f3f4f1;
   --line: #dfe2db;
@@ -96,10 +98,9 @@ section {
   color: var(--on-dk);
 }
 .eyebrow {
-  font-family: var(--pixel);
-  letter-spacing: 0.04em;
   color: var(--accent-tx);
   font-size: 14px;
+  font-weight: 500;
 }
 .dark .eyebrow {
   color: var(--accent-hi);
