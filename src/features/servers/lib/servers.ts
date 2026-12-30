@@ -145,3 +145,59 @@ export function removeStaff(id: string, userId: string): Promise<ApiResult<Serve
     method: 'DELETE',
   });
 }
+
+export type ServerRevision = {
+  revision: number;
+  publishedAt: string;
+  publishedByName: string;
+  fileCount: number;
+};
+
+export type ManifestFile = {
+  path: string;
+  storePath: string;
+  fileName: string;
+  size: number;
+  sha1: string;
+  url: string;
+  requirement: 'required' | 'optional_on' | 'optional_off';
+  overwrite: 'always' | 'once';
+};
+
+export type ServerManifest = {
+  formatVersion: number;
+  revision: number;
+  publishedAt: string;
+  server: {
+    slug: string;
+    name: string;
+    description: string | null;
+    notice: string | null;
+    iconUrl: string | null;
+    backgroundUrl: string | null;
+    address: string | null;
+    discordUrl: string | null;
+    homepageUrl: string | null;
+  };
+  game: { minecraftVersion: string; loader: { type: ModLoader; version: string } };
+  memory: { minMb: number | null; maxMb: number | null };
+  managedDirs: string[];
+  files: ManifestFile[];
+};
+
+export const SERVER_ADDRESS_PATTERN =
+  /^(?=.{1,255}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::(?:[1-9]\d{0,3}|[1-5]\d{4}|6[0-4]\d{3}|65[0-4]\d{2}|655[0-2]\d|6553[0-5]))?$/;
+export const SERVER_MEMORY_MIN_MB = 1024;
+export const SERVER_MEMORY_MAX_MB = 32768;
+
+export function listRevisions(id: string): Promise<ApiResult<ServerRevision[]>> {
+  return request<ServerRevision[]>(`/servers/${encodeURIComponent(id)}/revisions`);
+}
+
+export function publishServer(id: string): Promise<ApiResult<ServerRevision>> {
+  return postJson<ServerRevision>(`/servers/${encodeURIComponent(id)}/publish`, {});
+}
+
+export function getManifestPreview(id: string): Promise<ApiResult<ServerManifest>> {
+  return request<ServerManifest>(`/servers/${encodeURIComponent(id)}/manifest-preview`);
+}

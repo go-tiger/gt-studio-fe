@@ -48,3 +48,46 @@
     justify-content: flex-start;
   }
 }
+.server-tabs {
+  margin-bottom: 24px;
+  width: fit-content;
+  max-width: 100%;
+}
+.server-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.admin-table.server-revisions li {
+  grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+.admin-table.server-files li {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.server-file-path {
+  overflow-wrap: anywhere;
+}
+.server-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+}
+.server-facts dt {
+  color: var(--fg2);
+}
+.server-facts dd {
+  margin: 0;
+}
+.field.wide {
+  grid-column: 1 / -1;
+}
+textarea.input {
+  resize: vertical;
+}
+@media (max-width: 720px) {
+  .admin-table.server-revisions li,
+  .admin-table.server-files li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
