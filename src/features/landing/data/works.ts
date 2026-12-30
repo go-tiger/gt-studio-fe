@@ -253,7 +253,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2021/07/31',
       players: '',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/3.jpg',
     },
     {
       title: '악령 술래잡기 2',
@@ -343,7 +343,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2024/11/02',
       players: '9명',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/12.jpg',
     },
     {
       title: '픽셀몬 스터디 서버',
@@ -363,7 +363,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2024/12/31',
       players: '40명',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/14.jpg',
     },
     {
       title: '가습기의 노래교실',
@@ -383,7 +383,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2025/01/17',
       players: '14명',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/16.jpg',
     },
     {
       title: '돗켓몬',
@@ -403,7 +403,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2025/02/22',
       players: '27명',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/18.jpg',
     },
     {
       title: '제1회 스트리머 마크 대 운동회',
@@ -503,7 +503,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2025/10/06',
       players: '',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/28.jpg',
     },
     {
       title: '딥플러스',
@@ -533,7 +533,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2025/12/31',
       players: '',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/31.jpg',
     },
     {
       title: '유니 3주년 콘텐츠',
@@ -543,7 +543,7 @@ export const WORKS: Record<WorkKind, Work[]> = {
       date: '2026/01/12',
       players: '',
       youtubeId: '',
-      thumb: '',
+      thumb: '/works/server/32.jpg',
     },
     {
       title: '추락',
