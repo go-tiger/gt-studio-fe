@@ -156,7 +156,10 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
       {!distroReady && !generated && <p className='muted'>배포 파일을 먼저 만들어야 런처를 만들 수 있습니다.</p>}
       {state === 'generating' && <p className='muted'>원본을 받아 의뢰 값으로 바꾸고 저장소에 올리는 중입니다.</p>}
       {state === 'building' && (
-        <p className='muted'>저장소에 올렸고 GitHub에서 설치 파일을 만드는 중입니다. 보통 몇 분 걸립니다.</p>
+        <p className='muted'>
+          저장소에 올렸고 GitHub에서 설치 파일을 만드는 중입니다. 보통 몇 분 걸리고, 파일이 모두 올라오면 릴리즈가
+          자동으로 게시됩니다.
+        </p>
       )}
       {build?.error && (state === 'failed' || state === 'build_failed') && (
         <p className='form-alert' role='alert'>
@@ -208,7 +211,10 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
         )}
       </div>
       {!build?.released && state === 'built' && (
-        <p className='muted'>릴리즈는 아직 초안입니다. GitHub에서 게시하면 설치된 런처가 새 버전을 알게 됩니다.</p>
+        <p className='muted'>
+          릴리즈는 아직 초안입니다. 곧 자동으로 게시됩니다. 계속 초안이면 경고를 확인하고 GitHub에서 직접 게시해 주세요.
+          게시하면 설치된 런처가 새 버전을 알게 됩니다.
+        </p>
       )}
       {notice && <p className='muted'>{notice}</p>}
       {error && (
