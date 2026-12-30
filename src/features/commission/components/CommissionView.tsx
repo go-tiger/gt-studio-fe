@@ -389,7 +389,7 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
           <StatusPill status={detail.status} />
         </div>
       </div>
-      <ol className='stepper' aria-label='의뢰 진행 상태'>
+      <ol className='stepper boxed' aria-label='의뢰 진행 상태'>
         {COMMISSION_STATUSES.map((status, index) => (
           <li
             key={status}
@@ -397,7 +397,10 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
             data-n={index + 1}
             aria-current={index === current ? 'step' : undefined}
           >
-            {COMMISSION_STATUS_INFO[status].label}
+            <span className='step-box'>
+              <span className='step-n'>{index + 1}</span>
+              {COMMISSION_STATUS_INFO[status].label}
+            </span>
           </li>
         ))}
       </ol>
