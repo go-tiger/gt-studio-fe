@@ -12,7 +12,7 @@ export default function AdminCommissionsPage() {
   return (
     <>
       <SiteHeader />
-      <main className='appview'>
+      <main id='main' className='appview'>
         <div className='wrap'>
           <Suspense>
             <AdminCommissions />

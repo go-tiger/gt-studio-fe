@@ -12,7 +12,7 @@ export default function LoginPage() {
   return (
     <>
       <SiteHeader />
-      <main className='login dark'>
+      <main id='main' className='login dark'>
         <div className='wrap'>
           <Link className='back' href='/'>
             ← 처음으로

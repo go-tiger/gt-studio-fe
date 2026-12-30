@@ -28,7 +28,7 @@ function Card({ kind, w }: { kind: WorkKind; w: Work }) {
   }
   const inner = src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={w.title} loading='lazy' onError={onImageError} />
+    <img src={src} alt={w.title} width={640} height={360} loading='lazy' onError={onImageError} />
   ) : (
     <span className='ph'>
       <b>{LABEL[kind]}</b>이미지 준비 중
@@ -89,6 +89,14 @@ export default function Works() {
     setAll(false);
   }
 
+  function onTabKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const next: WorkKind = kind === 'launcher' ? 'server' : 'launcher';
+    selectKind(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  }
+
   function selectYear(y: string) {
     setYear(y);
     setAll(false);
@@ -106,7 +114,7 @@ export default function Works() {
               <strong>{WORKS.server.length}</strong>개입니다.
             </p>
           </div>
-          <div className='tabs' role='tablist' aria-label='작업 종류'>
+          <div className='tabs' role='tablist' aria-label='작업 종류' onKeyDown={onTabKey}>
             {(['launcher', 'server'] as const).map(k => (
               <button
                 key={k}
@@ -115,6 +123,7 @@ export default function Works() {
                 role='tab'
                 id={`tab-${k}`}
                 aria-selected={kind === k}
+                tabIndex={kind === k ? 0 : -1}
                 aria-controls='works-list'
                 onClick={() => selectKind(k)}
               >

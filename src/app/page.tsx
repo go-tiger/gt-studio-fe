@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id='main'>
         <Hero />
         <div className='grass' aria-hidden='true'></div>
         <Services />

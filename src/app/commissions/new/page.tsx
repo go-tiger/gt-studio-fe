@@ -11,7 +11,7 @@ export default function NewCommissionPage() {
   return (
     <>
       <SiteHeader />
-      <main className='appview'>
+      <main id='main' className='appview'>
         <div className='wrap'>
           <CommissionForm />
         </div>

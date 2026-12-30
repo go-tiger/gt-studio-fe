@@ -11,7 +11,7 @@ export default function AdminRequestsPage() {
   return (
     <>
       <SiteHeader />
-      <main className='appview'>
+      <main id='main' className='appview'>
         <div className='wrap'>
           <AdminRequests />
         </div>

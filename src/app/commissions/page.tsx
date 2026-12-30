@@ -11,7 +11,7 @@ export default function CommissionsPage() {
   return (
     <>
       <SiteHeader />
-      <main className='appview'>
+      <main id='main' className='appview'>
         <div className='wrap'>
           <MyCommissions />
         </div>

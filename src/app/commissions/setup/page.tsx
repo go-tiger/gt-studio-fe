@@ -12,7 +12,7 @@ export default function CommissionSetupPage() {
   return (
     <>
       <SiteHeader />
-      <main className='appview wide'>
+      <main id='main' className='appview wide'>
         <div className='wrap'>
           <Suspense>
             <SetupWizard />

@@ -327,12 +327,23 @@
   border: 0;
   padding: 0 20px;
 }
+.tab {
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+.tab:hover {
+  background: var(--stone);
+}
 .tab + .tab {
   border-left: 1px solid var(--fg);
 }
 .tab[aria-selected='true'] {
   background: var(--fg);
   color: #fff;
+}
+.tab[aria-selected='true']:hover {
+  background: var(--fg);
 }
 .tab span {
   font-family: var(--pixel);
@@ -355,7 +366,9 @@
   cursor: pointer;
   font-variant-numeric: tabular-nums;
   padding: 0 16px;
-  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+  transition:
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
 }
 .chip:hover {
   border-color: var(--fg3);
@@ -489,7 +502,9 @@
   color: var(--fg);
   cursor: pointer;
   padding: 0 24px;
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
 }
 .more button:hover {
   background: var(--fg);

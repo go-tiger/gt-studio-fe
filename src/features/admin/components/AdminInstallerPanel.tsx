@@ -176,6 +176,7 @@ export default function AdminInstallerPanel({
           {INSTALLER_PLATFORMS.length > 1 && (
             <select
               id='installer-platform'
+              aria-label='설치 파일 운영체제'
               className='input'
               value={platform}
               onChange={event => setPlatform(event.target.value as InstallerPlatform)}
