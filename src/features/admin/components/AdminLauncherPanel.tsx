@@ -7,6 +7,7 @@ import {
   getLauncherBuild,
   importLauncherInstaller,
   type LauncherBuild,
+  launcherAssetUrl,
   type LauncherBuildState,
 } from '@/features/admin/lib/admin';
 import { formatDateTime } from '@/shared/lib/format';
@@ -175,8 +176,11 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
       {build?.assets.length ? (
         <ul className='muted'>
           {build.assets.map(asset => (
-            <li key={asset.name}>
-              {asset.name} ({formatSize(asset.size)})
+            <li key={asset.id}>
+              <a href={launcherAssetUrl(detail.id, asset.id)} download={asset.name}>
+                {asset.name}
+              </a>{' '}
+              ({formatSize(asset.size)})
             </li>
           ))}
         </ul>

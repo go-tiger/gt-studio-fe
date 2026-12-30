@@ -155,12 +155,16 @@ export type LauncherBuild = {
   releaseUrl: string | null;
   released: boolean;
   buildUrl: string | null;
-  assets: { name: string; size: number }[];
+  assets: { id: string; name: string; size: number }[];
   installerImportable: boolean;
 };
 
 export function getLauncherBuild(id: string): Promise<ApiResult<LauncherBuild>> {
   return request<LauncherBuild>(commissionPath(id, '/launcher'));
+}
+
+export function launcherAssetUrl(id: string, assetId: string): string {
+  return `${API_URL}${commissionPath(id, `/launcher/assets/${encodeURIComponent(assetId)}/download`)}`;
 }
 
 export function generateLauncher(id: string): Promise<ApiResult<LauncherBuild>> {
