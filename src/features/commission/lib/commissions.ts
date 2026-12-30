@@ -12,7 +12,7 @@ export type CommissionInput = {
   launcherType: LauncherType;
   deadline: string;
   note?: string;
-  coRequesterUsername?: string;
+  coRequesterUsernames?: string[];
 };
 
 export type CommissionCreated = {
@@ -247,10 +247,10 @@ const SERVER_CODES: CommissionErrorCode[] = [
   'IMAGE_LIMIT',
 ];
 
-function withoutEmpty(input: CommissionInput): Record<string, string> {
+function withoutEmpty(input: CommissionInput): Record<string, string | string[]> {
   return Object.fromEntries(
-    Object.entries(input).filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== ''
+    Object.entries(input).filter((entry): entry is [string, string | string[]] =>
+      Array.isArray(entry[1]) ? entry[1].length > 0 : typeof entry[1] === 'string' && entry[1].trim() !== ''
     )
   );
 }

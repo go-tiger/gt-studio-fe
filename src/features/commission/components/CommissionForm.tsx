@@ -34,8 +34,27 @@ type Draft = {
   coRequesterUsername: string;
 };
 
+export const MAX_CO_REQUESTERS = 3;
+
+const DISCORD_NAME = /^[a-z0-9._]{2,32}$/;
+
+function parseCoRequesters(text: string): string[] {
+  const names = text
+    .split(/[\s,;]+/)
+    .map(name => name.replace(/^@+/, '').toLowerCase())
+    .filter(Boolean);
+  return [...new Set(names)];
+}
+
 type FieldKey =
-  'minecraftVersion' | 'modLoader' | 'loaderVersion' | 'launcherName' | 'folderName' | 'launcherType' | 'deadline';
+  | 'coRequesterUsername'
+  | 'minecraftVersion'
+  | 'modLoader'
+  | 'loaderVersion'
+  | 'launcherName'
+  | 'folderName'
+  | 'launcherType'
+  | 'deadline';
 
 type VersionList =
   { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; versions: string[] };
@@ -114,6 +133,12 @@ function validate(draft: Draft): Partial<Record<FieldKey, string>> {
     if (!value || (field.key === 'deadline' && value < todayInSeoul())) errors[field.key] = field.message;
   }
   if (!errors.folderName && !isValidFolderName(draft.folderName)) errors.folderName = FOLDER_NAME_MESSAGE;
+  const coNames = parseCoRequesters(draft.coRequesterUsername);
+  if (coNames.length > MAX_CO_REQUESTERS) {
+    errors.coRequesterUsername = `함께할 분은 ${MAX_CO_REQUESTERS}명까지 적을 수 있습니다.`;
+  } else if (coNames.some(name => !DISCORD_NAME.test(name))) {
+    errors.coRequesterUsername = 'Discord 사용자 이름은 영문 소문자, 숫자, 밑줄(_), 마침표(.) 2~32자입니다.';
+  }
   return errors;
 }
 
@@ -127,7 +152,7 @@ function toInput(draft: Draft): CommissionInput {
     launcherType: draft.launcherType as LauncherType,
     deadline: draft.deadline,
     note: draft.note.trim(),
-    coRequesterUsername: draft.coRequesterUsername.replace(/\s+/g, '').replace(/^@+/, '').toLowerCase(),
+    coRequesterUsernames: parseCoRequesters(draft.coRequesterUsername),
   };
 }
 
@@ -364,6 +389,10 @@ export default function CommissionForm() {
     const found = validate(draft);
     setErrors(found);
     const first = REQUIRED_FIELDS.find(field => found[field.key]);
+    if (!first && found.coRequesterUsername) {
+      document.getElementById('n-co')?.focus();
+      return;
+    }
     if (first) {
       const target =
         first.key === 'launcherType'
@@ -463,10 +492,10 @@ export default function CommissionForm() {
                   <dd>{input.note}</dd>
                 </>
               )}
-              {input.coRequesterUsername && (
+              {input.coRequesterUsernames && input.coRequesterUsernames.length > 0 && (
                 <>
                   <dt>함께할 분</dt>
-                  <dd>{input.coRequesterUsername} (관리자 확인 후 추가)</dd>
+                  <dd>{input.coRequesterUsernames.join(', ')} (관리자 확인 후 추가)</dd>
                 </>
               )}
             </dl>
@@ -869,15 +898,25 @@ export default function CommissionForm() {
                 className='input'
                 id='n-co'
                 value={draft.coRequesterUsername}
-                maxLength={33}
-                placeholder='예: example_user'
+                maxLength={130}
+                placeholder='예: example_user, other_user'
                 autoComplete='off'
-                aria-describedby='n-co-hint'
-                onChange={event => update('coRequesterUsername', event.target.value)}
+                aria-invalid={Boolean(errors.coRequesterUsername)}
+                aria-describedby={describedBy('n-co-hint', errors.coRequesterUsername && 'n-co-err')}
+                onChange={event => {
+                  update('coRequesterUsername', event.target.value);
+                  clearFieldError('coRequesterUsername');
+                }}
               />
               <span className='hint' id='n-co-hint'>
-                관리자가 확인한 뒤 부 의뢰자로 추가됩니다. 그분도 GT Studio Discord 서버에 참여해야 합니다.
+                여러 명이면 쉼표나 띄어쓰기로 나눠 {MAX_CO_REQUESTERS}명까지 적을 수 있습니다. 관리자가 확인한 뒤 부
+                의뢰자로 추가됩니다. 그분들도 GT Studio Discord 서버에 참여해야 합니다.
               </span>
+              {errors.coRequesterUsername && (
+                <span className='err' id='n-co-err' role='alert'>
+                  {errors.coRequesterUsername}
+                </span>
+              )}
             </div>
           </section>
 
