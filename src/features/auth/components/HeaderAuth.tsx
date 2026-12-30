@@ -29,6 +29,11 @@ export default function HeaderAuth() {
       <Link className='header-link' href='/commissions'>
         내 의뢰
       </Link>
+      {(state.me.role === 'admin' || state.me.managesServers) && (
+        <Link className='header-link' href='/servers'>
+          서버
+        </Link>
+      )}
       {state.me.role === 'admin' && (
         <Link className='header-link' href='/admin/commissions'>
           관리

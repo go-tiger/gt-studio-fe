@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 const LINKS = [
   { href: '/admin/commissions', label: '의뢰' },
   { href: '/admin/requests', label: '수정 요청' },
+  { href: '/servers', label: '서버' },
 ];
 
 export default function AdminNav() {

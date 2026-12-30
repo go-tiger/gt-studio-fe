@@ -1,0 +1,147 @@
+import {
+  type ApiResult,
+  type CommissionErrorCode,
+  postJson,
+  request,
+  sendJson,
+} from '@/features/commission/lib/commissions';
+import type { ModLoader } from '@/shared/lib/minecraft';
+
+export type ServerVisibility = 'public' | 'members_only';
+
+export const VISIBILITY_OPTIONS: { value: ServerVisibility; label: string; hint: string }[] = [
+  { value: 'public', label: '공개', hint: '런처를 쓰는 누구나 서버 목록에서 볼 수 있습니다.' },
+  {
+    value: 'members_only',
+    label: '참가자 전용',
+    hint: '참가자로 등록된 마인크래프트 계정으로 로그인한 사람에게만 보입니다.',
+  },
+];
+
+export function visibilityLabel(visibility: ServerVisibility): string {
+  return VISIBILITY_OPTIONS.find(option => option.value === visibility)?.label ?? visibility;
+}
+
+export type ServerSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  visibility: ServerVisibility;
+  minecraftVersion: string;
+  modLoader: ModLoader;
+  latestRevision: number;
+  publishedAt: string | null;
+};
+
+export type Server = ServerSummary & {
+  description: string | null;
+  notice: string | null;
+  iconUrl: string | null;
+  backgroundUrl: string | null;
+  address: string | null;
+  discordUrl: string | null;
+  homepageUrl: string | null;
+  loaderVersion: string;
+  memoryMinMb: number | null;
+  memoryMaxMb: number | null;
+  hasUnpublishedChanges: boolean;
+  createdAt: string;
+};
+
+export type ServerCreateInput = {
+  slug: string;
+  name: string;
+  minecraftVersion: string;
+  modLoader: ModLoader;
+  loaderVersion: string;
+  visibility: ServerVisibility;
+};
+
+export type ServerUpdateInput = Partial<{
+  name: string;
+  description: string | null;
+  notice: string | null;
+  iconUrl: string | null;
+  backgroundUrl: string | null;
+  address: string | null;
+  discordUrl: string | null;
+  homepageUrl: string | null;
+  visibility: ServerVisibility;
+  minecraftVersion: string;
+  modLoader: ModLoader;
+  loaderVersion: string;
+  memoryMinMb: number | null;
+  memoryMaxMb: number | null;
+}>;
+
+export type ServerStaff = {
+  userId: string;
+  name: string;
+  username: string | null;
+  avatarUrl: string;
+  addedAt: string;
+};
+
+export const SERVER_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const ERROR_MESSAGES: Partial<Record<CommissionErrorCode, string>> = {
+  SERVER_SLUG_TAKEN: '이미 쓰고 있는 주소 이름입니다. 지운 서버의 이름도 다시 쓸 수 없습니다.',
+  INVALID_LOADER_VERSION: '선택한 게임 버전에 없는 로더 버전입니다.',
+  LOADER_UNAVAILABLE: '로더 버전을 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+  SERVER_HAS_ITEMS: '모드나 파일을 담은 서버는 게임 버전과 로더를 바꿀 수 없습니다.',
+  ADMIN_ONLY_FIELD: '이름, 공개 범위, 게임 버전, 로더는 총관리자만 바꿀 수 있습니다.',
+  ALREADY_STAFF: '이미 운영진입니다.',
+  USER_NOT_FOUND: 'GT Studio 웹에 로그인한 적이 없는 사용자입니다. 한 번 로그인하게 한 뒤 다시 시도해 주세요.',
+  STAFF_LIMIT: '운영진은 더 추가할 수 없습니다.',
+  ALREADY_PARTICIPANT: '이미 참가자입니다.',
+  PARTICIPANT_LIMIT: '참가자는 더 추가할 수 없습니다.',
+  MINECRAFT_ACCOUNT_NOT_FOUND: '그 닉네임의 마인크래프트 계정을 찾지 못했습니다.',
+  MINECRAFT_UNAVAILABLE: '마인크래프트 계정 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+  NOTHING_TO_PUBLISH: '게시할 변경 사항이 없습니다.',
+  FILE_UNAVAILABLE: '파일을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+  INVALID_MEMORY_RANGE: '최소 메모리는 최대 메모리보다 클 수 없습니다.',
+  FORBIDDEN: '권한이 없습니다.',
+  NOT_FOUND: '없거나 접근할 수 없는 서버입니다.',
+  UNAUTHORIZED: '로그인이 필요합니다.',
+  NETWORK: '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+  INVALID: '입력한 값을 확인해 주세요.',
+};
+
+export function serverErrorMessage(code: CommissionErrorCode, message?: string): string {
+  return ERROR_MESSAGES[code] ?? message ?? '처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+}
+
+export function listServers(): Promise<ApiResult<ServerSummary[]>> {
+  return request<ServerSummary[]>('/servers');
+}
+
+export function getServer(id: string): Promise<ApiResult<Server>> {
+  return request<Server>(`/servers/${encodeURIComponent(id)}`);
+}
+
+export function createServer(input: ServerCreateInput): Promise<ApiResult<Server>> {
+  return postJson<Server>('/servers', input);
+}
+
+export function updateServer(id: string, input: ServerUpdateInput): Promise<ApiResult<Server>> {
+  return sendJson<Server>('PATCH', `/servers/${encodeURIComponent(id)}`, input);
+}
+
+export async function deleteServer(id: string): Promise<ApiResult<null>> {
+  const result = await request<unknown>(`/servers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  return result.ok ? { ok: true, data: null } : result;
+}
+
+export function listStaff(id: string): Promise<ApiResult<ServerStaff[]>> {
+  return request<ServerStaff[]>(`/servers/${encodeURIComponent(id)}/staff`);
+}
+
+export function addStaff(id: string, discordUsername: string): Promise<ApiResult<ServerStaff[]>> {
+  return postJson<ServerStaff[]>(`/servers/${encodeURIComponent(id)}/staff`, { discordUsername });
+}
+
+export function removeStaff(id: string, userId: string): Promise<ApiResult<ServerStaff[]>> {
+  return request<ServerStaff[]>(`/servers/${encodeURIComponent(id)}/staff/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+  });
+}

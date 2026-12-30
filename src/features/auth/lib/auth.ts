@@ -11,6 +11,7 @@ export type Me = {
   avatarUrl: string;
   role: 'user' | 'admin';
   guildMember: boolean | null;
+  managesServers?: boolean;
 };
 
 export type MeState = { status: 'loading' } | { status: 'guest' } | { status: 'error' } | { status: 'user'; me: Me };
