@@ -50,7 +50,7 @@ export default function StepConfirm({ id, setup, setSetup, justSubmitted, resubm
             : '관리자가 확인하면 작업이 시작됩니다. 작업이 시작되면 설정이 잠기고, 바꾸고 싶은 내용은 수정 요청으로 보냅니다.'}
         </p>
         <div className='actions-row'>
-          <Link className='btn btn-main' href={`/commissions/view?id=${id}`}>
+          <Link className='btn btn-main' href={`/commissions/view?id=${encodeURIComponent(id)}`}>
             내 의뢰로 가기
           </Link>
         </div>

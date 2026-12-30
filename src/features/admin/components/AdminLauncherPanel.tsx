@@ -11,6 +11,7 @@ import {
   type LauncherBuildState,
 } from '@/features/admin/lib/admin';
 import { formatDateTime } from '@/shared/lib/format';
+import { safeHttpUrl } from '@/shared/lib/safe-url';
 import { useElapsed } from '@/shared/lib/useElapsed';
 
 const GENERATING_POLL_MS = 4000;
@@ -133,13 +134,13 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
       {build?.repositoryUrl && (
         <p>
           저장소:{' '}
-          <a href={build.repositoryUrl} target='_blank' rel='noopener noreferrer'>
+          <a href={safeHttpUrl(build.repositoryUrl)} target='_blank' rel='noopener noreferrer'>
             {build.repositoryUrl.replace('https://github.com/', '')}
           </a>
           {build.releaseUrl && (
             <>
               {', '}
-              <a href={build.releaseUrl} target='_blank' rel='noopener noreferrer'>
+              <a href={safeHttpUrl(build.releaseUrl)} target='_blank' rel='noopener noreferrer'>
                 {build.released ? '릴리즈' : '릴리즈 초안'}
               </a>
             </>
@@ -147,7 +148,7 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
           {build.buildUrl && (
             <>
               {', '}
-              <a href={build.buildUrl} target='_blank' rel='noopener noreferrer'>
+              <a href={safeHttpUrl(build.buildUrl)} target='_blank' rel='noopener noreferrer'>
                 빌드 기록
               </a>
             </>

@@ -32,7 +32,8 @@ function parseStep(value: string | null): number {
 }
 
 function viewHref(id: string, admin = false): string {
-  return admin ? `/admin/commissions/view?id=${id}` : `/commissions/view?id=${id}`;
+  const q = encodeURIComponent(id);
+  return admin ? `/admin/commissions/view?id=${q}` : `/commissions/view?id=${q}`;
 }
 
 function PlainHead({ id, admin = false }: { id: string | null; admin?: boolean }) {
@@ -134,7 +135,7 @@ function Wizard({ id, step, admin }: { id: string; step: number; admin: boolean 
   function goTo(next: number) {
     setJustSubmitted(false);
     setSubmitError(null);
-    router.replace(`/commissions/setup?id=${id}&step=${next}`, { scroll: false });
+    router.replace(`/commissions/setup?id=${encodeURIComponent(id)}&step=${next}`, { scroll: false });
     window.scrollTo({ top: 0 });
   }
 
@@ -240,7 +241,7 @@ function Wizard({ id, step, admin }: { id: string; step: number; admin: boolean 
           return (
             <li key={label} className={n < step ? 'done' : n === step ? 'now' : ''} data-n={n}>
               <a
-                href={`/commissions/setup?id=${id}&step=${n}`}
+                href={`/commissions/setup?id=${encodeURIComponent(id)}&step=${n}`}
                 aria-current={n === step ? 'step' : undefined}
                 onClick={event => {
                   event.preventDefault();

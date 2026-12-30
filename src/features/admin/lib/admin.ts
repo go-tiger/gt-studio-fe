@@ -245,9 +245,9 @@ export function uploadInstaller(
 }
 
 export function deleteInstaller(id: string, platform: InstallerPlatform): Promise<ApiResult<null>> {
-  return request<null>(commissionPath(id, `/installers/${platform}`), { method: 'DELETE' });
+  return request<null>(commissionPath(id, `/installers/${encodeURIComponent(platform)}`), { method: 'DELETE' });
 }
 
 export function adminInstallerDownloadUrl(id: string, platform: InstallerPlatform): string {
-  return `${API_URL}${commissionPath(id, `/installers/${platform}/download`)}`;
+  return `${API_URL}${commissionPath(id, `/installers/${encodeURIComponent(platform)}/download`)}`;
 }

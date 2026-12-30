@@ -9,6 +9,7 @@ import {
 } from '@/features/admin/lib/admin';
 import type { ApiResult, DistroBuildState } from '@/features/commission/lib/commissions';
 import { formatDateTime } from '@/shared/lib/format';
+import { safeHttpUrl } from '@/shared/lib/safe-url';
 import { useElapsed } from '@/shared/lib/useElapsed';
 
 export const DISTRO_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9]{1,38}$/;
@@ -113,7 +114,7 @@ export default function AdminDistroPanel({ detail, onUpdated }: Props) {
       {repo ? (
         <p>
           저장소:{' '}
-          <a href={repo.repositoryUrl} target='_blank' rel='noopener noreferrer'>
+          <a href={safeHttpUrl(repo.repositoryUrl)} target='_blank' rel='noopener noreferrer'>
             {repo.name}
           </a>
         </p>
