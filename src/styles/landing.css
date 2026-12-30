@@ -27,7 +27,7 @@
   background: var(--accent-hi);
   width: 8px;
   height: 8px;
-  animation: blink 1.2s steps(2, end) infinite;
+  animation: blink 1.2s steps(2, end) 4;
 }
 @keyframes blink {
   50% {

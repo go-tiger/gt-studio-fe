@@ -228,7 +228,7 @@ export default function LauncherPreview({
                     </div>
                     <label className='lp-resolution'>
                       해상도 설정:{' '}
-                      <select defaultValue='1280x720'>
+                      <select name='resolution' autoComplete='off' defaultValue='1280x720'>
                         <option>1280x720</option>
                         <option>1920x1080</option>
                       </select>

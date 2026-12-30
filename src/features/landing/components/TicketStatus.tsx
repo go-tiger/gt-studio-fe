@@ -11,7 +11,15 @@ export default function TicketStatus() {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => setNow(i => (i + 1) % STATUS.length), INTERVAL_MS);
+    const id = setInterval(() => {
+      setNow(i => {
+        if (i >= STATUS.length - 1) {
+          clearInterval(id);
+          return i;
+        }
+        return i + 1;
+      });
+    }, INTERVAL_MS);
     return () => clearInterval(id);
   }, []);
 
