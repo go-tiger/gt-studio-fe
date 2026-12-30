@@ -138,8 +138,7 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
           </a>
           {build.releaseUrl && (
             <>
-              {' '}
-              ·{' '}
+              {', '}
               <a href={build.releaseUrl} target='_blank' rel='noopener noreferrer'>
                 {build.released ? '릴리즈' : '릴리즈 초안'}
               </a>
@@ -147,8 +146,7 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
           )}
           {build.buildUrl && (
             <>
-              {' '}
-              ·{' '}
+              {', '}
               <a href={build.buildUrl} target='_blank' rel='noopener noreferrer'>
                 빌드 기록
               </a>

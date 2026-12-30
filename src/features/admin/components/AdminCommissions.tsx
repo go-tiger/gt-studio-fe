@@ -51,7 +51,6 @@ function Head() {
       <AdminNav />
       <div className='page-head'>
         <div>
-          <span className='eyebrow'>ADMIN</span>
           <h1>의뢰 관리</h1>
         </div>
       </div>
