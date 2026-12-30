@@ -317,7 +317,8 @@ fieldset.plain {
 .tree .pill {
   white-space: normal;
 }
-.file .btn {
+.file .trow > .btn,
+.file .trow > .confirm-inline {
   margin-left: auto;
 }
 .bar {

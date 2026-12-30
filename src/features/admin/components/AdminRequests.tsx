@@ -222,15 +222,13 @@ function RequestList() {
 
   return (
     <>
-      <div className='tabs loader-tabs' role='tablist' aria-label='요청 상태'>
+      <div className='tabs loader-tabs' role='group' aria-label='요청 상태'>
         {TABS.map(t => (
           <button
             key={t.value}
             type='button'
             className='tab'
-            role='tab'
-            aria-selected={tab === t.value}
-            aria-controls='request-list'
+            aria-pressed={tab === t.value}
             onClick={() => {
               if (t.value === tab) return;
               setList({ status: 'loading' });
@@ -241,7 +239,7 @@ function RequestList() {
           </button>
         ))}
       </div>
-      <section className='panel' id='request-list' role='tabpanel'>
+      <section className='panel' id='request-list'>
         {body}
       </section>
     </>

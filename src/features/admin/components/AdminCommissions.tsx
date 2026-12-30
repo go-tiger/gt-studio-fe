@@ -144,15 +144,8 @@ function CommissionList() {
           처리 필요
           {data && <span>{data.attentionCount}</span>}
         </button>
-        <div className='tabs admin-status-tabs' role='tablist' aria-label='의뢰 상태'>
-          <button
-            type='button'
-            className='tab'
-            role='tab'
-            aria-selected={!status}
-            aria-controls='commission-list'
-            onClick={() => go({ q, attention })}
-          >
+        <div className='tabs admin-status-tabs' role='group' aria-label='의뢰 상태'>
+          <button type='button' className='tab' aria-pressed={!status} onClick={() => go({ q, attention })}>
             전체
             {all !== null && <span>{all}</span>}
           </button>
@@ -161,9 +154,7 @@ function CommissionList() {
               key={s}
               type='button'
               className='tab'
-              role='tab'
-              aria-selected={status === s}
-              aria-controls='commission-list'
+              aria-pressed={status === s}
               onClick={() => go({ status: s, q, attention })}
             >
               {COMMISSION_STATUS_INFO[s].label}
@@ -181,7 +172,7 @@ function CommissionList() {
           onChange={event => setText(event.target.value)}
         />
       </div>
-      <section className='panel' id='commission-list' role='tabpanel'>
+      <section className='panel' id='commission-list'>
         {list.status === 'loading' && <p className='muted'>목록을 불러오는 중</p>}
         {list.status === 'error' && (
           <>

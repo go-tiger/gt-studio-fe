@@ -1,5 +1,6 @@
 'use client';
 
+import ConfirmButton from '@/shared/components/ConfirmButton';
 import Image from 'next/image';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import type { CommissionErrorCode, PillClass } from '@/features/commission/lib/commissions';
@@ -416,16 +417,15 @@ export default function StepItems({ id, setup, locked, save, setSetup }: StepPro
                         ))}
                       </select>
                     )}
-                    <button
-                      type='button'
-                      className='btn btn-ghost sm'
+                    <ConfirmButton
+                      label='빼기'
+                      confirmLabel='빼기'
+                      ariaLabel={`${item.name} 빼기`}
+                      question={`${item.name} 뺄까요?`}
                       disabled={Boolean(item.requiredBy)}
                       title={item.requiredBy ? '다른 항목에 필요해서 뺄 수 없습니다' : undefined}
-                      aria-label={`${item.name} 빼기`}
-                      onClick={() => onRemove(item)}
-                    >
-                      빼기
-                    </button>
+                      onConfirm={() => void onRemove(item)}
+                    />
                   </div>
                 </li>
               ))}

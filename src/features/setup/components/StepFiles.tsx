@@ -1,5 +1,6 @@
 'use client';
 
+import ConfirmButton from '@/shared/components/ConfirmButton';
 import { type DragEvent, type FormEvent, type ReactNode, useRef, useState } from 'react';
 import type { CommissionErrorCode, PillClass } from '@/features/commission/lib/commissions';
 import {
@@ -367,7 +368,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
     const { item } = entry;
     const requirement = REQUIREMENTS.find(option => option.value === item.requirement);
     return (
-      <li key={`item:${item.id}`} className='file' role='treeitem' aria-selected={false}>
+      <li key={`item:${item.id}`} className='file'>
         <div className='trow' style={{ '--d': depth } as React.CSSProperties}>
           <FileIcon />
           <span className='nm'>{entry.name}</span>
@@ -409,7 +410,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
     }
 
     return (
-      <li key={upload?.key ?? entry.path} className='file' role='treeitem' aria-selected={false}>
+      <li key={upload?.key ?? entry.path} className='file'>
         <div className='trow' style={{ '--d': depth } as React.CSSProperties}>
           <FileIcon />
           {file?.source === 'upload' ? (
@@ -424,15 +425,13 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
           {sameAsItem && <span className='pill pay'>2단계 항목과 이름이 같습니다</span>}
           {meta && <span className='meta'>{meta}</span>}
           {file && (
-            <button
-              type='button'
-              className='btn btn-ghost sm'
-              aria-label={`${entry.name} 삭제`}
+            <ConfirmButton
+              label='삭제'
+              ariaLabel={`${entry.name} 삭제`}
+              question={`${entry.name} 삭제할까요?`}
               disabled={locked}
-              onClick={() => onDelete(file)}
-            >
-              삭제
-            </button>
+              onConfirm={() => void onDelete(file)}
+            />
           )}
         </div>
         {error && (
@@ -454,7 +453,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
         );
       })
       .map(([path, message]) => (
-        <li key={`err:${path}`} className='file' role='treeitem' aria-selected={false}>
+        <li key={`err:${path}`} className='file'>
           <div className='trow' style={{ '--d': depth } as React.CSSProperties}>
             <FileIcon />
             <span className='nm'>{path.split('/').pop()}</span>
@@ -475,14 +474,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
       const open = !closed.has(dir.path);
       const top = !dir.path.includes('/');
       rows.push(
-        <li
-          key={`dir:${dir.path}`}
-          className={`dir${dragOver === dir.path ? ' over' : ''}`}
-          role='treeitem'
-          aria-expanded={open}
-          aria-selected={selected === dir.path}
-          {...dragProps(dir.path)}
-        >
+        <li key={`dir:${dir.path}`} className={`dir${dragOver === dir.path ? ' over' : ''}`} {...dragProps(dir.path)}>
           <div
             className={`trow dirrow${selected === dir.path ? ' sel' : ''}`}
             style={{ '--d': depth } as React.CSSProperties}
@@ -490,7 +482,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             <button
               type='button'
               className='tog'
-              aria-label={`${dir.name} ${open ? '접기' : '펼치기'}`}
+              aria-label={`${dir.name} 폴더`}
+              aria-expanded={open}
               onClick={() => toggle(dir.path)}
             >
               {open ? '▾' : '▸'}
@@ -508,7 +501,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
             <span className='cnt'>{countFiles(dir)}개</span>
           </div>
           {open && (
-            <ul role='group'>
+            <ul>
               {nodeRows(dir, depth + 1)}
               {failedRows(dir.path, depth + 1)}
             </ul>
@@ -687,13 +680,8 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
           <div className='treehead'>
             런처 폴더<span>설치할 때 게임 폴더에 그대로 들어갑니다</span>
           </div>
-          <ul role='tree' aria-label='런처 파일'>
-            <li
-              className={`dir${dragOver === '' ? ' over' : ''}`}
-              role='treeitem'
-              aria-selected={selected === ''}
-              {...dragProps('')}
-            >
+          <ul aria-label='런처 파일'>
+            <li className={`dir${dragOver === '' ? ' over' : ''}`} {...dragProps('')}>
               <div
                 className={`trow dirrow${selected === '' ? ' sel' : ''}`}
                 style={{ '--d': 0 } as React.CSSProperties}

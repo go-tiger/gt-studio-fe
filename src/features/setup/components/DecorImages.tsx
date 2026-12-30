@@ -1,5 +1,6 @@
 'use client';
 
+import ConfirmButton from '@/shared/components/ConfirmButton';
 import { type FormEvent, useRef, useState } from 'react';
 import {
   addBackgroundLink,
@@ -104,9 +105,13 @@ export default function DecorImages({ id, setup, locked, save, setSetup, logoSrc
             {busy === 'logo' ? '올리는 중' : logoUploaded ? '다른 로고 올리기' : '로고 올리기'}
           </button>
           {logoUploaded && (
-            <button type='button' className='btn btn-ghost sm' disabled={locked} onClick={onLogoRemove}>
-              올린 로고 지우기
-            </button>
+            <ConfirmButton
+              label='올린 로고 지우기'
+              confirmLabel='지우기'
+              question='올린 로고 지울까요?'
+              disabled={locked}
+              onConfirm={() => void onLogoRemove()}
+            />
           )}
           {logoUploaded && logoSrc && (
             <>
@@ -157,14 +162,14 @@ export default function DecorImages({ id, setup, locked, save, setSetup, logoSrc
                 <span className='meta'>
                   {background.source === 'upload' ? '파일' : '링크'} {formatSize(background.size)}
                 </span>
-                <button
-                  type='button'
-                  className='btn btn-ghost sm'
+                <ConfirmButton
+                  label='지우기'
+                  confirmLabel='지우기'
+                  ariaLabel={`배경 이미지 ${index + 1} 지우기`}
+                  question={`배경 이미지 ${index + 1} 지울까요?`}
                   disabled={locked}
-                  onClick={() => void onBackgroundRemove(background.id)}
-                >
-                  지우기
-                </button>
+                  onConfirm={() => void onBackgroundRemove(background.id)}
+                />
               </li>
             ))}
           </ul>

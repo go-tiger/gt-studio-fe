@@ -338,11 +338,13 @@
 .tab + .tab {
   border-left: 1px solid var(--fg);
 }
-.tab[aria-selected='true'] {
+.tab[aria-selected='true'],
+.tab[aria-pressed='true'] {
   background: var(--fg);
   color: #fff;
 }
-.tab[aria-selected='true']:hover {
+.tab[aria-selected='true']:hover,
+.tab[aria-pressed='true']:hover {
   background: var(--fg);
 }
 .tab span {
