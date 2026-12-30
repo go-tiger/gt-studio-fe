@@ -26,6 +26,7 @@ const FORBIDDEN_CHARS = /[\u0000-\u001f\u007f/\\:*?"<>|]/g;
 const RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 const MAX_PART_BYTES = 255;
 const MAX_DEPTH = 6;
+const ROOT_FILES = ['options.txt', 'servers.dat'];
 const CONFIG_EXTENSIONS = ['.toml', '.json', '.cfg', '.properties', '.txt'];
 
 type Upload = { key: string; path: string; loaded: number; total: number };
@@ -81,6 +82,7 @@ function joinPath(dir: string, name: string): string {
 
 function autoDir(fileName: string, selected: string): string {
   const lower = fileName.toLowerCase();
+  if (ROOT_FILES.includes(lower)) return '';
   if (lower.endsWith('.jar')) return 'mods';
   if (CONFIG_EXTENSIONS.some(ext => lower.endsWith(ext))) return 'config';
   return selected;
@@ -160,6 +162,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
   const [dragOver, setDragOver] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
+  const selectedLabel = selected === '' ? '맨 위(게임 폴더)' : `${selected}/`;
   const [renames, setRenames] = useState<Rename[]>([]);
 
   const uploadErrors: Partial<Record<CommissionErrorCode, string>> = {
@@ -338,7 +341,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
   }
 
   function dragProps(target: string | null) {
-    const key = target ?? '';
+    const key = target ?? '*';
     return {
       onDragOver: (event: DragEvent) => {
         if (locked || !event.dataTransfer.types.includes('Files')) return;
@@ -523,7 +526,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
         <h2>파일</h2>
         <div className='tools'>
           <span>
-            선택한 폴더 <strong>{selected}/</strong>
+            선택한 폴더 <strong>{selectedLabel}</strong>
           </span>
           <div className='tool-btns'>
             <button
@@ -568,7 +571,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
         {form === 'link' && (
           <form className='inline-form' onSubmit={onLink}>
             <label htmlFor='files-link' className='lbl'>
-              {selected}/ 에 추가할 링크
+              {selectedLabel} 에 추가할 링크
             </label>
             <div className='row-inline'>
               <input
@@ -613,7 +616,7 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
         {form === 'dir' && (
           <form className='inline-form' onSubmit={onNewDir}>
             <label htmlFor='files-dir' className='lbl'>
-              {selected}/ 안에 만들 폴더 이름
+              {selectedLabel} 안에 만들 폴더 이름
             </label>
             <div className='row-inline'>
               <input
@@ -680,17 +683,40 @@ export default function StepFiles({ id, setup, locked, save, setSetup }: StepPro
           </form>
         ))}
 
-        <div className={`tree${dragOver === '' ? ' over' : ''}`} {...dragProps(null)}>
+        <div className={`tree${dragOver === '*' ? ' over' : ''}`} {...dragProps(null)}>
           <div className='treehead'>
             런처 폴더<span>설치할 때 게임 폴더에 그대로 들어갑니다</span>
           </div>
           <ul role='tree' aria-label='런처 파일'>
+            <li
+              className={`dir${dragOver === '' ? ' over' : ''}`}
+              role='treeitem'
+              aria-selected={selected === ''}
+              {...dragProps('')}
+            >
+              <div
+                className={`trow dirrow${selected === '' ? ' sel' : ''}`}
+                style={{ '--d': 0 } as React.CSSProperties}
+              >
+                <DirIcon />
+                <button
+                  type='button'
+                  className='nm dir-btn'
+                  aria-pressed={selected === ''}
+                  onClick={() => setSelected('')}
+                >
+                  /
+                </button>
+                <span className='lbl'>맨 위(게임 폴더)</span>
+              </div>
+            </li>
             {nodeRows(tree, 0)}
             {failedRows('', 0)}
           </ul>
         </div>
         <p className='muted tree-msg'>
           파일을 폴더로 끌어다 놓으면 올라갑니다. 폴더를 정하지 않고 놓으면 파일 종류에 맞는 폴더로 들어갑니다.
+          options.txt와 servers.dat는 맨 위에 들어갑니다.
         </p>
       </section>
 
