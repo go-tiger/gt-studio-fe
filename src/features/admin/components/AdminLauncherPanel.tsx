@@ -11,6 +11,7 @@ import {
   type LauncherBuildState,
 } from '@/features/admin/lib/admin';
 import { formatDateTime } from '@/shared/lib/format';
+import { useElapsed } from '@/shared/lib/useElapsed';
 
 const GENERATING_POLL_MS = 4000;
 const BUILDING_POLL_MS = 15000;
@@ -77,6 +78,7 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
 
   const state = build?.state ?? 'none';
   const waiting = state === 'generating' || state === 'building';
+  const elapsed = useElapsed(build?.startedAt, waiting);
 
   useEffect(() => {
     if (!waiting) return;
@@ -125,6 +127,7 @@ export default function AdminLauncherPanel({ detail, onInstallersChanged }: Prop
       <h2>런처 설치 파일</h2>
       <p>
         상태: <span className={`pill ${info.pill}`}>{info.label}</span>
+        {elapsed && ` (경과 ${elapsed})`}
         {build?.version && ` v${build.version}`}
       </p>
       {build?.repositoryUrl && (

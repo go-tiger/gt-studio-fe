@@ -9,6 +9,7 @@ import {
 } from '@/features/admin/lib/admin';
 import type { ApiResult, DistroBuildState } from '@/features/commission/lib/commissions';
 import { formatDateTime } from '@/shared/lib/format';
+import { useElapsed } from '@/shared/lib/useElapsed';
 
 export const DISTRO_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9]{1,38}$/;
 export const DISTRO_NAME_HINT = '영문으로 시작하고 영문과 숫자만 써서 2~39자로 입력해 주세요.';
@@ -49,6 +50,7 @@ export default function AdminDistroPanel({ detail, onUpdated }: Props) {
 
   const build = detail.distroBuild;
   const generating = build?.state === 'generating';
+  const elapsed = useElapsed(build?.startedAt, generating);
 
   useEffect(() => {
     if (!generating) return;
@@ -139,6 +141,7 @@ export default function AdminDistroPanel({ detail, onUpdated }: Props) {
       )}
       <p>
         생성 상태: <span className={`pill ${info.pill}`}>{info.label}</span>
+        {elapsed && ` (경과 ${elapsed})`}
       </p>
       {build?.error && state !== 'generating' && (
         <p className='form-alert' role='alert'>
