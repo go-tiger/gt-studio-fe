@@ -13,11 +13,22 @@ function groupKey(kind: WorkKind, w: Work): string {
   return w.date.slice(0, 4);
 }
 
+function youtubeThumb(id: string, quality: 'maxresdefault' | 'hqdefault'): string {
+  return `https://img.youtube.com/vi/${encodeURIComponent(id)}/${quality}.jpg`;
+}
+
 function Card({ kind, w }: { kind: WorkKind; w: Work }) {
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const [quality, setQuality] = useState<'maxresdefault' | 'hqdefault' | null>('maxresdefault');
   const yt = w.youtubeId ? `https://www.youtube.com/watch?v=${encodeURIComponent(w.youtubeId)}` : '';
-  const inner = w.thumb ? (
+  const src = w.thumb && !thumbFailed ? w.thumb : w.youtubeId && quality ? youtubeThumb(w.youtubeId, quality) : '';
+  function onImageError() {
+    if (w.thumb && !thumbFailed) setThumbFailed(true);
+    else setQuality(current => (current === 'maxresdefault' ? 'hqdefault' : null));
+  }
+  const inner = src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={w.thumb} alt={w.title} loading='lazy' />
+    <img src={src} alt={w.title} loading='lazy' onError={onImageError} />
   ) : (
     <span className='ph'>
       <b>{LABEL[kind]}</b>이미지 준비 중
