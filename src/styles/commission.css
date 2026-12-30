@@ -81,6 +81,15 @@
   color: #fff;
   border-color: #367a23;
 }
+.badge {
+  display: inline-block;
+  background: #e3f3d6;
+  color: var(--accent-tx);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
 .preview-panel {
   margin-bottom: 24px;
 }
