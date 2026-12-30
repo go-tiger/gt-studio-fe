@@ -26,6 +26,7 @@ import { TicketButton } from './TicketButton';
 import DistributionPanel from './DistributionPanel';
 import InstallerDownloads, { detectPlatform } from './InstallerDownloads';
 import MemberGate from '@/features/auth/components/MemberGate';
+import { formatDateTime as formatFullDateTime } from '@/shared/lib/format';
 
 const CALLOUT: Record<CommissionStatus, { title: string; body: string }> = {
   pending: {
@@ -479,10 +480,10 @@ function Detail({ detail: initial }: { detail: CommissionDetail }) {
           )}
           <section className='panel'>
             <h2>진행 기록</h2>
-            <ol className='timeline'>
+            <ol className='timeline timeline-datetime'>
               {events.map((event, index) => (
                 <li key={`${event.createdAt}-${index}`}>
-                  <time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time>
+                  <time dateTime={event.createdAt}>{formatFullDateTime(event.createdAt)}</time>
                   <span>{eventText(event)}</span>
                 </li>
               ))}
