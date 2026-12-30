@@ -355,7 +355,7 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
           <div className='actions-row'>
             <ConfirmButton
               label='서버 삭제'
-              question={`${server.name} 서버를 삭제할까요?`}
+              question='이 서버를 삭제할까요?'
               confirmLabel='삭제'
               disabled={deleting}
               onConfirm={remove}

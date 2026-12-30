@@ -6,16 +6,20 @@ import { useCallback, useEffect, useState } from 'react';
 import ServersGate from './ServersGate';
 import ServerEntries from './ServerEntries';
 import ServerInfoForm from './ServerInfoForm';
+import ServerParticipants from './ServerParticipants';
 import ServerPublish from './ServerPublish';
+import ServerStaffPanel from './ServerStaff';
 import { getServer, type Server, serverErrorMessage, visibilityLabel } from '@/features/servers/lib/servers';
 import type { Me } from '@/features/auth/lib/auth';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
 
-type Tab = 'info' | 'items' | 'publish';
+type Tab = 'info' | 'items' | 'participants' | 'staff' | 'publish';
 
-const TABS: { id: Tab; label: string }[] = [
+const TABS: { id: Tab; label: string; adminOnly?: boolean }[] = [
   { id: 'info', label: '정보' },
   { id: 'items', label: '모드와 파일' },
+  { id: 'participants', label: '참가자' },
+  { id: 'staff', label: '운영진', adminOnly: true },
   { id: 'publish', label: '게시' },
 ];
 
@@ -110,7 +114,7 @@ function Detail({ id, me }: { id: string; me: Me }) {
       </div>
 
       <div className='tabs server-tabs' role='tablist' aria-label='서버 관리'>
-        {TABS.map(item => (
+        {TABS.filter(item => isAdmin || !item.adminOnly).map(item => (
           <button
             key={item.id}
             id={`server-tab-${item.id}`}
@@ -129,6 +133,8 @@ function Detail({ id, me }: { id: string; me: Me }) {
       <div className='server-panel' role='tabpanel' id={`server-panel-${tab}`} aria-labelledby={`server-tab-${tab}`}>
         {tab === 'info' && <ServerInfoForm server={server} isAdmin={isAdmin} onChange={update} />}
         {tab === 'items' && <ServerEntries server={server} isAdmin={isAdmin} onChange={update} />}
+        {tab === 'participants' && <ServerParticipants server={server} />}
+        {tab === 'staff' && isAdmin && <ServerStaffPanel server={server} />}
         {tab === 'publish' && <ServerPublish server={server} onChange={update} />}
       </div>
     </>

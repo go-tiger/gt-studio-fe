@@ -138,3 +138,15 @@ textarea.input {
     justify-content: flex-start;
   }
 }
+.admin-table.server-people li {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+}
+.server-uuid {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .admin-table.server-people li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

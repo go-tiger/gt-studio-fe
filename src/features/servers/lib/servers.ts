@@ -317,3 +317,32 @@ export function uploadEntry(
   });
   return { done, abort: () => xhr.abort() };
 }
+
+export type ServerParticipant = {
+  id: string;
+  minecraftUuid: string;
+  minecraftName: string;
+  addedAt: string;
+};
+
+export const MINECRAFT_NAME_PATTERN = /^[A-Za-z0-9_]{3,16}$/;
+export const DISCORD_USERNAME_PATTERN = /^[a-z0-9._]{2,32}$/;
+
+export function normalizeDiscordUsername(value: string): string {
+  return value.trim().replace(/^@/, '').trim().toLowerCase();
+}
+
+export function listParticipants(id: string): Promise<ApiResult<ServerParticipant[]>> {
+  return request<ServerParticipant[]>(`/servers/${encodeURIComponent(id)}/participants`);
+}
+
+export function addParticipant(id: string, minecraftName: string): Promise<ApiResult<ServerParticipant[]>> {
+  return postJson<ServerParticipant[]>(`/servers/${encodeURIComponent(id)}/participants`, { minecraftName });
+}
+
+export function removeParticipant(id: string, participantId: string): Promise<ApiResult<ServerParticipant[]>> {
+  return request<ServerParticipant[]>(
+    `/servers/${encodeURIComponent(id)}/participants/${encodeURIComponent(participantId)}`,
+    { method: 'DELETE' }
+  );
+}
