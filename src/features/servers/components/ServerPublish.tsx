@@ -93,7 +93,7 @@ export default function ServerPublish({ server, onChange }: Props) {
     await loadRevisions();
     setPreview(null);
     setPublishing(false);
-    setMessage({ kind: 'ok', text: `리비전 ${result.data.revision}을 게시했습니다.` });
+    setMessage({ kind: 'ok', text: `게시했습니다. 리비전 ${result.data.revision}` });
   }
 
   const published = server.publishedAt !== null;
@@ -107,7 +107,7 @@ export default function ServerPublish({ server, onChange }: Props) {
             ? published
               ? '마지막 게시 뒤에 바뀐 내용이 있습니다. 게시하면 런처가 새 내용으로 맞춥니다.'
               : '아직 게시한 적이 없습니다. 게시하면 런처에 서버가 나타납니다.'
-            : `리비전 ${server.latestRevision}이 최신입니다. 게시한 뒤 바뀐 내용이 없습니다.`}
+            : `최신 리비전은 ${server.latestRevision}번입니다. 게시한 뒤 바뀐 내용이 없습니다.`}
         </p>
         <p className='muted'>
           이름, 공지, 주소, 이미지, 메모리와 모드, 파일은 게시해야 반영됩니다. 공개 범위와 참가자는 저장하는 즉시

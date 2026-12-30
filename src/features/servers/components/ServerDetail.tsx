@@ -4,16 +4,18 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import ServersGate from './ServersGate';
+import ServerEntries from './ServerEntries';
 import ServerInfoForm from './ServerInfoForm';
 import ServerPublish from './ServerPublish';
 import { getServer, type Server, serverErrorMessage, visibilityLabel } from '@/features/servers/lib/servers';
 import type { Me } from '@/features/auth/lib/auth';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
 
-type Tab = 'info' | 'publish';
+type Tab = 'info' | 'items' | 'publish';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'info', label: '정보' },
+  { id: 'items', label: '모드와 파일' },
   { id: 'publish', label: '게시' },
 ];
 
@@ -126,6 +128,7 @@ function Detail({ id, me }: { id: string; me: Me }) {
 
       <div className='server-panel' role='tabpanel' id={`server-panel-${tab}`} aria-labelledby={`server-tab-${tab}`}>
         {tab === 'info' && <ServerInfoForm server={server} isAdmin={isAdmin} onChange={update} />}
+        {tab === 'items' && <ServerEntries server={server} isAdmin={isAdmin} onChange={update} />}
         {tab === 'publish' && <ServerPublish server={server} onChange={update} />}
       </div>
     </>

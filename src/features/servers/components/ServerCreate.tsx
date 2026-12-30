@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import EnvironmentFields, { type EnvironmentValue } from './EnvironmentFields';
 import ServersGate from './ServersGate';
 import {
   createServer,
@@ -11,85 +12,36 @@ import {
   serverErrorMessage,
   VISIBILITY_OPTIONS,
 } from '@/features/servers/lib/servers';
-import {
-  fetchLoaderVersions,
-  fetchMinecraftVersions,
-  groupVersions,
-  MOD_LOADERS,
-  type ModLoader,
-  modLoaderLabel,
-} from '@/shared/lib/minecraft';
-
-type VersionList = { status: 'loading' } | { status: 'error' } | { status: 'ready'; versions: string[] };
 
 function CreateForm() {
   const router = useRouter();
   const [slug, setSlug] = useState('');
   const [name, setName] = useState('');
-  const [minecraftVersion, setMinecraftVersion] = useState('');
-  const [modLoader, setModLoader] = useState<ModLoader>('fabric');
-  const [loaderVersion, setLoaderVersion] = useState('');
+  const [environment, setEnvironment] = useState<EnvironmentValue>({
+    minecraftVersion: '',
+    modLoader: 'fabric',
+    loaderVersion: '',
+  });
   const [visibility, setVisibility] = useState<ServerVisibility>('public');
-  const [mcVersions, setMcVersions] = useState<VersionList>({ status: 'loading' });
-  const [loaderVersions, setLoaderVersions] = useState<VersionList>({ status: 'loading' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
 
-  useEffect(() => {
-    let alive = true;
-    fetchMinecraftVersions().then(result => {
-      if (!alive) return;
-      if (result.ok) {
-        setMcVersions({ status: 'ready', versions: result.versions });
-        setMinecraftVersion(current => current || result.versions[0] || '');
-      } else {
-        setMcVersions({ status: 'error' });
-      }
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!minecraftVersion) return;
-    let alive = true;
-    fetchLoaderVersions(modLoader, minecraftVersion).then(result => {
-      if (!alive) return;
-      setLoaderVersions(result.ok ? { status: 'ready', versions: result.versions } : { status: 'error' });
-    });
-    return () => {
-      alive = false;
-    };
-  }, [modLoader, minecraftVersion]);
-
-  function changeEnvironment(next: { minecraftVersion?: string; modLoader?: ModLoader }) {
-    setLoaderVersions({ status: 'loading' });
-    setLoaderVersion('');
-    if (next.minecraftVersion !== undefined) setMinecraftVersion(next.minecraftVersion);
-    if (next.modLoader !== undefined) setModLoader(next.modLoader);
-  }
-
   const slugValid = slug.length >= 2 && slug.length <= 32 && SERVER_SLUG_PATTERN.test(slug);
   const slugError = slugTouched && slug !== '' && !slugValid;
-  const lvOptions = loaderVersions.status === 'ready' ? loaderVersions.versions : [];
-  const lvEmpty = loaderVersions.status === 'ready' && lvOptions.length === 0;
-  const canSubmit = slugValid && name.trim() !== '' && minecraftVersion !== '' && loaderVersion !== '' && !submitting;
+  const canSubmit =
+    slugValid &&
+    name.trim() !== '' &&
+    environment.minecraftVersion !== '' &&
+    environment.loaderVersion !== '' &&
+    !submitting;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!canSubmit) return;
     setSubmitting(true);
     setError(null);
-    const result = await createServer({
-      slug,
-      name: name.trim(),
-      minecraftVersion,
-      modLoader,
-      loaderVersion,
-      visibility,
-    });
+    const result = await createServer({ slug, name: name.trim(), ...environment, visibility });
     if (result.ok) {
       router.replace(`/servers/view?id=${encodeURIComponent(result.data.id)}`);
       return;
@@ -143,91 +95,7 @@ function CreateForm() {
           )}
         </div>
 
-        <div className='field'>
-          <label htmlFor='sv-mc'>마인크래프트 버전</label>
-          <select
-            id='sv-mc'
-            name='sv-mc'
-            className='select'
-            autoComplete='off'
-            value={minecraftVersion}
-            disabled={mcVersions.status !== 'ready'}
-            onChange={event => changeEnvironment({ minecraftVersion: event.target.value })}
-          >
-            {mcVersions.status !== 'ready' && <option value=''>불러오는 중</option>}
-            {mcVersions.status === 'ready' &&
-              groupVersions(mcVersions.versions).map(group => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.versions.map(version => (
-                    <option key={version} value={version}>
-                      {version}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-          </select>
-          {mcVersions.status === 'error' && (
-            <span className='err' role='alert'>
-              버전 목록을 불러오지 못했어요.
-            </span>
-          )}
-          <span className='hint'>모드나 파일을 담은 뒤에는 게임 버전과 로더를 바꿀 수 없습니다.</span>
-        </div>
-
-        <div className='field'>
-          <span className='lbl' id='sv-loader-label'>
-            모드 로더
-          </span>
-          <div className='chips-row' role='group' aria-labelledby='sv-loader-label'>
-            {MOD_LOADERS.map(loader => (
-              <button
-                key={loader.value}
-                type='button'
-                className='chip'
-                aria-pressed={modLoader === loader.value}
-                onClick={() => modLoader !== loader.value && changeEnvironment({ modLoader: loader.value })}
-              >
-                {loader.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className='field'>
-          <label htmlFor='sv-lv'>로더 버전</label>
-          <select
-            id='sv-lv'
-            name='sv-lv'
-            className='select'
-            autoComplete='off'
-            value={loaderVersion}
-            disabled={loaderVersions.status !== 'ready' || lvEmpty}
-            onChange={event => setLoaderVersion(event.target.value)}
-          >
-            <option value=''>
-              {loaderVersions.status === 'loading'
-                ? '로더 버전을 불러오는 중'
-                : lvEmpty
-                  ? '맞는 로더 버전이 없습니다'
-                  : '로더 버전 선택'}
-            </option>
-            {lvOptions.map(version => (
-              <option key={version} value={version}>
-                {version}
-              </option>
-            ))}
-          </select>
-          <span className='hint'>
-            {lvEmpty
-              ? `${minecraftVersion}, ${modLoaderLabel(modLoader)}에 맞는 로더 버전이 없습니다.`
-              : '최신 버전이 맨 위에 있습니다.'}
-          </span>
-          {loaderVersions.status === 'error' && (
-            <span className='err' role='alert'>
-              로더 버전 목록을 불러오지 못했어요.
-            </span>
-          )}
-        </div>
+        <EnvironmentFields idPrefix='sv' value={environment} onChange={setEnvironment} />
 
         <div className='field'>
           <span className='lbl' id='sv-vis-label'>
@@ -252,6 +120,7 @@ function CreateForm() {
           </div>
         </div>
       </div>
+      <p className='muted'>모드나 파일을 담은 뒤에는 게임 버전과 로더를 바꿀 수 없습니다.</p>
 
       {error && (
         <p className='err' role='alert'>

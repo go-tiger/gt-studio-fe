@@ -1,10 +1,13 @@
 import {
   type ApiResult,
   type CommissionErrorCode,
+  codeFromResponse,
   postJson,
   request,
   sendJson,
 } from '@/features/commission/lib/commissions';
+import { markSignedOut } from '@/features/auth/lib/auth';
+import { API_URL } from '@/shared/lib/site';
 import type { ModLoader } from '@/shared/lib/minecraft';
 
 export type ServerVisibility = 'public' | 'members_only';
@@ -100,6 +103,13 @@ const ERROR_MESSAGES: Partial<Record<CommissionErrorCode, string>> = {
   NOTHING_TO_PUBLISH: '게시할 변경 사항이 없습니다.',
   FILE_UNAVAILABLE: '파일을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   INVALID_MEMORY_RANGE: '최소 메모리는 최대 메모리보다 클 수 없습니다.',
+  ALREADY_ADDED: '이미 담은 항목입니다.',
+  PATH_EXISTS: '같은 경로에 이미 파일이 있습니다.',
+  NO_COMPATIBLE_VERSION: '이 서버의 게임 버전과 로더에 맞는 파일이 없습니다.',
+  REQUIRED_BY_OTHER: '다른 항목에 필요해서 뺄 수 없습니다.',
+  MODRINTH_UNAVAILABLE: 'Modrinth에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+  FILE_TOO_LARGE: '파일이 너무 큽니다.',
+  STORAGE_LIMIT: '이 서버에 올릴 수 있는 총 용량을 넘었습니다.',
   FORBIDDEN: '권한이 없습니다.',
   NOT_FOUND: '없거나 접근할 수 없는 서버입니다.',
   UNAUTHORIZED: '로그인이 필요합니다.',
@@ -108,6 +118,7 @@ const ERROR_MESSAGES: Partial<Record<CommissionErrorCode, string>> = {
 };
 
 export function serverErrorMessage(code: CommissionErrorCode, message?: string): string {
+  if (code === 'INVALID' && message) return message;
   return ERROR_MESSAGES[code] ?? message ?? '처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
 }
 
@@ -200,4 +211,109 @@ export function publishServer(id: string): Promise<ApiResult<ServerRevision>> {
 
 export function getManifestPreview(id: string): Promise<ApiResult<ServerManifest>> {
   return request<ServerManifest>(`/servers/${encodeURIComponent(id)}/manifest-preview`);
+}
+
+export type EntryRequirement = 'required' | 'optional_on' | 'optional_off';
+export type EntryOverwrite = 'always' | 'once';
+
+export const ENTRY_REQUIREMENTS: { value: EntryRequirement; label: string }[] = [
+  { value: 'required', label: '필수' },
+  { value: 'optional_on', label: '선택(기본 켜짐)' },
+  { value: 'optional_off', label: '선택(기본 꺼짐)' },
+];
+
+export const ENTRY_OVERWRITES: { value: EntryOverwrite; label: string }[] = [
+  { value: 'always', label: '매번 맞춤' },
+  { value: 'once', label: '처음 한 번만' },
+];
+
+export const UPLOAD_DIRS = ['config', 'mods', 'shaderpacks', 'resourcepacks'];
+
+export type ServerEntry = {
+  id: string;
+  kind: 'mod' | 'shader' | 'resourcepack' | 'datapack' | 'plugin' | 'other';
+  source: 'modrinth' | 'upload';
+  name: string;
+  fileName: string;
+  versionNumber: string | null;
+  slug: string | null;
+  iconUrl: string | null;
+  modrinthProjectId: string | null;
+  path: string;
+  storePath: string;
+  size: number;
+  sha1: string;
+  md5: string | null;
+  requirement: EntryRequirement;
+  overwrite: EntryOverwrite;
+  requiredById: string | null;
+};
+
+function entriesPath(id: string, rest = ''): string {
+  return `/servers/${encodeURIComponent(id)}/entries${rest}`;
+}
+
+export function listEntries(id: string): Promise<ApiResult<ServerEntry[]>> {
+  return request<ServerEntry[]>(entriesPath(id));
+}
+
+export function addModrinthEntry(id: string, projectId: string): Promise<ApiResult<ServerEntry[]>> {
+  return postJson<ServerEntry[]>(entriesPath(id, '/modrinth'), { projectId });
+}
+
+export function updateEntry(
+  id: string,
+  entryId: string,
+  patch: Partial<{ requirement: EntryRequirement; overwrite: EntryOverwrite }>
+): Promise<ApiResult<ServerEntry[]>> {
+  return sendJson<ServerEntry[]>('PATCH', entriesPath(id, `/${encodeURIComponent(entryId)}`), patch);
+}
+
+export function removeEntry(id: string, entryId: string): Promise<ApiResult<ServerEntry[]>> {
+  return request<ServerEntry[]>(entriesPath(id, `/${encodeURIComponent(entryId)}`), { method: 'DELETE' });
+}
+
+export type EntryUploadHandle = {
+  done: Promise<ApiResult<ServerEntry[]>>;
+  abort: () => void;
+};
+
+export function uploadEntry(
+  id: string,
+  input: { dir: string; label: string; file: File },
+  onProgress: (loaded: number, total: number) => void
+): EntryUploadHandle {
+  const xhr = new XMLHttpRequest();
+  const done = new Promise<ApiResult<ServerEntry[]>>(resolve => {
+    xhr.open('POST', `${API_URL}${entriesPath(id, '/files')}`);
+    xhr.withCredentials = true;
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(event.loaded, event.total);
+    };
+    xhr.onload = () => {
+      const body: unknown = xhr.response;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ ok: true, data: body as ServerEntry[] });
+        return;
+      }
+      if (xhr.status === 401) markSignedOut();
+      const message = (body as { message?: unknown } | null)?.message;
+      const code = codeFromResponse(xhr.status, body);
+      resolve({
+        ok: false,
+        code: xhr.status === 413 && code === 'UNKNOWN' ? 'FILE_TOO_LARGE' : code,
+        ...(typeof message === 'string' ? { message } : {}),
+      });
+    };
+    xhr.onerror = () => resolve({ ok: false, code: 'NETWORK' });
+    xhr.onabort = () => resolve({ ok: false, code: 'NETWORK' });
+
+    const form = new FormData();
+    form.append('dir', input.dir);
+    form.append('label', input.label);
+    form.append('file', input.file);
+    xhr.send(form);
+  });
+  return { done, abort: () => xhr.abort() };
 }
