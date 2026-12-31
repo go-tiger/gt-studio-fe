@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import EntryIcon from './EntryIcon';
 import ServersGate from './ServersGate';
 import StaffAccountCard from './StaffAccountCard';
 import { listServers, type ServerSummary, serverErrorMessage, visibilityLabel } from '@/features/servers/lib/servers';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
-import { formatDate } from '@/shared/lib/format';
+import { formatShortDate } from '@/shared/lib/format';
+import { safeHttpUrl } from '@/shared/lib/safe-url';
 
 type ListState =
   { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; servers: ServerSummary[] };
@@ -73,15 +75,23 @@ function ServerRows({ isAdmin }: { isAdmin: boolean }) {
     );
   }
 
+  const showIcons = state.servers.some(server => safeHttpUrl(server.iconUrl));
+
   return (
-    <ul className='admin-table server-table'>
+    <ul className={`admin-table server-table${showIcons ? ' has-icons' : ''}`}>
       {state.servers.map(server => (
         <li key={server.id}>
+          {showIcons &&
+            (safeHttpUrl(server.iconUrl) ? (
+              <EntryIcon url={server.iconUrl} size={40} />
+            ) : (
+              <span className='entry-icon-gap' aria-hidden='true' />
+            ))}
           <div className='server-main'>
             <Link href={`/launcher/view?id=${encodeURIComponent(server.id)}`}>
               <strong>{server.name}</strong>
             </Link>
-            <span className='muted'>{server.slug}</span>
+            <span className='server-code'>{server.slug}</span>
           </div>
           <div className='server-meta'>
             <span className={server.visibility === 'public' ? 'pill done' : 'pill wait'}>
@@ -91,7 +101,9 @@ function ServerRows({ isAdmin }: { isAdmin: boolean }) {
               {server.minecraftVersion}, {modLoaderLabel(server.modLoader)}
             </span>
             <span className='muted'>
-              {server.publishedAt ? `r${server.latestRevision}, ${formatDate(server.publishedAt)} 게시` : '게시 전'}
+              {server.publishedAt
+                ? `리비전 ${server.latestRevision}, ${formatShortDate(server.publishedAt)} 게시`
+                : '게시 전'}
             </span>
           </div>
         </li>
@@ -115,8 +127,10 @@ export default function ServerList() {
               </Link>
             )}
           </div>
-          <ServerRows isAdmin={me.role === 'admin'} />
-          <StaffAccountCard />
+          <div className='server-panel'>
+            <ServerRows isAdmin={me.role === 'admin'} />
+            <StaffAccountCard />
+          </div>
         </>
       )}
     </ServersGate>

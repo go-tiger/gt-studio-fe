@@ -85,7 +85,7 @@ export default function ServerStatusCard({ server }: Props) {
             <select
               id='st-status'
               name='st-status'
-              className='input'
+              className='input narrow'
               autoComplete='off'
               value={value}
               onChange={event => setValue(event.target.value as ServerStatusValue)}

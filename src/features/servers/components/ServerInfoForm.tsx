@@ -195,10 +195,7 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
     <>
       <form className='panel server-form' onSubmit={save} noValidate>
         <h2>기본 정보</h2>
-        <p className='muted'>
-          공개 범위는 저장하면 바로 적용됩니다. 이름, 공지, 주소, 이미지, 메모리와 모드, 파일은 게시해야 런처에
-          반영됩니다.
-        </p>
+        <p className='muted'>공개 범위는 저장하면 바로, 나머지는 게시해야 런처에 반영됩니다.</p>
         <div className='form-grid'>
           <div className='field'>
             <label htmlFor='sv-name'>서버 이름</label>

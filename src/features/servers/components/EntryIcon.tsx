@@ -1,10 +1,10 @@
 import { safeHttpUrl } from '@/shared/lib/safe-url';
 
-export default function EntryIcon({ url }: { url: string | null }) {
+export default function EntryIcon({ url, size = 40 }: { url: string | null | undefined; size?: number }) {
   const src = safeHttpUrl(url);
-  if (!src) return <span className='entry-icon' aria-hidden />;
+  if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className='entry-icon' src={src} alt='' width={40} height={40} loading='lazy' />
+    <img className='entry-icon' src={src} alt='' width={size} height={size} loading='lazy' />
   );
 }

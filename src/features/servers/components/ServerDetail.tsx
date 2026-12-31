@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import EntryIcon from './EntryIcon';
 import ServersGate from './ServersGate';
 import ServerEntries from './ServerEntries';
 import ServerInfoForm from './ServerInfoForm';
@@ -130,11 +131,20 @@ function Detail({ id, me }: { id: string; me: Me }) {
           <Link className='back-light' href='/launcher'>
             서버 목록
           </Link>
-          <h1>{server.name}</h1>
-          <p className='muted'>
-            {server.slug}, {server.minecraftVersion}, {modLoaderLabel(server.modLoader)} {server.loaderVersion},{' '}
-            {visibilityLabel(server.visibility)}
-          </p>
+          <div className='server-title'>
+            <EntryIcon url={server.iconUrl} size={48} />
+            <div className='server-title-text'>
+              <h1>{server.name}</h1>
+              <p className='server-meta-line'>
+                <span className='server-code'>{server.slug}</span>
+                <span>{server.minecraftVersion}</span>
+                <span>
+                  {modLoaderLabel(server.modLoader)} {server.loaderVersion}
+                </span>
+                <span>{visibilityLabel(server.visibility)}</span>
+              </p>
+            </div>
+          </div>
         </div>
         <span className={server.hasUnpublishedChanges ? 'pill pay' : 'pill done'}>
           {server.hasUnpublishedChanges ? '게시 전 변경 있음' : '게시됨'}

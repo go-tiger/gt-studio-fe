@@ -29,3 +29,16 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}\u00a0KB`;
   return `${MEGABYTE_FORMAT.format(bytes / 1024 / 1024)}\u00a0MB`;
 }
+
+export function formatShortDate(iso: string): string {
+  const date = new Date(iso);
+  const year = (value: Date) =>
+    new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric' }).format(value);
+  const sameYear = year(date) === year(new Date());
+  return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    ...(sameYear ? {} : { year: 'numeric' }),
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+}

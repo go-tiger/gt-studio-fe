@@ -86,16 +86,11 @@ export default function ServerEntryList({ serverId, entries, onEntries }: Props)
               <li key={entry.id} className='entry-row'>
                 <EntryIcon url={entry.iconUrl} />
                 <div className='entry-main'>
-                  <div className='pills'>
-                    <strong>{entry.name}</strong>
-                    <span className='pill kind'>{KIND_LABELS[entry.kind]}</span>
-                    <span className='pill kind'>{entry.source === 'modrinth' ? 'Modrinth' : '직접 올림'}</span>
-                    {entry.requiredById && (
-                      <span className='pill accept'>
-                        {parent ? `${parent.name}에 필요해서 자동 추가됨` : '자동 추가됨'}
-                      </span>
-                    )}
-                  </div>
+                  <strong>{entry.name}</strong>
+                  <span className='muted entry-tags'>
+                    {KIND_LABELS[entry.kind]}, {entry.source === 'modrinth' ? 'Modrinth' : '직접 올림'}
+                    {entry.requiredById && (parent ? `, ${parent.name}에 필요해서 자동 추가됨` : ', 자동 추가됨')}
+                  </span>
                   <span className='muted entry-path'>
                     {entry.path}, {formatBytes(entry.size)}
                     {entry.versionNumber ? `, ${entry.versionNumber}` : ''}

@@ -34,6 +34,7 @@ export type ServerSummary = {
   modLoader: ModLoader;
   latestRevision: number;
   publishedAt: string | null;
+  iconUrl?: string | null;
 };
 
 export type Server = ServerSummary & {
