@@ -214,6 +214,10 @@
 .admin-status-tabs {
   flex-wrap: wrap;
 }
+.admin-status-tabs .tab {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
 .admin-search {
   flex: 1;
   min-width: 200px;
