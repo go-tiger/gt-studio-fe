@@ -15,7 +15,8 @@ type Props = {
   server: Server;
 };
 
-type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; saved: ServerStatus };
+type LoadState =
+  { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; saved: ServerStatus };
 
 const MESSAGE_MAX = 200;
 
@@ -68,14 +69,20 @@ export default function ServerStatusCard({ server }: Props) {
       <h2>서버 상태</h2>
       <p className='muted'>런처 서버 목록에 보이는 상태입니다. 게시와 상관없이 저장하는 즉시 적용됩니다.</p>
       {state.status === 'loading' && <p className='muted'>불러오는 중</p>}
-      {state.status === 'error' && <p role='alert'>{state.message}</p>}
+      {state.status === 'error' && (
+        <p className='err' role='alert'>
+          {state.message}
+        </p>
+      )}
       {state.status === 'ready' && (
         <>
           <div className='field'>
             <label htmlFor='st-status'>상태</label>
             <select
               id='st-status'
+              name='st-status'
               className='input'
+              autoComplete='off'
               value={value}
               onChange={event => setValue(event.target.value as ServerStatusValue)}
             >
@@ -91,7 +98,9 @@ export default function ServerStatusCard({ server }: Props) {
             <label htmlFor='st-message'>안내 문구</label>
             <input
               id='st-message'
+              name='st-message'
               className='input'
+              autoComplete='off'
               value={message}
               maxLength={MESSAGE_MAX}
               placeholder='예: 시즌 종료, 다음 시즌은 3월에 열립니다'
@@ -104,7 +113,10 @@ export default function ServerStatusCard({ server }: Props) {
             </button>
           </div>
           {notice && (
-            <p role={notice.kind === 'error' ? 'alert' : 'status'} className={notice.kind === 'error' ? 'error' : 'muted'}>
+            <p
+              role={notice.kind === 'error' ? 'alert' : 'status'}
+              className={notice.kind === 'error' ? 'err' : 'muted'}
+            >
               {notice.text}
             </p>
           )}

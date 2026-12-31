@@ -135,8 +135,14 @@ export default function ServerUpload({ serverId, onEntries }: Props) {
         </div>
       </div>
       {progress && (
-        <p className='muted' role='status'>
-          올리는 중 {formatSize(progress.loaded)} / {formatSize(progress.total)}
+        <p className='muted'>
+          <progress
+            max={progress.total}
+            value={progress.loaded}
+            aria-label='업로드 진행률'
+            style={{ verticalAlign: 'middle', marginRight: 8 }}
+          />
+          {formatSize(progress.loaded)} / {formatSize(progress.total)}
         </p>
       )}
       {message && (

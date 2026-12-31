@@ -26,19 +26,29 @@ function CreateForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const slugValid = slug.length >= 2 && slug.length <= 32 && SERVER_SLUG_PATTERN.test(slug);
-  const slugError = slugTouched && slug !== '' && !slugValid;
-  const canSubmit =
-    slugValid &&
-    name.trim() !== '' &&
-    environment.minecraftVersion !== '' &&
-    environment.loaderVersion !== '' &&
-    !submitting;
+  const slugError = (slugTouched || submitted) && !slugValid;
+  const nameError = submitted && name.trim() === '';
+  const loaderError = submitted && (environment.minecraftVersion === '' || environment.loaderVersion === '');
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (submitting) return;
+    if (!slugValid || name.trim() === '' || environment.minecraftVersion === '' || environment.loaderVersion === '') {
+      setSubmitted(true);
+      const firstInvalid =
+        name.trim() === ''
+          ? 'sv-name'
+          : !slugValid
+            ? 'sv-slug'
+            : environment.minecraftVersion === ''
+              ? 'sv-mc'
+              : 'sv-lv';
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
     setSubmitting(true);
     setError(null);
     const result = await createServer({ slug, name: name.trim(), ...environment, visibility });
@@ -64,9 +74,19 @@ function CreateForm() {
             value={name}
             maxLength={50}
             placeholder='예: 마크 카페'
+            aria-required='true'
+            aria-invalid={nameError}
+            aria-describedby={nameError ? 'sv-name-err' : 'sv-name-hint'}
             onChange={event => setName(event.target.value)}
           />
-          <span className='hint'>런처 서버 목록에 표시됩니다. 총관리자만 바꿀 수 있습니다.</span>
+          <span className='hint' id='sv-name-hint'>
+            런처 서버 목록에 표시됩니다. 총관리자만 바꿀 수 있습니다.
+          </span>
+          {nameError && (
+            <span className='err' id='sv-name-err' role='alert'>
+              서버 이름을 입력해 주세요.
+            </span>
+          )}
         </div>
 
         <div className='field'>
@@ -80,6 +100,7 @@ function CreateForm() {
             value={slug}
             maxLength={32}
             placeholder='minecraft-cafe'
+            aria-required='true'
             aria-invalid={slugError}
             aria-describedby={slugError ? 'sv-slug-err' : 'sv-slug-hint'}
             onChange={event => setSlug(event.target.value.trim().toLowerCase())}
@@ -96,6 +117,11 @@ function CreateForm() {
         </div>
 
         <EnvironmentFields idPrefix='sv' value={environment} onChange={setEnvironment} />
+        {loaderError && (
+          <p className='err' role='alert'>
+            게임 버전과 로더 버전을 모두 골라 주세요.
+          </p>
+        )}
 
         <div className='field'>
           <span className='lbl' id='sv-vis-label'>
@@ -128,7 +154,7 @@ function CreateForm() {
         </p>
       )}
       <div className='actions-row'>
-        <button className='btn btn-main' type='submit' disabled={!canSubmit}>
+        <button className='btn btn-main' type='submit' disabled={submitting}>
           {submitting ? '만드는 중' : '서버 만들기'}
         </button>
         <Link className='btn btn-ghost' href='/launcher'>

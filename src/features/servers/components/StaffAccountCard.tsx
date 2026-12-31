@@ -11,7 +11,8 @@ import {
   setStaffAccount,
 } from '@/features/servers/lib/servers';
 
-type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; account: StaffAccount | null };
+type State =
+  { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; account: StaffAccount | null };
 
 export default function StaffAccountCard() {
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -34,8 +35,10 @@ export default function StaffAccountCard() {
     };
   }, []);
 
+  const [touched, setTouched] = useState(false);
   const trimmed = name.trim();
   const valid = MINECRAFT_NAME_PATTERN.test(trimmed);
+  const nameError = touched && trimmed !== '' && !valid;
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -47,6 +50,7 @@ export default function StaffAccountCard() {
     if (result.ok) {
       setState({ status: 'ready', account: result.data });
       setName('');
+      setTouched(false);
       setNotice({ kind: 'ok', text: `연결했습니다: ${result.data.minecraftName}` });
     } else {
       setNotice({ kind: 'error', text: serverErrorMessage(result.code, result.message) });
@@ -65,7 +69,16 @@ export default function StaffAccountCard() {
   }
 
   if (state.status === 'loading') return null;
-  if (state.status === 'error') return null;
+  if (state.status === 'error') {
+    return (
+      <section className='panel'>
+        <h2>내 마인크래프트 계정</h2>
+        <p className='err' role='alert'>
+          {state.message}
+        </p>
+      </section>
+    );
+  }
 
   return (
     <form className='panel server-form' onSubmit={save} noValidate>
@@ -79,12 +92,7 @@ export default function StaffAccountCard() {
           <span>
             연결된 계정: <strong>{state.account.minecraftName}</strong>
           </span>
-          <ConfirmButton
-            onConfirm={clear}
-            label='연결 끊기'
-            question='이 계정 연결을 끊을까요?'
-            confirmLabel='끊기'
-          />
+          <ConfirmButton onConfirm={clear} label='연결 끊기' question='이 계정 연결을 끊을까요?' confirmLabel='끊기' />
         </div>
       ) : (
         <p className='muted'>아직 연결한 계정이 없습니다.</p>
@@ -94,21 +102,30 @@ export default function StaffAccountCard() {
         <div className='row-inline'>
           <input
             id='sa-name'
+            name='sa-name'
             className='input'
             autoComplete='off'
             spellCheck={false}
             value={name}
             maxLength={16}
             placeholder='예: Steve'
+            aria-invalid={nameError}
+            aria-describedby={nameError ? 'sa-name-err' : undefined}
             onChange={event => setName(event.target.value)}
+            onBlur={() => setTouched(true)}
           />
           <button type='submit' className='btn btn-main' disabled={!valid || busy}>
             {busy ? '확인하는 중' : '연결'}
           </button>
         </div>
+        {nameError && (
+          <span className='err' id='sa-name-err' role='alert'>
+            영문, 숫자, 밑줄로 3~16자여야 합니다.
+          </span>
+        )}
       </div>
       {notice && (
-        <p role={notice.kind === 'error' ? 'alert' : 'status'} className={notice.kind === 'error' ? 'error' : 'muted'}>
+        <p role={notice.kind === 'error' ? 'alert' : 'status'} className={notice.kind === 'error' ? 'err' : 'muted'}>
           {notice.text}
         </p>
       )}
