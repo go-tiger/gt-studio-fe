@@ -138,6 +138,7 @@ export default function ServerEntryList({ serverId, entries, title, empty, note,
                     label='빼기'
                     confirmLabel='빼기'
                     ariaLabel={`${entry.name} 빼기`}
+                    danger
                     question={`${entry.name} 뺄까요?`}
                     disabled={busy === entry.id || Boolean(entry.requiredById)}
                     title={entry.requiredById ? '다른 항목에 필요해서 뺄 수 없습니다' : undefined}
