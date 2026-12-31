@@ -324,3 +324,18 @@
   align-self: center;
   font-size: 14px;
 }
+.status-page {
+  align-items: flex-start;
+  padding: 40px 32px;
+}
+.status-page .status-code {
+  font-family: var(--pixel);
+  font-size: 48px;
+  line-height: 1;
+  color: var(--accent);
+}
+.status-page h1 {
+  font-size: clamp(22px, 3.5vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
