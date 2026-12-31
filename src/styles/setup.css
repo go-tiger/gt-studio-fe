@@ -251,6 +251,14 @@ fieldset.plain {
   padding: 0 12px 8px calc(40px + var(--d, 0) * 22px);
   border-bottom: 1px solid var(--line);
 }
+@media (max-width: 560px) {
+  .trow {
+    padding-left: calc(12px + min(var(--d, 0) * 14px, 56px));
+  }
+  .trow-err {
+    padding-left: calc(40px + min(var(--d, 0) * 14px, 56px));
+  }
+}
 .dirrow {
   background: var(--stone);
 }
