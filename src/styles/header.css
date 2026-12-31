@@ -64,3 +64,7 @@
 .header-link:hover {
   color: #fff;
 }
+.header-link + .header-link {
+  padding-left: 18px;
+  border-left: 1px solid #f2f4ef40;
+}
