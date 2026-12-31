@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ConfirmButton from '@/shared/components/ConfirmButton';
 import {
   addStaff,
@@ -27,6 +27,7 @@ export default function ServerStaffPanel({ server }: Props) {
   const [touched, setTouched] = useState(false);
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -70,6 +71,7 @@ export default function ServerStaffPanel({ server }: Props) {
     if (result.ok) {
       setState({ status: 'ready', staff: result.data });
       setMessage({ kind: 'ok', text: `운영진에서 뺐습니다: ${member.name}` });
+      headingRef.current?.focus();
     } else {
       setMessage({ kind: 'error', text: serverErrorMessage(result.code, result.message) });
     }
@@ -123,7 +125,9 @@ export default function ServerStaffPanel({ server }: Props) {
       </form>
 
       <section className='panel'>
-        <h2>운영진 {state.status === 'ready' ? `(${staff.length})` : ''}</h2>
+        <h2 ref={headingRef} tabIndex={-1}>
+          운영진 {state.status === 'ready' ? `(${staff.length})` : ''}
+        </h2>
         {state.status === 'loading' && <p className='muted'>불러오는 중</p>}
         {state.status === 'error' && (
           <>

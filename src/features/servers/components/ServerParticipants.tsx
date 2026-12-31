@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ConfirmButton from '@/shared/components/ConfirmButton';
 import {
   addParticipant,
@@ -36,6 +36,7 @@ export default function ServerParticipants({ server }: Props) {
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [filter, setFilter] = useState('');
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -79,6 +80,7 @@ export default function ServerParticipants({ server }: Props) {
     if (result.ok) {
       setState({ status: 'ready', participants: result.data });
       setMessage({ kind: 'ok', text: `뺐습니다: ${participant.minecraftName}` });
+      headingRef.current?.focus();
     } else {
       setMessage({ kind: 'error', text: serverErrorMessage(result.code, result.message) });
     }
@@ -138,7 +140,9 @@ export default function ServerParticipants({ server }: Props) {
       </form>
 
       <section className='panel'>
-        <h2>참가자 {state.status === 'ready' ? `(${participants.length})` : ''}</h2>
+        <h2 ref={headingRef} tabIndex={-1}>
+          참가자 {state.status === 'ready' ? `(${participants.length})` : ''}
+        </h2>
         {state.status === 'loading' && <p className='muted'>불러오는 중</p>}
         {state.status === 'error' && (
           <>

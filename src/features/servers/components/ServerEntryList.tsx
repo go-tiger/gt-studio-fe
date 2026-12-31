@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import EntryIcon from './EntryIcon';
 import ConfirmButton from '@/shared/components/ConfirmButton';
 import {
@@ -37,6 +37,8 @@ export function formatSize(bytes: number): string {
 export default function ServerEntryList({ serverId, entries, onEntries }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const byId = new Map(entries.map(entry => [entry.id, entry]));
 
   async function change(
@@ -54,15 +56,26 @@ export default function ServerEntryList({ serverId, entries, onEntries }: Props)
   async function remove(entry: ServerEntry) {
     setBusy(entry.id);
     setError(null);
+    setNotice(null);
     const result = await removeEntry(serverId, entry.id);
     setBusy(null);
-    if (result.ok) onEntries(result.data);
-    else setError(serverErrorMessage(result.code, result.message));
+    if (result.ok) {
+      onEntries(result.data);
+      setNotice(`뺐습니다: ${entry.name}`);
+      headingRef.current?.focus();
+    } else setError(serverErrorMessage(result.code, result.message));
   }
 
   return (
     <section className='panel'>
-      <h2>담은 목록 ({entries.length})</h2>
+      <h2 ref={headingRef} tabIndex={-1}>
+        담은 목록 ({entries.length})
+      </h2>
+      {notice && (
+        <p className='muted' role='status'>
+          {notice}
+        </p>
+      )}
       {error && (
         <p className='err' role='alert'>
           {error}

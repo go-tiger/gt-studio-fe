@@ -33,6 +33,7 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
   const [loadingMore, setLoadingMore] = useState(false);
   const [adding, setAdding] = useState<Set<string>>(new Set());
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState<string | null>(null);
 
   const key = `${kind}|${query}|${minecraftVersion}|${modLoader}|${retry}`;
   const loading = results?.key !== key;
@@ -77,6 +78,7 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
 
   async function add(hit: ModrinthHit) {
     setAdding(current => new Set(current).add(hit.projectId));
+    setNotice(null);
     setErrors(current => {
       const next = { ...current };
       delete next[hit.projectId];
@@ -88,8 +90,10 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
       next.delete(hit.projectId);
       return next;
     });
-    if (result.ok) onEntries(result.data);
-    else setErrors(current => ({ ...current, [hit.projectId]: serverErrorMessage(result.code, result.message) }));
+    if (result.ok) {
+      onEntries(result.data);
+      setNotice(`담았습니다: ${hit.name}`);
+    } else setErrors(current => ({ ...current, [hit.projectId]: serverErrorMessage(result.code, result.message) }));
   }
 
   return (
@@ -112,6 +116,11 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
           </button>
         ))}
       </div>
+      {notice && (
+        <p className='muted' role='status'>
+          {notice}
+        </p>
+      )}
       <p className='muted'>
         {minecraftVersion}
         {kind === 'mod' ? `, ${modLoader}` : ''}에 맞는 것만 보여 줍니다. 필수 의존 모드는 같이 담깁니다.

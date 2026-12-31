@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import ServersGate from './ServersGate';
 import ServerEntries from './ServerEntries';
@@ -30,11 +30,38 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; server: Server };
 
+function parseTab(value: string | null, isAdmin: boolean): Tab {
+  const found = TABS.find(item => item.id === value);
+  return found && (isAdmin || !found.adminOnly) ? found.id : 'info';
+}
+
 function Detail({ id, me }: { id: string; me: Me }) {
+  const router = useRouter();
+  const params = useSearchParams();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
-  const [tab, setTab] = useState<Tab>('info');
   const [attempt, setAttempt] = useState(0);
   const isAdmin = me.role === 'admin';
+  const tab = parseTab(params.get('tab'), isAdmin);
+  const visibleTabs = TABS.filter(item => isAdmin || !item.adminOnly);
+
+  function selectTab(next: Tab) {
+    const query = next === 'info' ? '' : `&tab=${next}`;
+    router.replace(`/launcher/view?id=${encodeURIComponent(id)}${query}`, { scroll: false });
+  }
+
+  function onTabKey(event: React.KeyboardEvent, index: number) {
+    const last = visibleTabs.length - 1;
+    let nextIndex: number;
+    if (event.key === 'ArrowRight') nextIndex = index === last ? 0 : index + 1;
+    else if (event.key === 'ArrowLeft') nextIndex = index === 0 ? last : index - 1;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = last;
+    else return;
+    event.preventDefault();
+    const next = visibleTabs[nextIndex].id;
+    selectTab(next);
+    document.getElementById(`server-tab-${next}`)?.focus();
+  }
 
   useEffect(() => {
     let alive = true;
@@ -115,23 +142,25 @@ function Detail({ id, me }: { id: string; me: Me }) {
       </div>
 
       <div className='tabs server-tabs' role='tablist' aria-label='서버 관리'>
-        {TABS.filter(item => isAdmin || !item.adminOnly).map(item => (
+        {visibleTabs.map((item, index) => (
           <button
             key={item.id}
             id={`server-tab-${item.id}`}
             type='button'
             role='tab'
             className='tab'
+            tabIndex={tab === item.id ? 0 : -1}
             aria-selected={tab === item.id}
-            aria-controls={`server-panel-${item.id}`}
-            onClick={() => setTab(item.id)}
+            aria-controls='server-panel'
+            onClick={() => selectTab(item.id)}
+            onKeyDown={event => onTabKey(event, index)}
           >
             {item.label}
           </button>
         ))}
       </div>
 
-      <div className='server-panel' role='tabpanel' id={`server-panel-${tab}`} aria-labelledby={`server-tab-${tab}`}>
+      <div className='server-panel' role='tabpanel' id='server-panel' aria-labelledby={`server-tab-${tab}`}>
         {tab === 'info' && (
           <>
             <ServerStatusCard server={server} />
