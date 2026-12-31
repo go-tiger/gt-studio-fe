@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import ServerEntryList from './ServerEntryList';
 import ServerEnvironment, { EnvironmentSummary } from './ServerEnvironment';
 import ServerModrinthAdd from './ServerModrinthAdd';
-import ServerUpload from './ServerUpload';
+import ServerFileTree from './ServerFileTree';
 import {
   getServer,
   listEntries,
@@ -110,16 +110,10 @@ export default function ServerEntries({ server, isAdmin, view, onChange }: Props
   }
 
   return (
-    <>
-      <ServerEntryList
-        serverId={server.id}
-        entries={entries.filter(entry => entry.source === 'upload')}
-        title='직접 올린 파일'
-        empty='아직 직접 올린 파일이 없습니다.'
-        note='"처음 한 번만"으로 올린 파일은 플레이어가 고친 뒤에는 다시 덮어쓰지 않습니다.'
-        onEntries={entriesChanged}
-      />
-      <ServerUpload serverId={server.id} onEntries={entriesChanged} />
-    </>
+    <ServerFileTree
+      serverId={server.id}
+      entries={entries.filter(entry => entry.source === 'upload')}
+      onEntries={entriesChanged}
+    />
   );
 }
