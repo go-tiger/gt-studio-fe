@@ -11,6 +11,7 @@ import {
   type ServerParticipant,
   serverErrorMessage,
 } from '@/features/servers/lib/servers';
+import { formatDate } from '@/shared/lib/format';
 
 type Props = {
   server: Server;
@@ -18,15 +19,6 @@ type Props = {
 
 type ListState =
   { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; participants: ServerParticipant[] };
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(iso));
-}
 
 export default function ServerParticipants({ server }: Props) {
   const [state, setState] = useState<ListState>({ status: 'loading' });
@@ -120,7 +112,7 @@ export default function ServerParticipants({ server }: Props) {
               onBlur={() => setTouched(true)}
             />
             <button type='submit' className='btn btn-main' disabled={!valid || adding}>
-              {adding ? '확인 중' : '추가'}
+              {adding ? '확인 중…' : '추가'}
             </button>
           </div>
           <span className='hint' id='pt-name-hint'>
@@ -143,7 +135,11 @@ export default function ServerParticipants({ server }: Props) {
         <h2 ref={headingRef} tabIndex={-1}>
           참가자 {state.status === 'ready' ? `(${participants.length})` : ''}
         </h2>
-        {state.status === 'loading' && <p className='muted'>불러오는 중</p>}
+        {state.status === 'loading' && (
+          <p className='muted' role='status'>
+            불러오는 중…
+          </p>
+        )}
         {state.status === 'error' && (
           <>
             <p className='err' role='alert'>
@@ -170,6 +166,7 @@ export default function ServerParticipants({ server }: Props) {
             <input
               id='pt-filter'
               name='pt-filter'
+              type='search'
               className='input'
               autoComplete='off'
               value={filter}

@@ -11,6 +11,7 @@ import {
   type ServerRevision,
   serverErrorMessage,
 } from '@/features/servers/lib/servers';
+import { formatBytes, formatDateTime } from '@/shared/lib/format';
 
 type Props = {
   server: Server;
@@ -18,22 +19,6 @@ type Props = {
 };
 
 type Loaded<T> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: T };
-
-function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
 
 export default function ServerPublish({ server, onChange }: Props) {
   const [revisions, setRevisions] = useState<Loaded<ServerRevision[]>>({ status: 'loading' });
@@ -125,9 +110,9 @@ export default function ServerPublish({ server, onChange }: Props) {
             disabled={!server.hasUnpublishedChanges || publishing}
             onClick={publish}
           >
-            {publishing ? '게시 중' : '게시하기'}
+            {publishing ? '게시 중…' : '게시하기'}
           </button>
-          <button className='btn btn-ghost' type='button' onClick={togglePreview}>
+          <button className='btn btn-ghost' type='button' aria-expanded={preview !== null} onClick={togglePreview}>
             {preview ? '미리보기 닫기' : '게시 내용 미리보기'}
           </button>
         </div>
@@ -136,7 +121,11 @@ export default function ServerPublish({ server, onChange }: Props) {
       {preview && (
         <section className='panel'>
           <h2>게시 내용 미리보기</h2>
-          {preview.status === 'loading' && <p className='muted'>불러오는 중</p>}
+          {preview.status === 'loading' && (
+            <p className='muted' role='status'>
+              불러오는 중…
+            </p>
+          )}
           {preview.status === 'error' && (
             <p className='err' role='alert'>
               {preview.message}
@@ -148,7 +137,11 @@ export default function ServerPublish({ server, onChange }: Props) {
 
       <section className='panel'>
         <h2>게시 이력</h2>
-        {revisions.status === 'loading' && <p className='muted'>불러오는 중</p>}
+        {revisions.status === 'loading' && (
+          <p className='muted' role='status'>
+            불러오는 중…
+          </p>
+        )}
         {revisions.status === 'error' && (
           <p className='err' role='alert'>
             {revisions.message}
@@ -194,7 +187,7 @@ function Preview({ manifest }: { manifest: ServerManifest }) {
           {manifest.files.map(file => (
             <li key={file.path}>
               <span className='server-file-path'>{file.path}</span>
-              <span className='muted'>{formatSize(file.size)}</span>
+              <span className='muted'>{formatBytes(file.size)}</span>
               <span className='muted'>{file.requirement === 'required' ? '필수' : '선택'}</span>
             </li>
           ))}

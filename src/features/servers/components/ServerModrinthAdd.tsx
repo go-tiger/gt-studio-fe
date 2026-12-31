@@ -138,6 +138,7 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
           <input
             id='mr-search'
             name='mr-search'
+            type='search'
             className='input'
             autoComplete='off'
             value={text}
@@ -152,7 +153,11 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
         <span className='hint'>비워서 검색하면 많이 쓰는 {label} 목록이 나옵니다.</span>
       </form>
 
-      {loading && <p className='muted'>불러오는 중</p>}
+      {loading && (
+        <p className='muted' role='status'>
+          불러오는 중…
+        </p>
+      )}
       {!loading && results?.status === 'error' && (
         <>
           <p className='err' role='alert'>
@@ -194,7 +199,7 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
                       aria-label={`${hit.name} 담기`}
                       onClick={() => add(hit)}
                     >
-                      {done ? '담음' : adding.has(hit.projectId) ? '담는 중' : '담기'}
+                      {done ? '담음' : adding.has(hit.projectId) ? '담는 중…' : '담기'}
                     </button>
                   </div>
                 </li>
@@ -204,7 +209,7 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
           {results.items.length < results.total && (
             <div className='actions-row'>
               <button type='button' className='btn btn-ghost' disabled={loadingMore} onClick={more}>
-                {loadingMore ? '불러오는 중' : '더 보기'}
+                {loadingMore ? '불러오는 중…' : '더 보기'}
               </button>
             </div>
           )}

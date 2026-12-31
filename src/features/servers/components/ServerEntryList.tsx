@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import EntryIcon from './EntryIcon';
 import ConfirmButton from '@/shared/components/ConfirmButton';
+import { formatBytes } from '@/shared/lib/format';
 import {
   ENTRY_OVERWRITES,
   ENTRY_REQUIREMENTS,
@@ -28,11 +29,6 @@ const KIND_LABELS: Record<ServerEntry['kind'], string> = {
   plugin: '플러그인',
   other: '파일',
 };
-
-export function formatSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
 
 export default function ServerEntryList({ serverId, entries, onEntries }: Props) {
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +97,7 @@ export default function ServerEntryList({ serverId, entries, onEntries }: Props)
                     )}
                   </div>
                   <span className='muted entry-path'>
-                    {entry.path}, {formatSize(entry.size)}
+                    {entry.path}, {formatBytes(entry.size)}
                     {entry.versionNumber ? `, ${entry.versionNumber}` : ''}
                   </span>
                 </div>

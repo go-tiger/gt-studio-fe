@@ -6,18 +6,10 @@ import ServersGate from './ServersGate';
 import StaffAccountCard from './StaffAccountCard';
 import { listServers, type ServerSummary, serverErrorMessage, visibilityLabel } from '@/features/servers/lib/servers';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
+import { formatDate } from '@/shared/lib/format';
 
 type ListState =
   { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; servers: ServerSummary[] };
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(iso));
-}
 
 function ServerRows({ isAdmin }: { isAdmin: boolean }) {
   const [state, setState] = useState<ListState>({ status: 'loading' });
@@ -40,8 +32,8 @@ function ServerRows({ isAdmin }: { isAdmin: boolean }) {
 
   if (state.status === 'loading') {
     return (
-      <section className='panel'>
-        <h2>서버 목록을 불러오는 중</h2>
+      <section className='panel' role='status'>
+        <h2>서버 목록을 불러오는 중…</h2>
       </section>
     );
   }

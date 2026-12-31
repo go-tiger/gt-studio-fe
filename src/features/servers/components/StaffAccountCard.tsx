@@ -115,7 +115,7 @@ export default function StaffAccountCard() {
             onBlur={() => setTouched(true)}
           />
           <button type='submit' className='btn btn-main' disabled={!valid || busy}>
-            {busy ? '확인하는 중' : '연결'}
+            {busy ? '확인하는 중…' : '연결'}
           </button>
         </div>
         {nameError && (

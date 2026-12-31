@@ -80,8 +80,8 @@ function Detail({ id, me }: { id: string; me: Me }) {
 
   if (state.status === 'loading') {
     return (
-      <section className='panel'>
-        <h2>서버 정보를 불러오는 중</h2>
+      <section className='panel' role='status'>
+        <h2>서버 정보를 불러오는 중…</h2>
       </section>
     );
   }

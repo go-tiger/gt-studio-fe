@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { formatSize } from './ServerEntryList';
+import { useBeforeUnload } from '@/shared/lib/useBeforeUnload';
+import { formatBytes } from '@/shared/lib/format';
 import {
   type EntryUploadHandle,
   type ServerEntry,
@@ -26,6 +27,7 @@ export default function ServerUpload({ serverId, onEntries }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const uploading = progress !== null;
+  useBeforeUnload(uploading);
   const dir = [
     top,
     ...sub
@@ -112,7 +114,7 @@ export default function ServerUpload({ serverId, onEntries }: Props) {
             disabled={uploading}
             onChange={event => setFile(event.target.files?.[0] ?? null)}
           />
-          {file && <span className='hint'>{formatSize(file.size)}</span>}
+          {file && <span className='hint'>{formatBytes(file.size)}</span>}
         </div>
         <div className='field'>
           <label htmlFor='up-label'>저장소 폴더 이름 (선택)</label>
@@ -142,7 +144,7 @@ export default function ServerUpload({ serverId, onEntries }: Props) {
             aria-label='업로드 진행률'
             style={{ verticalAlign: 'middle', marginRight: 8 }}
           />
-          {formatSize(progress.loaded)} / {formatSize(progress.total)}
+          {formatBytes(progress.loaded)} / {formatBytes(progress.total)}
         </p>
       )}
       {message && (
@@ -152,7 +154,7 @@ export default function ServerUpload({ serverId, onEntries }: Props) {
       )}
       <div className='actions-row'>
         <button className='btn btn-main' type='submit' disabled={!file || uploading}>
-          {uploading ? '올리는 중' : '올리기'}
+          {uploading ? '올리는 중…' : '올리기'}
         </button>
         {uploading && (
           <button className='btn btn-ghost' type='button' onClick={() => handle.current?.abort()}>

@@ -15,8 +15,8 @@ export default function ServersGate({ children }: Props) {
 
   if (state.status === 'loading') {
     return (
-      <section className='panel'>
-        <h2>로그인 상태 확인 중</h2>
+      <section className='panel' role='status'>
+        <h2>로그인 상태 확인 중…</h2>
       </section>
     );
   }

@@ -12,6 +12,7 @@ import {
   type ServerStaff,
   serverErrorMessage,
 } from '@/features/servers/lib/servers';
+import { formatDate } from '@/shared/lib/format';
 
 type Props = {
   server: Server;
@@ -105,7 +106,7 @@ export default function ServerStaffPanel({ server }: Props) {
               onBlur={() => setTouched(true)}
             />
             <button type='submit' className='btn btn-main' disabled={!valid || adding}>
-              {adding ? '지정 중' : '지정'}
+              {adding ? '지정 중…' : '지정'}
             </button>
           </div>
           <span className='hint' id='st-name-hint'>
@@ -128,7 +129,11 @@ export default function ServerStaffPanel({ server }: Props) {
         <h2 ref={headingRef} tabIndex={-1}>
           운영진 {state.status === 'ready' ? `(${staff.length})` : ''}
         </h2>
-        {state.status === 'loading' && <p className='muted'>불러오는 중</p>}
+        {state.status === 'loading' && (
+          <p className='muted' role='status'>
+            불러오는 중…
+          </p>
+        )}
         {state.status === 'error' && (
           <>
             <p className='err' role='alert'>
@@ -155,13 +160,11 @@ export default function ServerStaffPanel({ server }: Props) {
               <li key={member.userId}>
                 <span className='admin-person'>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className='avatar-sm' src={member.avatarUrl} alt='' width={24} height={24} />
+                  <img className='avatar-sm' src={member.avatarUrl} alt='' width={24} height={24} loading='lazy' />
                   <strong>{member.name}</strong>
                 </span>
                 <span className='muted'>{member.username ?? ''}</span>
-                <span className='muted'>
-                  {new Date(member.addedAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}
-                </span>
+                <span className='muted'>{formatDate(member.addedAt)}</span>
                 <ConfirmButton
                   label='빼기'
                   confirmLabel='빼기'

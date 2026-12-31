@@ -63,7 +63,7 @@ export default function ServerEnvironment({ server, isAdmin, entryCount, onChang
           ? `모드나 파일을 ${entryCount}개 담아서 게임 버전과 로더를 바꿀 수 없습니다. 바꾸려면 담은 항목을 모두 빼야 합니다.`
           : '모드나 파일을 담기 전에만 게임 버전과 로더를 바꿀 수 있습니다. 담은 뒤에는 바꿀 수 없습니다.'}
       </p>
-      <fieldset className='plain' disabled={locked}>
+      <fieldset className='plain' disabled={locked} aria-label='게임 환경'>
         <div className='form-grid'>
           <EnvironmentFields idPrefix='env' value={value} onChange={setValue} />
         </div>
@@ -75,7 +75,7 @@ export default function ServerEnvironment({ server, isAdmin, entryCount, onChang
       )}
       <div className='actions-row'>
         <button className='btn btn-main' type='submit' disabled={!canSave}>
-          {saving ? '저장 중' : '환경 저장'}
+          {saving ? '저장 중…' : '환경 저장'}
         </button>
       </div>
     </form>

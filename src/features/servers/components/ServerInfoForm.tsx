@@ -15,6 +15,7 @@ import {
   updateServer,
   VISIBILITY_OPTIONS,
 } from '@/features/servers/lib/servers';
+import { useBeforeUnload } from '@/shared/lib/useBeforeUnload';
 import { safeHttpUrl } from '@/shared/lib/safe-url';
 
 type TextKey = 'description' | 'notice' | 'address' | 'iconUrl' | 'backgroundUrl' | 'discordUrl' | 'homepageUrl';
@@ -116,6 +117,7 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
   const dirty = Object.keys(patch).length > 0;
   const canSave = dirty && Object.keys(errors).length === 0 && !saving;
   const visibilityChanged = 'visibility' in patch;
+  useBeforeUnload(dirty && !saving);
 
   function set<K extends keyof Form>(key: K, value: Form[K]) {
     setMessage(null);
@@ -280,10 +282,10 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
             <span className='hint'>서버를 고르면 런처에 보이는 공지입니다.</span>
           </div>
 
-          {field('iconUrl', '아이콘 주소', { placeholder: 'https://', maxLength: 500 })}
-          {field('backgroundUrl', '배경 이미지 주소', { placeholder: 'https://', maxLength: 500 })}
-          {field('discordUrl', '디스코드 초대 주소', { placeholder: 'https://discord.gg/', maxLength: 500 })}
-          {field('homepageUrl', '홈페이지 주소', { placeholder: 'https://', maxLength: 500 })}
+          {field('iconUrl', '아이콘 주소', { placeholder: 'https://…', maxLength: 500 })}
+          {field('backgroundUrl', '배경 이미지 주소', { placeholder: 'https://…', maxLength: 500 })}
+          {field('discordUrl', '디스코드 초대 주소', { placeholder: 'https://discord.gg/…', maxLength: 500 })}
+          {field('homepageUrl', '홈페이지 주소', { placeholder: 'https://…', maxLength: 500 })}
 
           <div className='field'>
             <label htmlFor='sv-memmin'>최소 메모리 (MB)</label>
@@ -335,7 +337,7 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
         )}
         <div className='actions-row'>
           <button className='btn btn-main' type='submit' disabled={!canSave}>
-            {saving ? '저장 중' : '저장'}
+            {saving ? '저장 중…' : '저장'}
           </button>
         </div>
       </form>

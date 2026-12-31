@@ -86,10 +86,12 @@ export default function EnvironmentFields({ idPrefix, value, onChange }: Props) 
           autoComplete='off'
           value={value.minecraftVersion}
           disabled={mcVersions.status !== 'ready'}
+          aria-invalid={mcVersions.status === 'error'}
+          aria-describedby={mcVersions.status === 'error' ? `${mcId}-err` : undefined}
           onChange={event => changeEnvironment({ minecraftVersion: event.target.value })}
         >
           {mcVersions.status !== 'ready' && (
-            <option value={value.minecraftVersion}>{value.minecraftVersion || '불러오는 중'}</option>
+            <option value={value.minecraftVersion}>{value.minecraftVersion || '불러오는 중…'}</option>
           )}
           {mcVersions.status === 'ready' &&
             groupVersions(mcVersions.versions).map(group => (
@@ -103,7 +105,7 @@ export default function EnvironmentFields({ idPrefix, value, onChange }: Props) 
             ))}
         </select>
         {mcVersions.status === 'error' && (
-          <span className='err' role='alert'>
+          <span className='err' id={`${mcId}-err`} role='alert'>
             버전 목록을 불러오지 못했어요.
           </span>
         )}
@@ -137,11 +139,13 @@ export default function EnvironmentFields({ idPrefix, value, onChange }: Props) 
           autoComplete='off'
           value={value.loaderVersion}
           disabled={loaderVersions.status !== 'ready' || lvEmpty}
+          aria-invalid={loaderVersions.status === 'error'}
+          aria-describedby={loaderVersions.status === 'error' ? `${lvId}-err` : undefined}
           onChange={event => onChange({ ...value, loaderVersion: event.target.value })}
         >
           <option value=''>
             {loaderVersions.status === 'loading'
-              ? '로더 버전을 불러오는 중'
+              ? '로더 버전을 불러오는 중…'
               : lvEmpty
                 ? '맞는 로더 버전이 없습니다'
                 : '로더 버전 선택'}
@@ -161,7 +165,7 @@ export default function EnvironmentFields({ idPrefix, value, onChange }: Props) 
             : '최신 버전이 맨 위에 있습니다.'}
         </span>
         {loaderVersions.status === 'error' && (
-          <span className='err' role='alert'>
+          <span className='err' id={`${lvId}-err`} role='alert'>
             로더 버전 목록을 불러오지 못했어요.
           </span>
         )}

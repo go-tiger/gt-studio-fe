@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useBeforeUnload } from '@/shared/lib/useBeforeUnload';
 import EnvironmentFields, { type EnvironmentValue } from './EnvironmentFields';
 import ServersGate from './ServersGate';
 import {
@@ -29,6 +30,7 @@ function CreateForm() {
   const [submitted, setSubmitted] = useState(false);
 
   const slugValid = slug.length >= 2 && slug.length <= 32 && SERVER_SLUG_PATTERN.test(slug);
+  useBeforeUnload(!submitting && (slug !== '' || name.trim() !== ''));
   const slugError = (slugTouched || submitted) && !slugValid;
   const nameError = submitted && name.trim() === '';
   const loaderError = submitted && (environment.minecraftVersion === '' || environment.loaderVersion === '');
@@ -155,7 +157,7 @@ function CreateForm() {
       )}
       <div className='actions-row'>
         <button className='btn btn-main' type='submit' disabled={submitting}>
-          {submitting ? '만드는 중' : '서버 만들기'}
+          {submitting ? '만드는 중…' : '서버 만들기'}
         </button>
         <Link className='btn btn-ghost' href='/launcher'>
           취소

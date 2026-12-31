@@ -49,8 +49,8 @@ export default function ServerEntries({ server, isAdmin, onChange }: Props) {
 
   if (state.status === 'loading') {
     return (
-      <section className='panel'>
-        <h2>담은 목록을 불러오는 중</h2>
+      <section className='panel' role='status'>
+        <h2>담은 목록을 불러오는 중…</h2>
       </section>
     );
   }

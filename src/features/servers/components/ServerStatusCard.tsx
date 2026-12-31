@@ -68,7 +68,11 @@ export default function ServerStatusCard({ server }: Props) {
     <form className='panel server-form' onSubmit={save} noValidate>
       <h2>서버 상태</h2>
       <p className='muted'>런처 서버 목록에 보이는 상태입니다. 게시와 상관없이 저장하는 즉시 적용됩니다.</p>
-      {state.status === 'loading' && <p className='muted'>불러오는 중</p>}
+      {state.status === 'loading' && (
+        <p className='muted' role='status'>
+          불러오는 중…
+        </p>
+      )}
       {state.status === 'error' && (
         <p className='err' role='alert'>
           {state.message}
@@ -109,7 +113,7 @@ export default function ServerStatusCard({ server }: Props) {
           </div>
           <div className='row-inline'>
             <button type='submit' className='btn btn-main' disabled={!dirty || saving}>
-              {saving ? '저장하는 중' : '저장'}
+              {saving ? '저장하는 중…' : '저장'}
             </button>
           </div>
           {notice && (
