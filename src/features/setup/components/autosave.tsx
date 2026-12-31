@@ -7,7 +7,7 @@ import type { StepProps } from '@/features/setup/lib/types';
 
 export const AUTOSAVE_MS = 800;
 
-const RETRYABLE = ['NETWORK', 'UNKNOWN'];
+const RETRYABLE = ['NETWORK', 'UNKNOWN', 'RATE_LIMITED'];
 
 type Options<T> = {
   id: string;

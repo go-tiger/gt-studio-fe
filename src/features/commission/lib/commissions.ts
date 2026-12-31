@@ -191,6 +191,7 @@ export type CommissionErrorCode =
   | 'OWNER_ONLY'
   | 'ALREADY_REQUESTED'
   | 'TOO_MANY_REQUESTS'
+  | 'RATE_LIMITED'
   | 'SETUP_LOCKED'
   | 'SETUP_INCOMPLETE'
   | 'ALREADY_ADDED'
@@ -283,11 +284,14 @@ function withoutEmpty(input: CommissionInput): Record<string, string | string[]>
   );
 }
 
+export const RATE_LIMITED_MESSAGE = '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.';
+
 export function codeFromResponse(status: number, body: unknown): CommissionErrorCode {
   const code = (body as { code?: unknown } | null)?.code;
   if (typeof code === 'string' && SERVER_CODES.includes(code as CommissionErrorCode)) {
     return code as CommissionErrorCode;
   }
+  if (status === 429) return 'RATE_LIMITED';
   if (status === 401) return 'UNAUTHORIZED';
   if (status === 403) return 'FORBIDDEN';
   if (status === 400) return 'INVALID';
@@ -306,10 +310,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
   const body: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: body as T };
   if (res.status === 401) markSignedOut();
-  const message = (body as { message?: unknown } | null)?.message;
+  const code = codeFromResponse(res.status, body);
+  const message = code === 'RATE_LIMITED' ? RATE_LIMITED_MESSAGE : (body as { message?: unknown } | null)?.message;
   return {
     ok: false,
-    code: codeFromResponse(res.status, body),
+    code,
     ...(typeof message === 'string' ? { message } : {}),
   };
 }
