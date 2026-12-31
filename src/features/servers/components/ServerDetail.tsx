@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import ServersGate from './ServersGate';
 import ServerEntries from './ServerEntries';
 import ServerInfoForm from './ServerInfoForm';
+import ServerStatusCard from './ServerStatusCard';
 import ServerParticipants from './ServerParticipants';
 import ServerPublish from './ServerPublish';
 import ServerStaffPanel from './ServerStaff';
@@ -131,7 +132,12 @@ function Detail({ id, me }: { id: string; me: Me }) {
       </div>
 
       <div className='server-panel' role='tabpanel' id={`server-panel-${tab}`} aria-labelledby={`server-tab-${tab}`}>
-        {tab === 'info' && <ServerInfoForm server={server} isAdmin={isAdmin} onChange={update} />}
+        {tab === 'info' && (
+          <>
+            <ServerStatusCard server={server} />
+            <ServerInfoForm server={server} isAdmin={isAdmin} onChange={update} />
+          </>
+        )}
         {tab === 'items' && <ServerEntries server={server} isAdmin={isAdmin} onChange={update} />}
         {tab === 'participants' && <ServerParticipants server={server} />}
         {tab === 'staff' && isAdmin && <ServerStaffPanel server={server} />}

@@ -346,3 +346,47 @@ export function removeParticipant(id: string, participantId: string): Promise<Ap
     { method: 'DELETE' }
   );
 }
+
+export type ServerStatusValue = 'open' | 'preparing' | 'closed';
+
+export type ServerStatus = {
+  status: ServerStatusValue;
+  message: string | null;
+};
+
+export const STATUS_OPTIONS: { value: ServerStatusValue; label: string; hint: string }[] = [
+  { value: 'open', label: '운영 중', hint: '정상적으로 목록에 보이고 플레이할 수 있습니다.' },
+  {
+    value: 'preparing',
+    label: '준비 중',
+    hint: '내 마인크래프트 계정을 연결한 운영자만 런처에서 볼 수 있습니다. 공개 전에 확인할 때 씁니다.',
+  },
+  {
+    value: 'closed',
+    label: '종료',
+    hint: '목록에는 안내와 함께 보이지만 플레이할 수 없습니다.',
+  },
+];
+
+export function getServerStatus(id: string): Promise<ApiResult<ServerStatus>> {
+  return request<ServerStatus>(`/servers/${encodeURIComponent(id)}/status`);
+}
+
+export function setServerStatus(id: string, input: ServerStatus): Promise<ApiResult<ServerStatus>> {
+  return sendJson<ServerStatus>('PUT', `/servers/${encodeURIComponent(id)}/status`, input);
+}
+
+export type StaffAccount = { minecraftUuid: string; minecraftName: string };
+
+export function getStaffAccount(): Promise<ApiResult<StaffAccount | null>> {
+  return request<StaffAccount | null>('/launcher/account');
+}
+
+export function setStaffAccount(minecraftName: string): Promise<ApiResult<StaffAccount>> {
+  return sendJson<StaffAccount>('PUT', '/launcher/account', { minecraftName });
+}
+
+export async function clearStaffAccount(): Promise<ApiResult<null>> {
+  const result = await request<unknown>('/launcher/account', { method: 'DELETE' });
+  return result.ok ? { ok: true, data: null } : result;
+}

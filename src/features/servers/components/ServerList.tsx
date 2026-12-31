@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import ServersGate from './ServersGate';
+import StaffAccountCard from './StaffAccountCard';
 import { listServers, type ServerSummary, serverErrorMessage, visibilityLabel } from '@/features/servers/lib/servers';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
 
@@ -123,6 +124,7 @@ export default function ServerList() {
             )}
           </div>
           <ServerRows isAdmin={me.role === 'admin'} />
+          <StaffAccountCard />
         </>
       )}
     </ServersGate>
