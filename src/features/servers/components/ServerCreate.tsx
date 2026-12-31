@@ -43,7 +43,7 @@ function CreateForm() {
     setError(null);
     const result = await createServer({ slug, name: name.trim(), ...environment, visibility });
     if (result.ok) {
-      router.replace(`/servers/view?id=${encodeURIComponent(result.data.id)}`);
+      router.replace(`/launcher/view?id=${encodeURIComponent(result.data.id)}`);
       return;
     }
     setError(serverErrorMessage(result.code, result.message));
@@ -131,7 +131,7 @@ function CreateForm() {
         <button className='btn btn-main' type='submit' disabled={!canSubmit}>
           {submitting ? '만드는 중' : '서버 만들기'}
         </button>
-        <Link className='btn btn-ghost' href='/servers'>
+        <Link className='btn btn-ghost' href='/launcher'>
           취소
         </Link>
       </div>
@@ -147,7 +147,7 @@ export default function ServerCreate() {
           <>
             <div className='page-head'>
               <div>
-                <Link className='back-light' href='/servers'>
+                <Link className='back-light' href='/launcher'>
                   서버 목록
                 </Link>
                 <h1>새 서버</h1>

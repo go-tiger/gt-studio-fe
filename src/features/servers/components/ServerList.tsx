@@ -86,7 +86,7 @@ function ServerRows({ isAdmin }: { isAdmin: boolean }) {
       {state.servers.map(server => (
         <li key={server.id}>
           <div className='server-main'>
-            <Link href={`/servers/view?id=${encodeURIComponent(server.id)}`}>
+            <Link href={`/launcher/view?id=${encodeURIComponent(server.id)}`}>
               <strong>{server.name}</strong>
             </Link>
             <span className='muted'>{server.slug}</span>
@@ -118,7 +118,7 @@ export default function ServerList() {
               <h1>런처 서버</h1>
             </div>
             {me.role === 'admin' && (
-              <Link className='btn btn-main' href='/servers/new'>
+              <Link className='btn btn-main' href='/launcher/new'>
                 새 서버
               </Link>
             )}

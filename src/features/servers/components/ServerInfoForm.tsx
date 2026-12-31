@@ -149,7 +149,7 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
     setDeleteError(null);
     const result = await deleteServer(server.id);
     if (result.ok) {
-      router.replace('/servers');
+      router.replace('/launcher');
       return;
     }
     setDeleting(false);

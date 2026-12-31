@@ -62,7 +62,7 @@ function Detail({ id, me }: { id: string; me: Me }) {
   if (state.status === 'notfound') {
     return (
       <>
-        <Link className='back-light' href='/servers'>
+        <Link className='back-light' href='/launcher'>
           서버 목록
         </Link>
         <section className='panel'>
@@ -100,7 +100,7 @@ function Detail({ id, me }: { id: string; me: Me }) {
     <>
       <div className='page-head'>
         <div>
-          <Link className='back-light' href='/servers'>
+          <Link className='back-light' href='/launcher'>
             서버 목록
           </Link>
           <h1>{server.name}</h1>
@@ -160,7 +160,7 @@ export default function ServerDetail() {
           <section className='panel'>
             <h2>서버를 찾을 수 없습니다.</h2>
             <div className='actions-row'>
-              <Link className='btn btn-ghost' href='/servers'>
+              <Link className='btn btn-ghost' href='/launcher'>
                 서버 목록
               </Link>
             </div>
