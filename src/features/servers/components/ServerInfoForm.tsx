@@ -357,6 +357,7 @@ export default function ServerInfoForm({ server, isAdmin, onChange }: Props) {
               question='이 서버를 삭제할까요?'
               confirmLabel='삭제'
               disabled={deleting}
+              danger
               onConfirm={remove}
             />
           </div>

@@ -25,6 +25,14 @@
   background: var(--accent-tx);
   color: #fff;
 }
+.btn-danger {
+  background: #a03a2a;
+  color: #fff;
+}
+.btn-danger:hover {
+  background: #7d2a1d;
+  color: #fff;
+}
 .btn-line {
   color: var(--on-dk);
   border-color: #f2f4ef66;

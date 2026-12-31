@@ -9,6 +9,7 @@ type Props = {
   ariaLabel?: string;
   title?: string;
   disabled?: boolean;
+  danger?: boolean;
   onConfirm: () => void;
 };
 
@@ -19,6 +20,7 @@ export default function ConfirmButton({
   ariaLabel,
   title,
   disabled,
+  danger = false,
   onConfirm,
 }: Props) {
   const [asking, setAsking] = useState(false);
@@ -41,7 +43,7 @@ export default function ConfirmButton({
       <button
         ref={openRef}
         type='button'
-        className='btn btn-ghost sm'
+        className={`btn ${danger ? 'btn-danger' : 'btn-ghost'} sm`}
         aria-label={ariaLabel}
         title={title}
         disabled={disabled}
@@ -58,7 +60,7 @@ export default function ConfirmButton({
       <button
         ref={askRef}
         type='button'
-        className='btn btn-main sm'
+        className={`btn ${danger ? 'btn-danger' : 'btn-main'} sm`}
         disabled={disabled}
         onClick={() => {
           setAsking(false);
