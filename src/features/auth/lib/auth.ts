@@ -29,6 +29,9 @@ const LOADING: MeState = { status: 'loading' };
 let current: MeState | null = null;
 let pending: Promise<MeState> | null = null;
 let checked = false;
+let lastCheckedAt = 0;
+let watching = false;
+const RECHECK_AFTER_MS = 30_000;
 const listeners = new Set<() => void>();
 
 function readSaved(): MeState {
@@ -73,6 +76,7 @@ function setState(next: MeState, persist = true): void {
 
 function check(force = false): Promise<MeState> {
   if (pending && !force) return pending;
+  lastCheckedAt = Date.now();
   const request: Promise<MeState> = loadState()
     .then(next => {
       if (pending === request) setState(next);
@@ -85,12 +89,21 @@ function check(force = false): Promise<MeState> {
   return request;
 }
 
+function watchVisibility(): void {
+  if (watching || typeof document === 'undefined') return;
+  watching = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheckedAt > RECHECK_AFTER_MS) void check(true);
+  });
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   if (!checked) {
     checked = true;
     void check();
   }
+  watchVisibility();
   return () => {
     listeners.delete(listener);
   };
