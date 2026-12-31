@@ -72,7 +72,7 @@ export default function StaffAccountCard() {
   if (state.status === 'error') {
     return (
       <section className='panel'>
-        <h2>내 마인크래프트 계정</h2>
+        <h2>런처에서 쓰는 내 계정</h2>
         <p className='err' role='alert'>
           {state.message}
         </p>
@@ -82,7 +82,7 @@ export default function StaffAccountCard() {
 
   return (
     <form className='panel server-form' onSubmit={save} noValidate>
-      <h2>내 마인크래프트 계정</h2>
+      <h2>런처에서 쓰는 내 계정</h2>
       <p className='muted'>
         런처에 로그인할 마인크래프트 계정을 연결하면, 내가 맡은 서버를 공개 전(준비 중)에도 런처에서 볼 수 있습니다.
         총관리자는 모든 서버가 보입니다.

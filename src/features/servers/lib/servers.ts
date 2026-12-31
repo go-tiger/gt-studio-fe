@@ -360,7 +360,7 @@ export const STATUS_OPTIONS: { value: ServerStatusValue; label: string; hint: st
   {
     value: 'preparing',
     label: '준비 중',
-    hint: '내 마인크래프트 계정을 연결한 운영자만 런처에서 볼 수 있습니다. 공개 전에 확인할 때 씁니다.',
+    hint: '런처에서 쓰는 내 계정을 연결한 운영자만 런처에서 볼 수 있습니다. 공개 전에 확인할 때 씁니다.',
   },
   {
     value: 'closed',
