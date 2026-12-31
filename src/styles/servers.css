@@ -276,3 +276,34 @@ textarea.input {
 .server-facts {
   font-variant-numeric: tabular-nums;
 }
+.env-summary {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 24px;
+}
+.env-summary p {
+  margin: 0;
+}
+.env-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.server-tabs {
+  flex-wrap: wrap;
+}
+.server-tabs .tab {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .server-meta-line {
+    column-gap: 16px;
+  }
+  .server-meta-line span + span {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}

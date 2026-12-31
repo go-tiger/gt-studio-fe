@@ -12,6 +12,17 @@ type Props = {
   onChange: (server: Server) => void;
 };
 
+export function EnvironmentSummary({ server }: { server: Server }) {
+  return (
+    <section className='panel env-summary'>
+      <h2>게임 환경</h2>
+      <p className='env-value'>
+        {server.minecraftVersion}, {modLoaderLabel(server.modLoader)} {server.loaderVersion}
+      </p>
+    </section>
+  );
+}
+
 export default function ServerEnvironment({ server, isAdmin, entryCount, onChange }: Props) {
   const [value, setValue] = useState<EnvironmentValue>({
     minecraftVersion: server.minecraftVersion,
@@ -47,10 +58,10 @@ export default function ServerEnvironment({ server, isAdmin, entryCount, onChang
     return (
       <section className='panel'>
         <h2>게임 환경</h2>
-        <p className='muted'>
-          {server.minecraftVersion}, {modLoaderLabel(server.modLoader)} {server.loaderVersion}. 게임 버전과 로더는
-          총관리자만 바꿀 수 있습니다.
+        <p className='env-value'>
+          {server.minecraftVersion}, {modLoaderLabel(server.modLoader)} {server.loaderVersion}
         </p>
+        <p className='muted'>게임 버전과 로더는 총관리자만 바꿀 수 있습니다.</p>
       </section>
     );
   }

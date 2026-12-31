@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import EntryIcon from './EntryIcon';
 import ConfirmButton from '@/shared/components/ConfirmButton';
 import { formatBytes } from '@/shared/lib/format';
@@ -18,6 +18,9 @@ import {
 type Props = {
   serverId: string;
   entries: ServerEntry[];
+  title: string;
+  empty: string;
+  note?: ReactNode;
   onEntries: (entries: ServerEntry[]) => void;
 };
 
@@ -30,7 +33,7 @@ const KIND_LABELS: Record<ServerEntry['kind'], string> = {
   other: '파일',
 };
 
-export default function ServerEntryList({ serverId, entries, onEntries }: Props) {
+export default function ServerEntryList({ serverId, entries, title, empty, note, onEntries }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export default function ServerEntryList({ serverId, entries, onEntries }: Props)
   return (
     <section className='panel'>
       <h2 ref={headingRef} tabIndex={-1}>
-        담은 목록 ({entries.length})
+        {title} ({entries.length})
       </h2>
       {notice && (
         <p className='muted' role='status'>
@@ -77,7 +80,7 @@ export default function ServerEntryList({ serverId, entries, onEntries }: Props)
           {error}
         </p>
       )}
-      {entries.length === 0 && <p className='muted'>아직 담은 항목이 없습니다.</p>}
+      {entries.length === 0 && <p className='muted'>{empty}</p>}
       {entries.length > 0 && (
         <ul className='entry-list'>
           {entries.map(entry => {
@@ -146,10 +149,7 @@ export default function ServerEntryList({ serverId, entries, onEntries }: Props)
           })}
         </ul>
       )}
-      <p className='muted'>
-        필수 의존 모드는 같이 담기고, 그 모드를 빼면 다른 항목이 필요로 하지 않는 의존 모드도 같이 빠집니다. 직접 올린
-        파일의 &quot;처음 한 번만&quot;은 플레이어가 고친 뒤에는 다시 덮어쓰지 않습니다.
-      </p>
+      {note && <p className='muted'>{note}</p>}
     </section>
   );
 }

@@ -15,11 +15,13 @@ import { getServer, type Server, serverErrorMessage, visibilityLabel } from '@/f
 import type { Me } from '@/features/auth/lib/auth';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
 
-type Tab = 'info' | 'items' | 'participants' | 'staff' | 'publish';
+type Tab = 'info' | 'environment' | 'mods' | 'files' | 'participants' | 'staff' | 'publish';
 
 const TABS: { id: Tab; label: string; adminOnly?: boolean }[] = [
   { id: 'info', label: '정보' },
-  { id: 'items', label: '모드와 파일' },
+  { id: 'environment', label: '게임 환경' },
+  { id: 'mods', label: '모드' },
+  { id: 'files', label: '파일' },
   { id: 'participants', label: '참가자' },
   { id: 'staff', label: '운영진', adminOnly: true },
   { id: 'publish', label: '게시' },
@@ -32,7 +34,7 @@ type LoadState =
   | { status: 'ready'; server: Server };
 
 function parseTab(value: string | null, isAdmin: boolean): Tab {
-  const found = TABS.find(item => item.id === value);
+  const found = TABS.find(item => item.id === (value === 'items' ? 'mods' : value));
   return found && (isAdmin || !found.adminOnly) ? found.id : 'info';
 }
 
@@ -177,7 +179,11 @@ function Detail({ id, me }: { id: string; me: Me }) {
             <ServerInfoForm server={server} isAdmin={isAdmin} onChange={update} />
           </>
         )}
-        {tab === 'items' && <ServerEntries server={server} isAdmin={isAdmin} onChange={update} />}
+        {tab === 'environment' && (
+          <ServerEntries server={server} isAdmin={isAdmin} view='environment' onChange={update} />
+        )}
+        {tab === 'mods' && <ServerEntries server={server} isAdmin={isAdmin} view='modrinth' onChange={update} />}
+        {tab === 'files' && <ServerEntries server={server} isAdmin={isAdmin} view='upload' onChange={update} />}
         {tab === 'participants' && <ServerParticipants server={server} />}
         {tab === 'staff' && isAdmin && <ServerStaffPanel server={server} />}
         {tab === 'publish' && <ServerPublish server={server} onChange={update} />}
