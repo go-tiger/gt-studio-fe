@@ -307,3 +307,20 @@ textarea.input {
     border-left: 0;
   }
 }
+.env-summary .account-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.env-summary .account-notice {
+  flex-basis: 100%;
+}
+.env-value .server-code {
+  font-weight: 400;
+}
+.env-summary h2 + .env-value {
+  padding-left: 16px;
+  border-left: 1px solid #c6cabf;
+}

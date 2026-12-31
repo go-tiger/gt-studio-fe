@@ -14,6 +14,10 @@ import {
 type State =
   { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; account: StaffAccount | null };
 
+function dashedUuid(uuid: string): string {
+  return uuid.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 export default function StaffAccountCard() {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [name, setName] = useState('');
@@ -36,6 +40,7 @@ export default function StaffAccountCard() {
   }, []);
 
   const [touched, setTouched] = useState(false);
+  const [changing, setChanging] = useState(false);
   const trimmed = name.trim();
   const valid = MINECRAFT_NAME_PATTERN.test(trimmed);
   const nameError = touched && trimmed !== '' && !valid;
@@ -51,6 +56,7 @@ export default function StaffAccountCard() {
       setState({ status: 'ready', account: result.data });
       setName('');
       setTouched(false);
+      setChanging(false);
       setNotice({ kind: 'ok', text: `연결했습니다: ${result.data.minecraftName}` });
     } else {
       setNotice({ kind: 'error', text: serverErrorMessage(result.code, result.message) });
@@ -72,7 +78,7 @@ export default function StaffAccountCard() {
   if (state.status === 'error') {
     return (
       <section className='panel'>
-        <h2>런처에서 쓰는 내 계정</h2>
+        <h2>런처에서 사용하는 계정</h2>
         <p className='err' role='alert'>
           {state.message}
         </p>
@@ -80,23 +86,39 @@ export default function StaffAccountCard() {
     );
   }
 
+  if (state.account && !changing) {
+    return (
+      <section className='panel env-summary'>
+        <h2>런처에서 사용하는 계정</h2>
+        <p className='env-value'>
+          {state.account.minecraftName} <span className='server-code'>({dashedUuid(state.account.minecraftUuid)})</span>
+        </p>
+        <span className='account-actions'>
+          <button className='btn btn-ghost sm' type='button' onClick={() => setChanging(true)}>
+            바꾸기
+          </button>
+          <ConfirmButton onConfirm={clear} label='연결 끊기' question='이 계정 연결을 끊을까요?' confirmLabel='끊기' />
+        </span>
+        {notice && (
+          <p
+            role={notice.kind === 'error' ? 'alert' : 'status'}
+            className={notice.kind === 'error' ? 'err account-notice' : 'muted account-notice'}
+          >
+            {notice.text}
+          </p>
+        )}
+      </section>
+    );
+  }
+
   return (
     <form className='panel server-form' onSubmit={save} noValidate>
-      <h2>런처에서 쓰는 내 계정</h2>
+      <h2>런처에서 사용하는 계정</h2>
       <p className='muted'>
         런처에 로그인할 마인크래프트 계정을 연결하면, 내가 맡은 서버를 공개 전(준비 중)에도 런처에서 볼 수 있습니다.
         총관리자는 모든 서버가 보입니다.
       </p>
-      {state.account ? (
-        <div className='row-inline'>
-          <span>
-            연결된 계정: <strong>{state.account.minecraftName}</strong>
-          </span>
-          <ConfirmButton onConfirm={clear} label='연결 끊기' question='이 계정 연결을 끊을까요?' confirmLabel='끊기' />
-        </div>
-      ) : (
-        <p className='muted'>아직 연결한 계정이 없습니다.</p>
-      )}
+      {!state.account && <p className='muted'>아직 연결한 계정이 없습니다.</p>}
       <div className='field'>
         <label htmlFor='sa-name'>{state.account ? '다른 계정으로 바꾸기' : '마인크래프트 닉네임'}</label>
         <div className='row-inline'>
@@ -117,6 +139,20 @@ export default function StaffAccountCard() {
           <button type='submit' className='btn btn-main' disabled={!valid || busy}>
             {busy ? '확인하는 중…' : '연결'}
           </button>
+          {state.account && (
+            <button
+              type='button'
+              className='btn btn-ghost'
+              onClick={() => {
+                setChanging(false);
+                setName('');
+                setTouched(false);
+                setNotice(null);
+              }}
+            >
+              취소
+            </button>
+          )}
         </div>
         {nameError && (
           <span className='err' id='sa-name-err' role='alert'>
