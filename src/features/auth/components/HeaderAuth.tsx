@@ -31,7 +31,7 @@ export default function HeaderAuth() {
       </Link>
       {(state.me.role === 'admin' || state.me.managesServers) && (
         <Link className='header-link' href='/launcher'>
-          서버
+          런처 서버
         </Link>
       )}
       {state.me.role === 'admin' && (
