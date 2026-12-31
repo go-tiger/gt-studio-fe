@@ -68,10 +68,12 @@ function buildTree(dirs: string[], entries: ServerEntry[], uploads: Upload[]): T
   for (const entry of entries) {
     const { dir, name } = splitPath(entry.path);
     if (dir) ensure(dir).files.push({ name, entry });
+    else root.files.push({ name, entry });
   }
   for (const upload of uploads) {
     const { dir, name } = splitPath(upload.path);
-    ensure(dir).files.push({ name, upload });
+    if (dir) ensure(dir).files.push({ name, upload });
+    else root.files.push({ name, upload });
   }
   return root;
 }
@@ -368,7 +370,7 @@ export default function ServerFileTree({ serverId, entries, onEntries }: Props) 
       </h2>
       <div className='tools'>
         <span>
-          선택한 폴더 <strong>{selected}/</strong>
+          선택한 폴더 <strong>{selected === '' ? '맨 위(게임 폴더)' : `${selected}/`}</strong>
         </span>
         <div className='tool-btns'>
           <button type='button' className='btn btn-main sm' onClick={() => fileInput.current?.click()}>
@@ -378,6 +380,8 @@ export default function ServerFileTree({ serverId, entries, onEntries }: Props) 
             type='button'
             className='btn btn-ghost sm'
             aria-expanded={makingDir}
+            disabled={selected === ''}
+            title={selected === '' ? '맨 위에는 새 폴더를 만들 수 없습니다' : undefined}
             onClick={() => {
               setMakingDir(open => !open);
               setToolError(null);
@@ -428,10 +432,10 @@ export default function ServerFileTree({ serverId, entries, onEntries }: Props) 
         </form>
       )}
       <div
-        className={`tree${dragOver === '' ? ' over' : ''}`}
-        onDragEnter={event => dragEnter(event, '')}
-        onDragOver={event => dragEnter(event, '')}
-        onDragLeave={event => dragLeave(event, '')}
+        className={`tree${dragOver === '*' ? ' over' : ''}`}
+        onDragEnter={event => dragEnter(event, '*')}
+        onDragOver={event => dragEnter(event, '*')}
+        onDragLeave={event => dragLeave(event, '*')}
         onDrop={event => {
           if (!hasFiles(event)) return;
           event.preventDefault();
@@ -440,9 +444,36 @@ export default function ServerFileTree({ serverId, entries, onEntries }: Props) 
         }}
       >
         <div className='treehead'>
-          서버 폴더<span>파일을 폴더로 끌어다 놓거나 파일 올리기를 누르세요</span>
+          파일 구조<span>파일을 폴더로 끌어다 놓거나 파일 올리기를 누르세요</span>
         </div>
-        <ul>{nodeRows(tree, 0)}</ul>
+        <ul>
+          <li
+            className={`dir${dragOver === '' ? ' over' : ''}`}
+            onDragEnter={event => dragEnter(event, '')}
+            onDragOver={event => dragEnter(event, '')}
+            onDragLeave={event => dragLeave(event, '')}
+            onDrop={event => dropFiles(event, '')}
+          >
+            <div className={`trow dirrow${selected === '' ? ' sel' : ''}`}>
+              <button
+                type='button'
+                className='tog'
+                aria-label='서버 폴더'
+                aria-expanded={!closed.has('')}
+                onClick={() => toggle('')}
+              >
+                {closed.has('') ? '▸' : '▾'}
+              </button>
+              <DirIcon />
+              <button type='button' className='nm dir-btn' aria-pressed={selected === ''} onClick={() => selectDir('')}>
+                서버 폴더/
+              </button>
+              <span className='lbl'>게임 폴더 맨 위</span>
+              <span className='cnt'>{entries.length}개</span>
+            </div>
+            {!closed.has('') && <ul>{nodeRows(tree, 1)}</ul>}
+          </li>
+        </ul>
       </div>
       {notice && (
         <p className='muted' role='status'>
