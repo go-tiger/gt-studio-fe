@@ -169,6 +169,7 @@ export default function ServerStaffPanel({ server }: Props) {
                   label='빼기'
                   confirmLabel='빼기'
                   ariaLabel={`${member.name} 운영진에서 빼기`}
+                  danger
                   question={`${member.name}을(를) 운영진에서 뺄까요?`}
                   onConfirm={() => void remove(member)}
                 />

@@ -188,6 +188,7 @@ export default function ServerParticipants({ server }: Props) {
                   label='빼기'
                   confirmLabel='빼기'
                   ariaLabel={`${item.minecraftName} 빼기`}
+                  danger
                   question={`${item.minecraftName}을(를) 뺄까요?`}
                   onConfirm={() => void remove(item)}
                 />
