@@ -102,7 +102,7 @@ function ServerRows({ isAdmin }: { isAdmin: boolean }) {
             </span>
             <span className='muted'>
               {server.publishedAt
-                ? `리비전 ${server.latestRevision}, ${formatShortDate(server.publishedAt)} 게시`
+                ? `게시 ${server.latestRevision}회차, ${formatShortDate(server.publishedAt)}`
                 : '게시 전'}
             </span>
           </div>

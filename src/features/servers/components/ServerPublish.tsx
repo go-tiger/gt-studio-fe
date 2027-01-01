@@ -78,7 +78,7 @@ export default function ServerPublish({ server, onChange }: Props) {
     await loadRevisions();
     setPreview(null);
     setPublishing(false);
-    setMessage({ kind: 'ok', text: `게시했습니다. 리비전 ${result.data.revision}` });
+    setMessage({ kind: 'ok', text: `게시했습니다. 게시 ${result.data.revision}회차` });
   }
 
   const published = server.publishedAt !== null;
@@ -92,7 +92,7 @@ export default function ServerPublish({ server, onChange }: Props) {
             ? published
               ? '마지막 게시 뒤에 바뀐 내용이 있습니다. 게시하면 런처가 새 내용으로 맞춥니다.'
               : '아직 게시한 적이 없습니다. 게시하면 런처에 서버가 나타납니다.'
-            : `최신 리비전은 ${server.latestRevision}번입니다. 게시한 뒤 바뀐 내용이 없습니다.`}
+            : `현재 게시 ${server.latestRevision}회차입니다. 게시한 뒤 바뀐 내용이 없습니다.`}
         </p>
         <p className='muted'>
           이름, 공지, 주소, 이미지, 메모리와 모드, 파일은 게시해야 반영됩니다. 공개 범위와 참가자는 저장하는 즉시
@@ -152,7 +152,7 @@ export default function ServerPublish({ server, onChange }: Props) {
           <ul className='admin-table server-revisions'>
             {revisions.data.map(item => (
               <li key={item.revision}>
-                <strong>리비전 {item.revision}</strong>
+                <strong>게시 {item.revision}회차</strong>
                 <span className='muted'>{formatDateTime(item.publishedAt)}</span>
                 <span className='muted'>{item.publishedByName}</span>
                 <span className='muted'>파일 {item.fileCount}개</span>
