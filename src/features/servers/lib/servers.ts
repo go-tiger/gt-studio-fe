@@ -102,6 +102,7 @@ const ERROR_MESSAGES: Partial<Record<CommissionErrorCode, string>> = {
   MINECRAFT_ACCOUNT_NOT_FOUND: '그 닉네임의 마인크래프트 계정을 찾지 못했습니다.',
   MINECRAFT_UNAVAILABLE: '마인크래프트 계정 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   NOTHING_TO_PUBLISH: '게시할 변경 사항이 없습니다.',
+  NOTHING_TO_REVERT: '되돌릴 변경 사항이 없습니다.',
   FILE_UNAVAILABLE: '파일을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
   INVALID_MEMORY_RANGE: '최소 메모리는 최대 메모리보다 클 수 없습니다.',
   ALREADY_ADDED: '이미 담은 항목입니다.',
@@ -208,6 +209,10 @@ export function listRevisions(id: string): Promise<ApiResult<ServerRevision[]>> 
 
 export function publishServer(id: string): Promise<ApiResult<ServerRevision>> {
   return postJson<ServerRevision>(`/servers/${encodeURIComponent(id)}/publish`, {});
+}
+
+export function revertServer(id: string): Promise<ApiResult<ServerRevision>> {
+  return postJson<ServerRevision>(`/servers/${encodeURIComponent(id)}/revert`, {});
 }
 
 export function getManifestPreview(id: string): Promise<ApiResult<ServerManifest>> {

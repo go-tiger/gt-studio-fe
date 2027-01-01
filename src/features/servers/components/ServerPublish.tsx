@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import ConfirmButton from '@/shared/components/ConfirmButton';
 import {
   getManifestPreview,
   getServer,
   listRevisions,
   publishServer,
+  revertServer,
   type Server,
   type ServerManifest,
   type ServerRevision,
@@ -81,6 +83,22 @@ export default function ServerPublish({ server, onChange }: Props) {
     setMessage({ kind: 'ok', text: `게시했습니다. 게시 ${result.data.revision}회차` });
   }
 
+  async function revert() {
+    setPublishing(true);
+    setMessage(null);
+    const result = await revertServer(server.id);
+    if (!result.ok) {
+      setPublishing(false);
+      setMessage({ kind: 'error', text: serverErrorMessage(result.code, result.message) });
+      return;
+    }
+    const fresh = await getServer(server.id);
+    if (fresh.ok) onChange(fresh.data);
+    setPreview(null);
+    setPublishing(false);
+    setMessage({ kind: 'ok', text: `게시 ${result.data.revision}회차 상태로 되돌렸습니다.` });
+  }
+
   const published = server.publishedAt !== null;
 
   return (
@@ -115,6 +133,16 @@ export default function ServerPublish({ server, onChange }: Props) {
           <button className='btn btn-ghost' type='button' aria-expanded={preview !== null} onClick={togglePreview}>
             {preview ? '미리보기 닫기' : '게시 내용 미리보기'}
           </button>
+          {server.hasUnpublishedChanges && published && (
+            <ConfirmButton
+              label='게시 전 변경 되돌리기'
+              confirmLabel='되돌리기'
+              question={`게시하지 않은 변경을 모두 버리고 게시 ${server.latestRevision}회차 상태로 되돌릴까요?`}
+              disabled={publishing}
+              danger
+              onConfirm={() => void revert()}
+            />
+          )}
         </div>
       </section>
 
