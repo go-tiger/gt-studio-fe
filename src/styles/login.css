@@ -113,3 +113,10 @@
 .login-help .login-help-note {
   margin: 0;
 }
+.login-code {
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
