@@ -8,6 +8,7 @@ import type { ModLoader } from '@/shared/lib/minecraft';
 
 type Props = {
   serverId: string;
+  kind: ItemKind;
   minecraftVersion: string;
   modLoader: ModLoader;
   entries: ServerEntry[];
@@ -24,8 +25,7 @@ type Results = { key: string; status: 'error' } | { key: string; status: 'ready'
 
 const nf = new Intl.NumberFormat('ko-KR');
 
-export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoader, entries, onEntries }: Props) {
-  const [kind, setKind] = useState<ItemKind>('mod');
+export default function ServerModrinthAdd({ serverId, kind, minecraftVersion, modLoader, entries, onEntries }: Props) {
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Results | null>(null);
@@ -98,24 +98,7 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
 
   return (
     <section className='panel'>
-      <h2>Modrinth에서 담기</h2>
-      <div className='chips-row' role='group' aria-label='종류'>
-        {KINDS.map(item => (
-          <button
-            key={item.value}
-            type='button'
-            className='chip'
-            aria-pressed={kind === item.value}
-            onClick={() => {
-              setKind(item.value);
-              setText('');
-              setQuery('');
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <h2>Modrinth에서 {label} 담기</h2>
       {notice && (
         <p className='muted' role='status'>
           {notice}
@@ -123,7 +106,8 @@ export default function ServerModrinthAdd({ serverId, minecraftVersion, modLoade
       )}
       <p className='muted'>
         {minecraftVersion}
-        {kind === 'mod' ? `, ${modLoader}` : ''}에 맞는 것만 보여 줍니다. 필수 의존 모드는 같이 담깁니다.
+        {kind === 'mod' ? `, ${modLoader}` : ''}에 맞는 것만 보여 줍니다.
+        {kind === 'mod' ? ' 필수 의존 모드는 같이 담깁니다.' : ''}
       </p>
       <form
         className='field'

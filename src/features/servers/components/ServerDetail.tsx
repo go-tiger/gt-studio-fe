@@ -15,12 +15,15 @@ import { getServer, type Server, serverErrorMessage, visibilityLabel } from '@/f
 import type { Me } from '@/features/auth/lib/auth';
 import { modLoaderLabel } from '@/shared/lib/minecraft';
 
-type Tab = 'info' | 'environment' | 'mods' | 'files' | 'participants' | 'staff' | 'publish';
+type Tab =
+  'info' | 'environment' | 'mods' | 'shaders' | 'resourcepacks' | 'files' | 'participants' | 'staff' | 'publish';
 
 const TABS: { id: Tab; label: string; adminOnly?: boolean }[] = [
   { id: 'info', label: '정보' },
   { id: 'environment', label: '게임 환경' },
   { id: 'mods', label: '모드' },
+  { id: 'shaders', label: '셰이더' },
+  { id: 'resourcepacks', label: '리소스팩' },
   { id: 'files', label: '파일' },
   { id: 'participants', label: '참가자' },
   { id: 'staff', label: '운영진', adminOnly: true },
@@ -182,7 +185,11 @@ function Detail({ id, me }: { id: string; me: Me }) {
         {tab === 'environment' && (
           <ServerEntries server={server} isAdmin={isAdmin} view='environment' onChange={update} />
         )}
-        {tab === 'mods' && <ServerEntries server={server} isAdmin={isAdmin} view='modrinth' onChange={update} />}
+        {tab === 'mods' && <ServerEntries server={server} isAdmin={isAdmin} view='mods' onChange={update} />}
+        {tab === 'shaders' && <ServerEntries server={server} isAdmin={isAdmin} view='shaders' onChange={update} />}
+        {tab === 'resourcepacks' && (
+          <ServerEntries server={server} isAdmin={isAdmin} view='resourcepacks' onChange={update} />
+        )}
         {tab === 'files' && <ServerEntries server={server} isAdmin={isAdmin} view='upload' onChange={update} />}
         {tab === 'participants' && <ServerParticipants server={server} />}
         {tab === 'staff' && isAdmin && <ServerStaffPanel server={server} />}

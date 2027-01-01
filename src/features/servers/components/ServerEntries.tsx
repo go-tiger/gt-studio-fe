@@ -13,7 +13,9 @@ import {
   serverErrorMessage,
 } from '@/features/servers/lib/servers';
 
-export type EntriesView = 'environment' | 'modrinth' | 'upload';
+const KIND_LABEL = { mod: '모드', shader: '셰이더', resourcepack: '리소스팩' } as const;
+
+export type EntriesView = 'environment' | 'mods' | 'shaders' | 'resourcepacks' | 'upload';
 
 type Props = {
   server: Server;
@@ -86,20 +88,32 @@ export default function ServerEntries({ server, isAdmin, view, onChange }: Props
     return <ServerEnvironment server={server} isAdmin={isAdmin} entryCount={entries.length} onChange={onChange} />;
   }
 
-  if (view === 'modrinth') {
+  if (view === 'mods' || view === 'shaders' || view === 'resourcepacks') {
+    const kind = view === 'mods' ? 'mod' : view === 'shaders' ? 'shader' : 'resourcepack';
+    const label = KIND_LABEL[kind];
+    const shown = entries.filter(
+      entry =>
+        entry.source === 'modrinth' &&
+        (kind === 'mod' ? entry.kind !== 'shader' && entry.kind !== 'resourcepack' : entry.kind === kind)
+    );
     return (
       <>
-        <EnvironmentSummary server={server} />
+        {kind === 'mod' && <EnvironmentSummary server={server} />}
         <ServerEntryList
           serverId={server.id}
-          entries={entries.filter(entry => entry.source === 'modrinth')}
-          title='Modrinth에서 담은 목록'
-          empty='아직 Modrinth에서 담은 항목이 없습니다.'
-          note='필수 의존 모드는 같이 담기고, 그 모드를 빼면 다른 항목이 필요로 하지 않는 의존 모드도 같이 빠집니다.'
+          entries={shown}
+          title={`담은 ${label}`}
+          empty={`아직 담은 ${label}이 없습니다.`}
+          note={
+            kind === 'mod'
+              ? '필수 의존 모드는 같이 담기고, 그 모드를 빼면 다른 항목이 필요로 하지 않는 의존 모드도 같이 빠집니다.'
+              : undefined
+          }
           onEntries={entriesChanged}
         />
         <ServerModrinthAdd
           serverId={server.id}
+          kind={kind}
           minecraftVersion={server.minecraftVersion}
           modLoader={server.modLoader}
           entries={entries}
